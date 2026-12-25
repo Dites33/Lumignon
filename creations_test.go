@@ -32,6 +32,9 @@ func TestMotifs(t *testing.T) {
 		if m == "image" {
 			c.Couches[1].Image = img
 		}
+		if m == "texte" {
+			c.Couches[1].Texte = "Vive Noël"
+		}
 		if err := c.verifier(); err != nil {
 			t.Fatal(m, err)
 		}
