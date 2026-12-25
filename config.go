@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "1.0.0"
+const version = "1.1.0"
 
 // empreinte distingue deux fichiers qui portent le même numéro de version.
 var empreinte = sync.OnceValue(func() string {
@@ -47,6 +47,7 @@ type Config struct {
 	ArrierePlan   bool                `json:"arrierePlan"`
 	DemarrageAuto bool                `json:"demarrageAuto"`
 	Applique      map[string]applique `json:"applique"`
+	RetardSon     int                 `json:"retardSon"` // ms, lumières retardées pour tomber avec le son
 	Telephone     bool                `json:"telephone"` // accès depuis un téléphone du réseau local
 	Telephones    []Telephone         `json:"telephones"`
 }
@@ -145,6 +146,8 @@ func charger() {
 		c.Applique = map[string]applique{}
 	}
 	c.Reseaux = reseauxValides(c.Reseaux)
+	c.RetardSon = min(max(c.RetardSon, 0), retardMax)
+	retardSon.Store(int32(c.RetardSon))
 	for i := range c.Regles {
 		reparerRegle(&c.Regles[i])
 	}

@@ -153,3 +153,22 @@ html[data-sombre=""] #decor i{background:#9db4d8}
 @media (prefers-reduced-motion:reduce){#decor i{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:1080px){body{grid-template-columns:68px 256px minmax(0,1fr)}#page{padding:24px 24px 50px}#barre{padding:16px 24px 12px}#decor .fil{left:324px}.hero .txt{width:70%}.champ .long{width:230px}.ligne .mini{width:46px;height:46px}}
 @media (max-width:760px){body{grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#rail{grid-row:1/3}#rail button{width:50px;font-size:0}#rail .logo{width:36px;height:36px}#panneau{max-height:36vh;border-right:0;border-bottom:1px solid var(--bord)}.ptete{padding:12px 12px 6px 16px}#decor .fil{display:none}#barre{display:none}#page{padding:16px}.hero .txt{width:100%;padding:20px;background:#0d121daa}.champ{grid-template-columns:1fr}.champ .long{width:100%}.pal{grid-template-columns:1fr}table.etapes{table-layout:auto}.case canvas{display:none}}
+
+/* Musique */
+.retard{display:grid;grid-template-columns:minmax(0,1fr) 200px 64px;gap:22px;align-items:center;margin-top:18px;max-width:70ch}
+.retard small{display:block;color:var(--doux);font-size:13.5px}
+#lecteur{display:flex;align-items:center;gap:10px;padding:10px 24px;background:var(--panneau);border-top:1px solid var(--bord)}
+#lecteur[hidden]{display:none}
+#lecteur .titre{display:grid;text-align:left;min-width:0;flex:0 1 170px}
+#lecteur .titre b,#lecteur .titre small,.morceaux b,.morceaux small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lecteur .titre small,.morceaux small{color:var(--doux);font-size:13px}
+#lecteur #l-pos{flex:1;min-width:110px}
+#lecteur #l-t{white-space:nowrap}
+#lecteur .vol{display:flex;align-items:center;gap:6px;color:var(--doux)}#lecteur .vol input{width:64px;min-width:0}
+#lecteur select{width:128px;min-width:0}
+#lecteur [aria-pressed=true]{color:var(--accent)}
+.morceaux{max-height:52vh;overflow:auto;margin:14px 0}
+.morceaux button{display:grid;width:100%;text-align:left;padding:8px 12px;border-radius:10px;content-visibility:auto;contain-intrinsic-height:42px}
+.morceaux button:hover,.morceaux [aria-current]{background:var(--carte)}
+@media (max-width:1180px){#lecteur .vol{display:none}#lecteur select{width:110px}}
+@media (max-width:760px){#lecteur{flex-wrap:wrap}#lecteur select,#lecteur #l-t{display:none}.retard{grid-template-columns:1fr auto}}

@@ -43,7 +43,7 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 - **Dates** : lancer un effet à une date et une heure précises, une fois ou chaque année (Nouvel An, Noël, anniversaire), avec un texte propre à la date et, au choix, un compte à rebours de dix secondes. Une date passe avant les jours de la semaine.
 - **Fondus** : allumage et extinction progressifs, de 5 à 60 minutes, pour un horaire ou une date. Un réglage fait à la main les arrête.
 - **Téléphone** : depuis le Wi-Fi de la maison, lancer un effet ou une playlist, éteindre, régler la luminosité. Désactivé au départ, à activer dans Réglages > Téléphone, puis à associer avec un code à six chiffres.
-- **Musique** (expérimental) : les guirlandes suivent en direct le son capté par le micro du PC.
+- **Musique** (expérimental) : les guirlandes suivent en direct le son que joue le PC (Spotify, Deezer, YouTube, un film…), un dossier de musique lu par Lumignon (MP3, FLAC, WAV, OGG, Opus, M4A, AAC) ou le micro. Un réglage retarde les lumières pour les enceintes Bluetooth.
 - **Couleur unie** au choix, et bouton **Repérer** pour reconnaître une guirlande.
 - **Langues** : français, anglais, allemand et espagnol, au choix dans les réglages ou selon la langue de Windows.
 - **Apparence** : clair, sombre ou comme le système, six thèmes et des thèmes personnels.
@@ -52,10 +52,10 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 
 - Un effet Twinkly est enregistré dans la guirlande : il continue quand l'application est fermée.
 - Une lampe Govee est animée en direct par Lumignon. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation ; fermer la fenêtre ne l'arrête pas, il continue près de l'horloge. « Contrôle LAN » doit être activé dans l'appli Govee Home.
-- Les blancs et les teintes chaudes varient d'un modèle Govee à l'autre : le curseur « Teinte », dans les réglages de la lampe, les corrige en direct.
+- Lumignon corrige les couleurs pour les LED Govee. Les blancs et les teintes chaudes varient quand même d'un modèle à l'autre : le curseur « Teinte », dans les réglages de la lampe, les corrige en direct.
 - Les horaires et les dates ont besoin que Lumignon tourne (icône près de l'horloge) et que le PC soit allumé, sans mise en veille.
 - Dans les dix minutes avant une date, Lumignon met les effets dans les guirlandes Twinkly : l'effet en cours peut se couper un moment, puis il reprend. Créez la date au moins dix minutes avant l'heure.
-- La musique demande une guirlande Twinkly au firmware 2.4.14 ou plus récent. La fenêtre de Lumignon doit rester ouverte, même réduite. À l'arrêt, l'effet d'avant revient. Les lumières varient vite : à éviter en présence d'une personne photosensible.
+- La musique demande une guirlande Twinkly au firmware 2.4.14 ou plus récent. Pour un dossier ou le micro, la fenêtre de Lumignon doit rester ouverte, même réduite ; pas pour le son du PC. Une enceinte qui lit la musique toute seule (Spotify Connect, par exemple) ne passe pas par le PC : prenez le micro. À l'arrêt, l'effet d'avant revient. Les lumières varient vite : à éviter en présence d'une personne photosensible.
 - L'heure est celle de Windows.
 - Une guirlande Twinkly n'accepte qu'une session à la fois : fermez l'appli Twinkly pendant un chargement.
 - Une guirlande Twinkly garde 16 effets au plus. Lumignon demande avant d'effacer des effets qu'il n'a pas créés.
@@ -67,7 +67,8 @@ Les réglages sont dans `%APPDATA%\Lumignon\config.json`.
 - L'interface n'écoute que sur ce PC (`127.0.0.1`) et refuse les demandes venues d'un site web.
 - L'accès depuis un téléphone est désactivé au départ. Activé, il ouvre une page séparée sur le port 48632, réservée aux adresses privées et aux téléphones associés (dix au plus, retirables un par un). Le code sert une seule fois, pendant cinq minutes, avec cinq essais. Un téléphone ne peut ni changer les réglages, ni effacer des effets.
 - Cette page n'est pas chiffrée (HTTP) : sur un Wi-Fi partagé avec des inconnus, laissez-la désactivée. N'ouvrez jamais ce port sur Internet.
-- Le micro ne s'allume que si vous cliquez sur « Suivre la musique ». Le son est analysé dans la fenêtre ; seuls huit niveaux sonores passent au moteur, sur ce PC. Rien n'est enregistré.
+- Le micro ne s'allume que si vous le choisissez comme source, ou un instant pour lister les sorties du son. Le son du PC n'est écouté que tant qu'une guirlande le suit. Tout est analysé sur ce PC, en huit niveaux sonores ; rien n'est enregistré ni envoyé.
+- Un dossier de musique est lu dans la fenêtre, en lecture seule, après votre accord.
 - Lumignon ne contacte que des adresses du réseau local, et ne suit aucune redirection d'une guirlande.
 - Seuls services Internet appelés : Sunrise-Sunset.org ou ipgeolocation.io pour les heures du soleil (votre position leur est transmise), et Open-Meteo pour chercher une ville. Le calcul sur ce PC évite les deux premiers. Aucune statistique d'usage.
 - La clé API du soleil est enregistrée en clair dans `config.json`, dans votre profil Windows ; l'interface ne la réaffiche jamais.
@@ -101,7 +102,9 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | `effets_arbre.go`, `effets_rideau.go`, `effets_ligne.go`, `effets_decompte.go` | Calcul des effets |
 | `rendu.go` | Outils de calcul, position des LED, films |
 | `fondu.go` | Allumage et extinction progressifs |
-| `musique.go`, `ui/musique.js` | Musique : écoute du micro, dessin en direct, temps réel Twinkly |
+| `musique.go`, `ui/musique.js` | Musique : analyse du son, dessin en direct, temps réel Twinkly |
+| `son_windows.go` | Écoute du son joué par le PC (WASAPI) |
+| `ui/lecteur.js` | Lecture d'un dossier de musique, choix de la sortie |
 | `telephone.go`, `ui/telephone.*` | Page de pilotage pour le téléphone, association par code |
 | `appareil.go` | Guirlandes connues, lancement simultané |
 | `twinkly.go`, `govee.go` | Protocoles et détection |

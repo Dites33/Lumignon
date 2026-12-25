@@ -299,7 +299,7 @@ func (d *twinkly) signature(a *Appareil, e *effet, texte string, fps int) string
 }
 
 // versionRendu : à augmenter quand le calcul d'un effet change.
-const versionRendu = 1
+const versionRendu = 2
 
 func (d *twinkly) envoyerFilm(a *Appareil, v filmVoulu, f forme, fps int) (filmTw, error) {
 	e := v.e
@@ -390,7 +390,7 @@ func (d *twinkly) preparer(a *Appareil, p piste, reserve []piste, o prep) (func(
 	}
 	f := nouvelleForme(a.Genre, d.coords, d.source, a.Inverser, a.Miroir)
 	if p.musique {
-		return func() error { return d.lancerMusique(a, f) }, nil
+		return func() error { return d.lancerMusique(a, f, p.source) }, nil
 	}
 	m, err := d.films()
 	if err != nil {

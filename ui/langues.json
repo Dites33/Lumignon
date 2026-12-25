@@ -2379,11 +2379,6 @@
 "Der Musik folgen",
 "Seguir la música"
 ],
-"Arrêter la musique": [
-"Stop the music mode",
-"Musikmodus beenden",
-"Detener el modo música"
-],
 "Les guirlandes suivent le son capté par le micro du PC. Le son n’est ni enregistré ni envoyé. Laissez cette fenêtre ouverte, même réduite.": [
 "The lights follow the sound picked up by the PC microphone. The sound is neither recorded nor sent. Keep this window open, even minimised.",
 "Die Lichterketten folgen dem Ton des PC-Mikrofons. Der Ton wird weder aufgezeichnet noch gesendet. Lassen Sie dieses Fenster geöffnet, auch minimiert.",
@@ -2393,5 +2388,165 @@
 "The microphone was not found or was refused. Check the Windows permissions.",
 "Das Mikrofon wurde nicht gefunden oder verweigert. Prüfen Sie die Windows-Berechtigungen.",
 "No se encuentra el micrófono o se ha denegado. Compruebe los permisos de Windows."
+],
+"Ne plus suivre la musique": [
+"Stop following the music",
+"Der Musik nicht mehr folgen",
+"Dejar de seguir la música"
+],
+"Les guirlandes suivent ce que joue le PC : Spotify, Deezer, YouTube, un film… Choisissez la sortie du son dans Windows. Si une enceinte lit la musique toute seule, sans passer par le PC, prenez le micro.": [
+"The lights follow whatever the PC is playing: Spotify, Deezer, YouTube, a film… Choose the sound output in Windows. If a speaker plays the music on its own, without going through the PC, use the microphone.",
+"Die Lichterketten folgen dem, was der PC abspielt: Spotify, Deezer, YouTube, ein Film… Wählen Sie die Tonausgabe in Windows. Spielt ein Lautsprecher die Musik selbst ab, ohne den PC, nehmen Sie das Mikrofon.",
+"Las guirnaldas siguen lo que reproduce el PC: Spotify, Deezer, YouTube, una película… Elija la salida de sonido en Windows. Si un altavoz reproduce la música por sí solo, sin pasar por el PC, use el micrófono."
+],
+"Lumignon lit la musique d’un dossier : MP3, FLAC, WAV, OGG, Opus, M4A ou AAC. Laissez cette fenêtre ouverte, même réduite.": [
+"Lumignon plays the music in a folder: MP3, FLAC, WAV, OGG, Opus, M4A or AAC. Keep this window open, even minimised.",
+"Lumignon spielt die Musik eines Ordners ab: MP3, FLAC, WAV, OGG, Opus, M4A oder AAC. Lassen Sie dieses Fenster geöffnet, auch minimiert.",
+"Lumignon reproduce la música de una carpeta: MP3, FLAC, WAV, OGG, Opus, M4A o AAC. Deje esta ventana abierta, aunque esté minimizada."
+],
+"Choisir un dossier": [
+"Choose a folder",
+"Ordner wählen",
+"Elegir una carpeta"
+],
+"Choisir un autre dossier": [
+"Choose another folder",
+"Anderen Ordner wählen",
+"Elegir otra carpeta"
+],
+"Reprendre « {0} »": [
+"Resume “{0}”",
+"„{0}“ fortsetzen",
+"Reanudar «{0}»"
+],
+"Son du PC": [
+"PC sound",
+"PC-Ton",
+"Sonido del PC"
+],
+"Un dossier de musique": [
+"A music folder",
+"Ein Musikordner",
+"Una carpeta de música"
+],
+"Micro": [
+"Microphone",
+"Mikrofon",
+"Micrófono"
+],
+"Retarder les lumières": [
+"Delay the lights",
+"Licht verzögern",
+"Retrasar las luces"
+],
+"Pour une enceinte Bluetooth, qui joue en retard : montez jusqu’à ce que la lumière tombe avec le son.": [
+"For a Bluetooth speaker, which plays late: raise it until the light matches the sound.",
+"Für Bluetooth-Lautsprecher, die verzögert spielen: erhöhen, bis das Licht zum Ton passt.",
+"Para un altavoz Bluetooth, que suena con retraso: súbalo hasta que la luz coincida con el sonido."
+],
+"Aucun fichier de musique dans ce dossier.": [
+"No music files in this folder.",
+"Keine Musikdateien in diesem Ordner.",
+"No hay archivos de música en esta carpeta."
+],
+"Ces fichiers ne peuvent pas être lus.": [
+"These files cannot be played.",
+"Diese Dateien können nicht abgespielt werden.",
+"Estos archivos no se pueden reproducir."
+],
+"Lecture impossible : {0}": [
+"Cannot play: {0}",
+"Wiedergabe nicht möglich: {0}",
+"No se puede reproducir: {0}"
+],
+"Aucune autre sortie trouvée, ou accès refusé.": [
+"No other output found, or access refused.",
+"Keine andere Ausgabe gefunden oder Zugriff verweigert.",
+"No se ha encontrado otra salida o se ha denegado el acceso."
+],
+"Cette sortie n’est plus disponible.": [
+"This output is no longer available.",
+"Diese Ausgabe ist nicht mehr verfügbar.",
+"Esta salida ya no está disponible."
+],
+"Précédent": [
+"Previous",
+"Zurück",
+"Anterior"
+],
+"Suivant": [
+"Next",
+"Weiter",
+"Siguiente"
+],
+"Lire": [
+"Play",
+"Abspielen",
+"Reproducir"
+],
+"Pause": [
+"Pause",
+"Pause",
+"Pausa"
+],
+"Voir la liste": [
+"Show the list",
+"Liste anzeigen",
+"Ver la lista"
+],
+"Position dans le morceau": [
+"Position in the track",
+"Position im Titel",
+"Posición en la pista"
+],
+"Lecture aléatoire": [
+"Shuffle",
+"Zufallswiedergabe",
+"Reproducción aleatoria"
+],
+"Volume": [
+"Volume",
+"Lautstärke",
+"Volumen"
+],
+"Sortie du son": [
+"Sound output",
+"Tonausgabe",
+"Salida de sonido"
+],
+"Sortie de Windows": [
+"Windows output",
+"Windows-Ausgabe",
+"Salida de Windows"
+],
+"Autres sorties…": [
+"Other outputs…",
+"Andere Ausgaben…",
+"Otras salidas…"
+],
+"Fermer le lecteur": [
+"Close the player",
+"Player schließen",
+"Cerrar el reproductor"
+],
+"Fermer": [
+"Close",
+"Schließen",
+"Cerrar"
+],
+"Le son du PC ne peut être suivi que sous Windows.": [
+"PC sound can only be followed on Windows.",
+"Dem PC-Ton kann nur unter Windows gefolgt werden.",
+"El sonido del PC solo se puede seguir en Windows."
+],
+"Le son du PC ne peut pas être écouté. Vérifiez qu'une sortie audio est active dans Windows.": [
+"The PC sound cannot be captured. Check that a sound output is active in Windows.",
+"Der PC-Ton kann nicht erfasst werden. Prüfen Sie, ob in Windows eine Tonausgabe aktiv ist.",
+"No se puede captar el sonido del PC. Compruebe que haya una salida de audio activa en Windows."
+],
+"Windows demande l’accès au micro pour donner le nom des sorties. Le micro n’est pas écouté.": [
+"Windows asks for microphone access to name the outputs. The microphone is not listened to.",
+"Windows fragt nach Mikrofonzugriff, um die Ausgaben zu benennen. Das Mikrofon wird nicht abgehört.",
+"Windows pide acceso al micrófono para mostrar el nombre de las salidas. El micrófono no se escucha."
 ]
 }

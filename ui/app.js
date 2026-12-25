@@ -42,6 +42,9 @@ const I = {
   soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',
   ecran: '<rect x="3.500" y="5" width="17" height="11" rx="2"/><path d="M9 20h6M12 16v4"/>', poubelle: '<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7"/>',
   haut: '<path d="m7 14 5-5 5 5"/>', bas: '<path d="m7 10 5 5 5-5"/>', jouer: '<path d="M8 5.500v13l10.500-6.500z"/>', lieu: '<path d="M12 21c5-5 7-8 7-11a7 7 0 1 0-14 0c0 3 2 6 7 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pause: '<path d="M8.500 6v12M15.500 6v12"/>', precedent: '<path d="M18 6v12l-9-6zM6 6v12"/>', suivant: '<path d="M6 6v12l9-6zM18 6v12"/>', fermer: '<path d="m7 7 10 10M17 7 7 17"/>',
+  melange: '<path d="M4 7h3.500l8 10H20M4 17h3.500l2.200-2.800M13.300 9.800 15.500 7H20"/><path d="m17.500 4.500 2.500 2.500-2.500 2.500M17.500 14.500 20 17l-2.500 2.500"/>', volume: '<path d="M5 10v4h3l4 3.500v-11L8 10zM15.500 9.500a4 4 0 0 1 0 5M18 7a7.500 7.500 0 0 1 0 10"/>',
+  dossier: '<path d="M3.500 18V6.500h6l2 2.500h9v9z"/>',
   info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.800h.01"/>',
   langue: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
   telephone: '<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',
@@ -142,7 +145,7 @@ function rendre() {
     `<span class="vide"></span><button data-v="reglages" ${vue === 'reglages' ? 'aria-current="page"' : ''}>${ico('reglages')}${tr('Réglages')}</button>`;
   $$('#rail [data-v]').forEach(b => b.onclick = () => aller(b.dataset.v));
   ({guirlandes: vueGuirlandes, playlists: vuePlaylists, programme: vueProgramme, reglages: vueReglages})[vue]();
-  barre(); animer(); vivant();
+  barre(); animer(); vivant(); Lecteur.dessiner();
   if (E.illisible) page.insertAdjacentHTML('afterbegin', `<div class="note err" style="margin:0 0 20px">${tr('Le fichier des réglages existe mais Windows refuse sa lecture. Rien ne sera enregistré. Quittez Lumignon puis relancez-le.')}</div>`);
   if (m) $(`[${m.name}="${CSS.escape(m.value)}"]`)?.focus({preventScroll: true}); // la page est redessinée : le clavier reste au même endroit
   page.scrollTop = rendre.cle === cle ? haut : 0; rendre.cle = cle;
@@ -160,7 +163,7 @@ function barre() {
   const cherche = vue === 'guirlandes' && choixApp && onglet === 'effets';
   $('#barre').innerHTML = `<div class="fil">${fil[0]}${fil[1] ? ` / <b>${esc(fil[1])}</b>` : ''}</div>` +
     (p ? `<button class="pastille" id="vers">${ico('horloge')}${esc(p)}</button>` : '') +
-    (Musique.actif() ? `<button class="pastille" id="m-non">${ico('jouer')}${tr('Arrêter la musique')}</button>` : '') +
+    (suitMusique() ? `<button class="pastille" id="m-non">${ico('fermer')}${tr('Ne plus suivre la musique')}</button>` : '') +
     (cherche ? `<label class="recherche">${ico('loupe')}<input type="search" id="q" placeholder="${tr('Rechercher un effet')}" aria-label="${tr('Rechercher un effet')}" value="${esc(filtre)}"></label>` : '');
   if ($('#m-non')) $('#m-non').onclick = arreterMusique;
   if ($('#vers')) $('#vers').onclick = () => aller('programme');
@@ -227,8 +230,7 @@ function contenuOnglet(a) {
     const f = sans(filtre), l = proposes(e => e.genre === a.genre && (!f || sans(e.nom + ' ' + e.description).includes(f)));
     z.innerHTML = C.categories.map(c => { const m = l.filter(e => e.categorie === c); return !m.length ? '' : `<h2 class="cat">${esc(c)}</h2><div class="tuiles">${m.map(e => tuile(e, a)).join('')}</div>`; }).join('') || `<div class="rien">${tr('Aucun effet ne correspond.')}</div>`;
     if (!f) z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Couleur unie')}</h2><div class="rang"><input type="color" id="c-uni" value="${esc(memo.lire('couleur', '#ff9632'))}" aria-label="${tr('Couleur unie')}"><button class="btn" id="c-ok">${ico('jouer')}${tr('Afficher cette couleur')}</button></div>`);
-    if (!f) z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Musique')}</h2><p class="doux" style="max-width:70ch;margin-bottom:14px">${tr('Les guirlandes suivent le son capté par le micro du PC. Le son n’est ni enregistré ni envoyé. Laissez cette fenêtre ouverte, même réduite.')}</p><button class="btn" id="m-ok">${ico('jouer')}${tr('Suivre la musique')}</button>`);
-    if ($('#m-ok')) $('#m-ok').onclick = suivreMusique;
+    if (!f) { z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Musique')}</h2><div id="musique"></div>`); blocMusique(); }
     if ($('#c-ok')) $('#c-ok').onclick = () => { const id = $('#c-uni').value; memo.ecrire('couleur', id); jouer({type: 'couleur', id}); };
     $$('[data-e]', z).forEach(b => b.onclick = () => jouer({type: 'effet', id: b.dataset.e}));
   } else if (onglet === 'playlists') {
@@ -238,15 +240,35 @@ function contenuOnglet(a) {
     $$('[data-p]', z).forEach(b => b.onclick = () => jouer({type: 'playlist', id: b.dataset.p}));
   } else reglagesAppareil(z, a);
 }
-async function suivreMusique() {
-  try { await Musique.demarrer(); } catch { return avis(tr('Le micro est introuvable ou refusé. Vérifiez les autorisations de Windows.')); }
-  jouer({type: 'musique', id: ''}); barre();
+// --- Musique : trois sources au choix ---
+const suitMusique = () => E.appareils.some(a => a.allume && a.joue.type === 'musique');
+function blocMusique() {
+  const z = $('#musique'), src = memo.lire('source', 'pc'), ancien = Lecteur.ancien();
+  const [texte, actions] = {
+    pc: [tr('Les guirlandes suivent ce que joue le PC : Spotify, Deezer, YouTube, un film… Choisissez la sortie du son dans Windows. Si une enceinte lit la musique toute seule, sans passer par le PC, prenez le micro.'), `<button class="btn" id="m-ok">${ico('jouer')}${tr('Suivre la musique')}</button>`],
+    fichiers: [tr('Lumignon lit la musique d’un dossier : MP3, FLAC, WAV, OGG, Opus, M4A ou AAC. Laissez cette fenêtre ouverte, même réduite.'), Lecteur.pret() ? `<button class="btn" id="m-ok">${ico('jouer')}${tr('Suivre la musique')}</button><button class="btn" id="m-dos">${ico('dossier')}${tr('Choisir un autre dossier')}</button>`
+      : (ancien ? `<button class="btn" id="m-anc">${ico('jouer')}${esc(tr`Reprendre « ${ancien} »`)}</button>` : '') + `<button class="btn" id="m-dos">${ico('dossier')}${tr('Choisir un dossier')}</button>`],
+    micro: [tr('Les guirlandes suivent le son capté par le micro du PC. Le son n’est ni enregistré ni envoyé. Laissez cette fenêtre ouverte, même réduite.'), `<button class="btn" id="m-ok">${ico('jouer')}${tr('Suivre la musique')}</button>`],
+  }[src];
+  z.innerHTML = `<div class="groupe" style="margin-bottom:14px">${[['pc', tr('Son du PC')], ['fichiers', tr('Un dossier de musique')], ['micro', tr('Micro')]].map(([k, n]) => `<button class="puce" data-src="${k}" aria-pressed="${k === src}">${n}</button>`).join('')}</div>
+    <p class="doux" style="max-width:70ch;margin-bottom:14px">${texte}</p><div class="rang">${actions}</div>
+    ${src === 'micro' ? '' : `<label class="retard"><span>${tr('Retarder les lumières')}<small>${tr('Pour une enceinte Bluetooth, qui joue en retard : montez jusqu’à ce que la lumière tombe avec le son.')}</small></span><input type="range" id="m-ret" min="0" max="1000" step="20" value="${E.retardSon}"><span class="num" id="m-retv">${E.retardSon} ms</span></label>`}`;
+  $$('[data-src]', z).forEach(b => b.onclick = () => { memo.ecrire('source', b.dataset.src); blocMusique(); $(`[data-src=${b.dataset.src}]`).focus(); });
+  if ($('#m-ok')) $('#m-ok').onclick = () => suivreMusique(src);
+  if ($('#m-dos')) $('#m-dos').onclick = async () => { if (await Lecteur.choisir()) { await suivreMusique('fichiers'); if ($('#musique')) blocMusique(); } };
+  if ($('#m-anc')) $('#m-anc').onclick = async () => { if (await Lecteur.choisir(true)) { await suivreMusique('fichiers'); if ($('#musique')) blocMusique(); } };
+  if ($('#m-ret')) { $('#m-ret').oninput = e => $('#m-retv').textContent = e.target.value + ' ms'; $('#m-ret').onchange = e => faire('retard', {valeur: +e.target.value}, {tout: false}); }
+}
+async function suivreMusique(src) {
+  if (src === 'micro') try { await Musique.micro(); } catch { return avis(tr('Le micro est introuvable ou refusé. Vérifiez les autorisations de Windows.')); }
+  else if (src === 'fichiers') try { await Lecteur.suivre(); } catch { return avis(tr('Ces fichiers ne peuvent pas être lus.')); }
+  else Musique.arreter();
+  jouer({type: 'musique', id: src === 'micro' ? '' : src});
 }
 function arreterMusique() {
   Musique.arreter(); const l = E.appareils.filter(a => a.joue.type === 'musique' && a.allume), re = l.filter(a => a.dernier.id), non = l.filter(a => !a.dernier.id);
   if (re.length) faire('jouer', {appareils: re.map(a => a.id), contenu: {type: 'reprendre', id: ''}}, {tout: false});
   if (non.length) faire('eteindre', {appareils: non.map(a => a.id)}, {tout: false});
-  barre();
 }
 const tuile = (e, a) => `<button class="tuile" data-e="${e.id}">${canvas(e.id, a ? a.texte : '')}<span><b>${esc(e.nom)}</b><small>${esc(e.description)}</small></span></button>`;
 
@@ -289,7 +311,8 @@ function ajouter() {
 function vivant() {
   if (!E) return;
   $('#cher')?.classList.toggle('tourne', E.recherche);
-  if (Musique.actif() && Musique.age() > 15000 && !E.appareils.some(a => a.etape || a.allume && a.joue.type === 'musique')) { Musique.arreter(); barre(); } // plus personne n'écoute : le micro s'éteint
+  if (Musique.source() && Musique.age() > 15000 && !E.appareils.some(a => a.etape || a.allume && a.joue.type === 'musique')) Musique.arreter(); // plus personne n'écoute : le micro s'éteint
+  if (!!$('#m-non') !== suitMusique() && document.activeElement?.id !== 'q') barre();
   const poser = (r, a) => {
     $$('[data-etat]', r).forEach(x => x.textContent = etatTexte(a)); $$('[data-pt]', r).forEach(x => x.className = 'pt ' + classePt(a));
     const l = a.allume || a.etape ? effetsDe(a.joue, a) : [], id = l.length ? l[Math.floor(Date.now() / 12000) % l.length] : '';

@@ -106,6 +106,7 @@ type piste struct {
 	secondes []int
 	texte    string
 	musique  bool      // suivre le son, en direct
+	source   string    // du son : voir sourceMusique
 	couleur  string    // couleur unie, à la place des effets
 	depart   time.Time // heure exacte du lancement ; vide : tout de suite
 }
@@ -124,7 +125,10 @@ func preparerPiste(a *Appareil, c Contenu) (piste, error) {
 		}
 		return piste{effets: []*effet{e}, secondes: []int{0}}, nil
 	case "musique":
-		return piste{musique: true}, nil
+		if !sourceMusique(c.ID) {
+			return p, errors.New("Rien à jouer.")
+		}
+		return piste{musique: true, source: c.ID}, nil
 	case "couleur":
 		if !couleur.MatchString(c.ID) {
 			return p, errors.New("Couleur invalide.")

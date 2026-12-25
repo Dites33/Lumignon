@@ -258,7 +258,7 @@ func fxAurore(leds []led, enr bool, t, T float64, st *state) []px {
 }
 
 func fxBougie(leds []led, enr bool, t, T float64, st *state) []px {
-	flamme := px{130, 42, 0, 150}
+	flamme := px{235, 72, 0, 40} // peu de blanc : au-delà, la flamme paraît jaune pâle sur les LED
 	souffle := 0.92 + 0.08*math.Sin(2*math.Pi*2*t/T)
 	p := make([]px, len(leds))
 	for i := range leds {

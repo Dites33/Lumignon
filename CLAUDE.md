@@ -28,6 +28,7 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 
 ## Govee
 
+- Les couleurs passent par `octetsGovee` : une LED n'assombrit pas les teintes moyennes comme un écran. Sans `versLED`, l'orange devient jaune pâle (constaté sur H619A et H618A).
 - Espacer les commandes de 120 ms, et n'envoyer `B1 01` qu'une fois : le répéter pendant l'animation peut éteindre le ruban (observé par govee-lights-app).
 - API locale officielle : recherche en multicast 239.255.255.250:4001, réponses sur 4002, commandes sur 4003.
 - Couleurs par segment : commande `razer`, non documentée par Govee, donc expérimentale et réglée à 0 par défaut.
@@ -38,6 +39,10 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 - Musique : `led/mode` `rt`, puis UDP 7777, format 3, 900 octets au plus par datagramme. Écrit d'après xled-docs, à confirmer sur de vraies guirlandes. Sans envoi, la guirlande revient seule à son film.
 - « musique » ne devient jamais `Dernier` : « Reprendre » doit rendre l'effet d'avant.
 - Le micro se lit par un AudioWorklet (`ui/tic.js`), car les minuteries ralentissent quand la fenêtre est réduite.
+
+- Sources : `pc` (WASAPI loopback, dans le moteur), `fichiers` (dans la fenêtre), vide pour le micro. L'analyse existe en double, `musique.go` et `ui/musique.js` : changer les deux.
+- Wine ne connaît pas le mode loopback : le reste de `son_windows.go` s'y vérifie avec une entrée ordinaire (eCapture, sans l'option).
+- Pas de compte Spotify ni Deezer : Spotify interdit aux applications connectées d'analyser sa musique, Deezer n'ouvre plus d'accès aux particuliers (vérifié en décembre 2026).
 
 ## Idées
 

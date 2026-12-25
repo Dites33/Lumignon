@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net"
 	"strings"
 	"sync"
@@ -281,7 +282,8 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 		return nil, err
 	}
 	if p.couleur != "" {
-		c := lireCouleur(p.couleur)
+		u := lireCouleur(p.couleur)
+		c := octetsGovee(px{float64(u[0]), float64(u[1]), float64(u[2])}, float64(a.Teinte)/100)
 		return func() error {
 			g.arreter()
 			return g.envoyer("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": 0})
@@ -299,7 +301,7 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 	texte := p.texte
 	f := nouvelleForme("guirlande", make([]coord, n), "linear", a.Inverser, false)
 	if p.musique {
-		return func() error { g.lancerMusique(a, f, seg); return nil }, nil
+		return func() error { return g.lancerMusique(a, f, seg, p.source) }, nil
 	}
 	return func() error {
 		g.arreter()
@@ -352,12 +354,12 @@ func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct
 			if seg > 0 {
 				data := []byte{1, byte(len(pix))}
 				for _, q := range pix {
-					c := octets(teinter(couleurGovee(q), teinte))
+					c := octetsGovee(couleurGovee(q), teinte)
 					data = append(data, c[:]...)
 				}
 				g.image("razer", map[string]string{"pt": trameSegments(0xB0, data)})
 			} else {
-				c := octets(teinter(mul(moyenneGovee(pix), gain), teinte))
+				c := octetsGovee(mul(moyenneGovee(pix), gain), teinte)
 				if c != avant {
 					avant = c
 					g.image("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": 0})
@@ -392,6 +394,23 @@ func gainUni(e *effet, f forme, texte string, cadence int) float64 {
 		crete = max(crete, s[0], s[1], s[2])
 	}
 	return min(255/crete, 1.8)
+}
+
+// octetsGovee : couleur d'écran, corrigée pour les LED puis par le curseur « Teinte ».
+func octetsGovee(q px, teinte float64) [3]byte { return octets(teinter(versLED(q), teinte)) }
+
+// versLED : un écran assombrit les valeurs moyennes, une LED non. Sans correction, l'orange de l'écran
+// (255, 128, 46) devient jaune pâle sur le ruban (constaté sur H619A et H618A). Seules les proportions
+// changent : la valeur la plus forte, donc la luminosité, reste la même.
+func versLED(q px) px {
+	m := max(q[0], q[1], q[2])
+	if m <= 0 {
+		return q
+	}
+	for i := range 3 {
+		q[i] = m * math.Pow(max(0, q[i])/m, 1.8)
+	}
+	return q
 }
 
 // teinter règle la balance des blancs, de -1 (froide) à 1 (chaude), sans changer l'éclat.

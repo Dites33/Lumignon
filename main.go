@@ -43,6 +43,7 @@ type etatApp struct {
 	Illisible   bool           `json:"illisible"` // réglages impossibles à lire : rien n'est enregistré
 	Recherche   bool           `json:"recherche"`
 	ErreurGovee string         `json:"erreurGovee"`
+	RetardSon   int            `json:"retardSon"`
 	Langue      string         `json:"langue"` // langue affichée
 }
 
@@ -73,7 +74,7 @@ func etatComplet() etatApp {
 	mu.Lock()
 	defer mu.Unlock()
 	e := etatApp{Telephone: tel, Appareils: []vueAppareil{}, Playlists: append([]Playlist{}, cfg.Playlists...), Regles: append([]Regle{}, cfg.Regles...),
-		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg, Langue: langueActive()}
+		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg, RetardSon: cfg.RetardSon, Langue: langueActive()}
 	for _, a := range cfg.Appareils {
 		e.Appareils = append(e.Appareils, vue(a))
 	}
@@ -154,7 +155,7 @@ func apercu(id, texte string) []byte {
 // gardien refuse les demandes venues d'un site web : seul l'écran de Lumignon pilote les guirlandes.
 func gardien(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		hote := r.Host
@@ -224,7 +225,7 @@ func routes() http.Handler {
 			refuser(w, 400, "Demande illisible.")
 			return
 		}
-		noterSon(n)
+		sonPage.noter(n)
 		w.WriteHeader(204)
 	})
 	m.HandleFunc("GET /api/reseaux", func(w http.ResponseWriter, r *http.Request) {
@@ -405,6 +406,18 @@ func routes() http.Handler {
 				return 409, err.Error()
 			}
 		}
+		return 0, ""
+	})
+	post("retard", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct{ Valeur int }
+		if !lire(&q) {
+			return 400, illisible
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		cfg.RetardSon = min(max(q.Valeur, 0), retardMax)
+		retardSon.Store(int32(cfg.RetardSon))
+		enregistrer()
 		return 0, ""
 	})
 	post("playlists", func(r *http.Request, lire func(any) bool) (int, string) {
