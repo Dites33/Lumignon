@@ -514,7 +514,7 @@ func inscrire(t *Appareil) *Appareil {
 		t.Lumiere = 100
 	}
 	if t.Texte == "" {
-		t.Texte = traduire(langueActive(), "JOYEUX NOEL")
+		t.Texte = traduire(langueActive(), texteDepart)
 	}
 	t.segmentsAuto()
 	t.pilote()

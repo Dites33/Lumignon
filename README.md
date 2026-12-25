@@ -35,6 +35,7 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 
 - **Finds** Twinkly and Govee lights on the PC's network and on other private networks or subnets (up to eight), or lets you add one by IP address.
 - **57 effects**, each made for one type: 18 for a tree, 23 for a curtain, 16 for a string or strip.
+- **Scrolling text** on a curtain: click "Text", type your message (80 characters) and see it live. Latin alphabet, digits and common punctuation; accents are removed.
 - **Effect creator**: up to five layers (gradient, comets, spiral, twinkle, flames…) with colours, speed, size, direction and blending, and a live preview on a tree, curtain or string. Your effects then work everywhere, on Twinkly and Govee.
 - **Images and GIFs**: converted to 32 × 32 points and 60 frames at most. They look sharpest on a curtain.
 - **Sharing**: save an effect as a small `.lumignon` file that someone else opens under "Create".
@@ -139,6 +140,7 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 
 - **Détection** des guirlandes Twinkly et Govee sur le réseau du PC et sur d'autres réseaux ou sous-réseaux privés (huit au plus), ou ajout par adresse IP.
 - **57 effets**, chacun propre à un type : 18 pour un sapin, 23 pour un rideau, 16 pour une guirlande droite ou un ruban.
+- **Texte défilant** sur un rideau : cliquez sur « Texte », écrivez votre message (80 caractères) et voyez-le en direct. Alphabet latin, chiffres et ponctuation courante ; les accents sont retirés.
 - **Créateur d'effets** : jusqu'à cinq couches (dégradé, comètes, spirale, scintillement, flammes…), avec couleurs, vitesse, taille, sens et mélange, et un aperçu en direct sur sapin, rideau ou guirlande. L'effet s'utilise ensuite partout, sur Twinkly et Govee.
 - **Images et GIF** : converties en 32 points de côté et 60 dessins au plus. Le rendu est le plus net sur un rideau.
 - **Partage** : un effet s'enregistre dans un petit fichier `.lumignon`, que quelqu'un d'autre ouvre dans « Créer ».

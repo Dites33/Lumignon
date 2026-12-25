@@ -11,6 +11,8 @@ import (
 	"sync"
 )
 
+const texteDepart = "JOYEUX NOEL"
+
 var langues = []string{"fr", "en", "de", "es"}
 
 var mots = sync.OnceValue(func() map[string][3]string {
@@ -38,6 +40,15 @@ func langueActive() string {
 		return cfg.Langue
 	}
 	return langueSysteme()
+}
+
+// suivreLangue traduit le texte de départ des rideaux, sauf si l'utilisateur a écrit le sien ; mu doit être tenu.
+func suivreLangue(langue string) {
+	for _, a := range cfg.Appareils {
+		if slices.ContainsFunc(langues, func(l string) bool { return a.Texte == traduire(l, texteDepart) }) {
+			a.Texte = traduire(langue, texteDepart)
+		}
+	}
 }
 
 func traduire(langue, s string, v ...string) string {
