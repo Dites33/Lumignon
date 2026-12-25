@@ -1,7 +1,7 @@
 name: Publier une version
 
 # À chaque arrivée sur main, publie la version écrite dans winres/winres.json
-# si elle n'a pas encore de release. Sinon, teste et compile seulement.
+# si elle n'a pas encore son exe dans les releases. Sinon, teste et compile seulement.
 on:
   push:
     branches: [main]
@@ -55,12 +55,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          publiees=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
-          if grep -qxF "v$VERSION" <<< "$publiees"; then
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | .tag_name as $t | $t, (.assets[] | "\($t)/\(.name)")')
+          if grep -qxF "v$VERSION/Lumignon.exe" <<< "$releases"; then
             echo "::notice::La version $VERSION est déjà publiée, rien à faire."
-            exit 0
+          elif grep -qxF "v$VERSION" <<< "$releases"; then
+            # Release créée à la main, sans l'exe : on l'ajoute si le code est le même.
+            git fetch --depth 1 origin "refs/tags/v$VERSION"
+            if ! git diff --quiet FETCH_HEAD HEAD -- . ':!README.md' ':!CLAUDE.md' ':!.github'; then
+              echo "::error::Le code a changé depuis v$VERSION : augmentez le numéro de version."
+              exit 1
+            fi
+            gh release upload "v$VERSION" Lumignon.exe Lumignon.exe.sha256 --clobber
+          else
+            gh release create "v$VERSION" Lumignon.exe Lumignon.exe.sha256 \
+              --target "$GITHUB_SHA" \
+              --title "Lumignon $VERSION" \
+              --generate-notes
           fi
-          gh release create "v$VERSION" Lumignon.exe Lumignon.exe.sha256 \
-            --target "$GITHUB_SHA" \
-            --title "Lumignon $VERSION" \
-            --generate-notes
