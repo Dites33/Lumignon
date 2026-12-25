@@ -4,6 +4,7 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 
 ## Règles
 
+- Le `README.md` présente Lumignon en anglais, puis en français : changer les deux. `SECURITY.md` aussi.
 - Lancer `go test ./...` et `GOOS=windows go vet .` avant de livrer.
 - `php/twinkly-magie.php` est la référence du rendu sapin et rideau, validée sur de vraies guirlandes. Si un effet change en Go, le changer aussi en PHP, ou retirer l'effet de `TestIdentiqueAuPHP`.
 - Quand le calcul d'un effet change, augmenter `versionRendu` dans `twinkly.go`, sinon les guirlandes gardent l'ancien film.

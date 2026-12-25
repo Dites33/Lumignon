@@ -1,5 +1,104 @@
 # Lumignon
 
+**English** · [Français](#francais)
+
+A portable Windows app (a single `.exe`, nothing to install) that animates **Twinkly** and **Govee** lights over your local network. The app speaks English, French, German and Spanish. Independent project, not affiliated with these brands.
+
+![Lights](captures/lights-en.jpg)
+
+**[Download the latest version](https://github.com/Dites33/Lumignon/releases/latest)** (`Lumignon.exe`, under "Assets")
+
+## Compatibility
+
+| System | Supported |
+|---|---|
+| Windows 11, 64-bit (Intel or AMD) | Yes |
+| Windows 10, 64-bit, version 1709 or later | Yes |
+| Windows 11 on ARM | Should work through x64 emulation, not tested |
+| 32-bit Windows, Windows 7, 8 and 8.1 | No |
+| macOS, Linux | No |
+| Android, iPhone | No app, but a control page in the phone's browser while the PC is running |
+
+- **Display**: Lumignon uses Microsoft Edge WebView2, already present on Windows 11 and most Windows 10 PCs. If it is missing, the interface opens in your browser.
+- **Network**: the PC and the lights must be on the same local network. Allow Lumignon on private networks if Windows asks.
+- **Twinkly**: models that can be controlled over the local network, RGB or RGBW. Developed with firmware 2.11.
+- **Govee**: models that offer "LAN Control" in the Govee Home app.
+- **Warning on first launch**: the `.exe` is not signed. Click "More info", then "Run anyway".
+
+## Screenshots
+
+| Effect creator | Schedules |
+|---|---|
+| ![Effect creator](captures/create-en.jpg) | ![Schedules](captures/schedule-en.jpg) |
+
+## What it does
+
+- **Finds** Twinkly and Govee lights on the PC's network and on other private networks or subnets (up to eight), or lets you add one by IP address.
+- **57 effects**, each made for one type: 18 for a tree, 23 for a curtain, 16 for a string or strip.
+- **Effect creator**: up to five layers (gradient, comets, spiral, twinkle, flames…) with colours, speed, size, direction and blending, and a live preview on a tree, curtain or string. Your effects then work everywhere, on Twinkly and Govee.
+- **Images and GIFs**: converted to 32 × 32 points and 60 frames at most. They look sharpest on a curtain.
+- **Sharing**: save an effect as a small `.lumignon` file that someone else opens under "Create".
+- **Effect speed and colour intensity**, set for each light.
+- **Matching**: the effect chosen for one light can bring the same theme to the others.
+- **Playlists**: each step pairs one effect with each type of light, and they all change together.
+- **Schedules**: days of the week, several slots a day, fixed times, sunrise or sunset with an offset.
+- **Dates**: start an effect at an exact date and time, once or every year (New Year, Christmas, a birthday), with your own text and an optional ten-second countdown. A date takes priority over weekly schedules.
+- **Try** a schedule or a date: the effects play for one minute, then the lights go back to what they were doing.
+- **Fades**: gradual on and off, from 5 to 60 minutes. Any manual change stops them.
+- **Phone**: from your home Wi-Fi, start an effect or a playlist, turn off, set the brightness. Off by default; turn it on under Settings > Phone, then pair with a six-digit code.
+- **Music** (experimental): the lights follow what the PC is playing (Spotify, Deezer, YouTube, a film…), a music folder played by Lumignon (MP3, FLAC, WAV, OGG, Opus, M4A, AAC) or the microphone. A setting delays the lights for Bluetooth speakers.
+- **Solid colour**, **adjustable white** from 2000 to 6500 K, and a **Find** button to tell which light is which.
+- **Look**: light, dark or same as the system, six themes and your own themes.
+
+## Good to know
+
+- A Twinkly effect is stored in the lights: it keeps playing when the app is closed.
+- A Govee light is animated live by Lumignon. If you quit, it stays on with its last colour, without animation. Closing the window does not quit: Lumignon keeps running next to the clock.
+- Lumignon corrects colours for Govee LEDs. Whites and warm tones still vary between models: the "Tint" slider in the light's settings corrects them live.
+- Schedules and dates need Lumignon running and the PC on, not asleep.
+- In the ten minutes before a date, Lumignon loads the effects into the Twinkly lights: the current effect may stop for a moment. Create the date at least ten minutes ahead.
+- Music needs Twinkly firmware 2.4.14 or later. For a folder or the microphone, keep the window open, even minimised. A speaker that plays by itself (Spotify Connect, for example) does not go through the PC: use the microphone. The lights change quickly: avoid this near anyone who is photosensitive.
+- Twinkly lights accept one session at a time: close the Twinkly app while an effect is loading.
+- Twinkly lights hold up to 16 effects. Lumignon asks before deleting effects it did not create.
+
+Settings are stored in `%APPDATA%\Lumignon\config.json`.
+
+## Security
+
+- The interface only listens on this PC (`127.0.0.1`) and refuses requests coming from websites.
+- Phone access is off by default. When on, it opens a separate page on port 48632, limited to private addresses and paired phones (ten at most, removable one by one). The code works once, for five minutes, with five attempts. A phone cannot change settings or delete effects.
+- That page is not encrypted (HTTP): leave it off on a Wi-Fi network shared with strangers, and never open this port to the Internet.
+- The microphone is only used if you choose it, or briefly to list the sound outputs. Sound is analysed on this PC, as eight levels; nothing is recorded or sent.
+- A `.lumignon` file only holds settings and a small image, never code. It is checked before being added.
+- Internet services used: Sunrise-Sunset.org or ipgeolocation.io for sun times (your location is sent to them), and Open-Meteo to search for a city. Calculating on this PC avoids the first two. No usage statistics.
+- The sun API key is stored unencrypted in `config.json`, in your Windows profile; the interface never shows it again.
+- Twinkly and Govee do not encrypt local network traffic: someone already on your network can control the lights too.
+
+## Reporting a security problem
+
+Please do not open a public issue: use the [private report form](https://github.com/Dites33/Lumignon/security/advisories/new). Only you and the maintainer can read it. Details in [SECURITY.md](SECURITY.md).
+
+## Licence
+
+Lumignon is released under the [MIT licence](LICENSE): you may use, change and share it, without warranty, as long as you keep the copyright notice. Licences of the bundled libraries: [ui/licences.txt](ui/licences.txt).
+
+## Building
+
+```sh
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o Lumignon.exe .
+go test ./...
+```
+
+The code and comments are in French. The file guide and release steps are in the [French section](#développer).
+
+Thanks to [govee-lights-app](https://github.com/SaarthurR/govee-lights-app), [twinklyjs](https://github.com/twinklyjs/twinklyjs), [twinkly-web](https://github.com/twinklyjs/twinkly-web) and [xled-docs](https://github.com/xled/xled-docs), all MIT licensed, for ideas and observations. No code was copied.
+
+---
+
+<a id="francais"></a>
+
+# Lumignon (français)
+
 Application Windows portable (un seul `.exe`, sans installation) qui anime les guirlandes **Twinkly** et **Govee** par le réseau local. Projet indépendant, sans lien avec ces marques.
 
 ![Guirlandes](captures/guirlandes.jpg)
@@ -81,6 +180,14 @@ Les réglages sont dans `%APPDATA%\Lumignon\config.json`.
 - Seuls services Internet appelés : Sunrise-Sunset.org ou ipgeolocation.io pour les heures du soleil (votre position leur est transmise), et Open-Meteo pour chercher une ville. Le calcul sur ce PC évite les deux premiers. Aucune statistique d'usage.
 - La clé API du soleil est enregistrée en clair dans `config.json`, dans votre profil Windows ; l'interface ne la réaffiche jamais.
 - Twinkly et Govee n'offrent pas de chiffrement sur le réseau local : quelqu'un déjà connecté à votre réseau peut aussi piloter les guirlandes.
+
+## Signaler un problème de sécurité
+
+N'ouvrez pas d'« issue » publique : utilisez le [formulaire de signalement privé](https://github.com/Dites33/Lumignon/security/advisories/new). Seuls vous et le responsable du projet le lisez. Détails dans [SECURITY.md](SECURITY.md#sécurité).
+
+## Licence
+
+Lumignon est publié sous [licence MIT](LICENSE) : vous pouvez l'utiliser, le modifier et le redistribuer, sans garantie, en gardant la mention de droit d'auteur.
 
 ## Construire
 
