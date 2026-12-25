@@ -26,6 +26,7 @@ type Appareil struct {
 	Miroir       bool              `json:"miroir"`
 	Texte        string            `json:"texte"`
 	Segments     int               `json:"segments"`     // Govee : 0 = couleur unie
+	Teinte       int               `json:"teinte"`       // Govee : -100 (froide) à 100 (chaude)
 	FaireDePlace bool              `json:"faireDePlace"` // Twinkly : effacer sans demander
 	Lumiere      int               `json:"lumiere"`
 	Films        map[string]string `json:"films"` // signature de l'effet -> identifiant dans la guirlande
@@ -63,7 +64,7 @@ type vueAppareil struct {
 
 func vue(a *Appareil) vueAppareil {
 	c := &Appareil{ID: a.ID, Marque: a.Marque, IP: a.IP, NomUsine: a.NomUsine, Nom: a.Nom, Modele: a.Modele, Genre: a.Genre,
-		LEDs: a.LEDs, Inverser: a.Inverser, Miroir: a.Miroir, Texte: a.Texte, Segments: a.Segments,
+		LEDs: a.LEDs, Inverser: a.Inverser, Miroir: a.Miroir, Texte: a.Texte, Segments: a.Segments, Teinte: a.Teinte,
 		FaireDePlace: a.FaireDePlace, Lumiere: a.Lumiere, Dernier: a.Dernier}
 	if c.Nom == "" {
 		c.Nom = a.NomUsine

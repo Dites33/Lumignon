@@ -207,10 +207,11 @@ function reglagesAppareil(z, a) {
     <div class="champ"><div>Inverser le sens<small>${r ? 'Si l’image est tête en bas.' : a.genre === 'arbre' ? 'Si les effets partent de la cime.' : 'Si les effets partent du mauvais bout.'}</small></div>${inter('a-inv', a.inverser, 'Inverser le sens')}</div>
     ${r ? `<div class="champ"><div>Effet miroir<small>Si le texte se lit à l’envers.</small></div>${inter('a-mir', a.miroir, 'Effet miroir')}</div>` : ''}
     ${tw ? `<div class="champ"><div>Libérer la mémoire sans demander<small>Une guirlande garde 16 effets au plus. S’il manque de la place, tous sont effacés, même ceux créés avec l’appli Twinkly.</small></div>${inter('a-place', a.faireDePlace, 'Libérer la mémoire sans demander')}</div>`
-      : `<div class="champ"><div>Nombre de segments (expérimental)<small>Une couleur par segment, avec un mode que Govee ne documente pas. Laissez 0 si la lampe réagit mal : elle change alors de couleur en entier.</small></div><input type="number" id="a-seg" min="0" max="60" value="${a.segments}" style="width:96px" aria-label="Nombre de segments"></div>`}
+      : `<div class="champ"><div>Nombre de segments (expérimental)<small>Une couleur par segment, avec un mode que Govee ne documente pas. Laissez 0 si la lampe réagit mal : elle change alors de couleur en entier.</small></div><input type="number" id="a-seg" min="0" max="60" value="${a.segments}" style="width:96px" aria-label="Nombre de segments"></div>
+        <div class="champ"><div>Teinte<small>À gauche plus froide, à droite plus chaude. Le changement se voit tout de suite sur l’effet en cours.</small></div><input type="range" id="a-teinte" min="-100" max="100" step="10" value="${a.teinte}" style="width:192px" aria-label="Teinte, de froide à chaude"></div>`}
     </div><button class="btn danger" id="a-ret">${ico('poubelle')}Retirer de Lumignon</button>`;
   const sauver = () => { const v = i => $('#' + i, z); return faire('appareil', {id: a.id, nom: v('a-nom').value, genre: v('a-genre').value, texte: v('a-texte')?.value ?? a.texte, inverser: v('a-inv').checked,
-    miroir: v('a-mir')?.checked ?? a.miroir, faireDePlace: v('a-place')?.checked ?? a.faireDePlace, segments: +(v('a-seg')?.value ?? a.segments)}); };
+    miroir: v('a-mir')?.checked ?? a.miroir, faireDePlace: v('a-place')?.checked ?? a.faireDePlace, segments: +(v('a-seg')?.value ?? a.segments), teinte: +(v('a-teinte')?.value ?? a.teinte)}); };
   $$('input,select', z).forEach(i => i.onchange = sauver);
   $('#a-ret').onclick = async () => { if (await confirmer(`Retirer « ${a.nom} » ?`, 'Elle disparaît de la liste et des horaires. Une recherche la retrouvera si elle est allumée.', 'Retirer')) faire('retirer', {id: a.id}); };
 }

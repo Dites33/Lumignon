@@ -410,6 +410,36 @@ func TestGovee(t *testing.T) {
 	}
 }
 
+// Les teintes chaudes doivent le rester sur une lampe sans canal blanc.
+func TestTeintesGovee(t *testing.T) {
+	f := nouvelleForme("guirlande", make([]coord, 12), "linear", false, false)
+	e := effetParID("guirlande/bougie")
+	gain := gainUni(e, f, "", 4)
+	an := nouvelleAnimation(e, f, "", 4)
+	bas, haut := 255.0, 0.0
+	for k := 0; k < an.nb; k++ {
+		pix := an.suivante()
+		for _, q := range append(pix, mul(moyenneGovee(pix), gain)) {
+			c := octets(couleurGovee(q))
+			if r := float64(c[0]); float64(c[1]) > 0.56*r || float64(c[2]) > 0.26*r {
+				t.Fatalf("flamme trop pâle : %v", c)
+			}
+		}
+		s := moyenneGovee(pix)
+		bas, haut = min(bas, s[0]*gain), max(haut, s[0]*gain)
+	}
+	if haut > 255.5 || bas > 0.9*haut {
+		t.Errorf("la flamme ne vacille plus : %.0f à %.0f", bas, haut)
+	}
+	if c := octets(teinter(px{0, 0, 255}, 1)); c != [3]byte{0, 0, 255} {
+		t.Errorf("bleu pur modifié : %v", c)
+	}
+	n, ch, fr := px{255, 168, 87}, teinter(px{255, 168, 87}, 1), teinter(px{255, 168, 87}, -1)
+	if ch[0] != 255 || ch[2] >= n[2] || fr[2]/fr[0] <= n[2]/n[0] {
+		t.Errorf("chaude %v, froide %v", ch, fr)
+	}
+}
+
 // --- Horaires et soleil ---
 
 func TestSoleilCalcule(t *testing.T) {

@@ -10,6 +10,7 @@ import (
 	"net"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -18,6 +19,8 @@ type govee struct {
 	mu   sync.Mutex
 	stop chan struct{}
 	fini chan struct{}
+
+	teinte atomic.Int32 // réglage de l'appareil, suivi en direct
 }
 
 type etatGovee struct {
@@ -238,6 +241,7 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 	if err := g.envoyerVerifie("turn", map[string]int{"value": 1}); err != nil {
 		return nil, err
 	}
+	g.teinte.Store(int32(a.Teinte))
 	seg := a.Segments
 	n := seg
 	if n < 1 {
@@ -275,6 +279,10 @@ func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct
 	var avant [3]byte
 	for k := 0; ; k = (k + 1) % len(p.effets) {
 		an := nouvelleAnimation(p.effets[k], f, texte, cadence)
+		gain := 1.0
+		if seg < 1 {
+			gain = gainUni(p.effets[k], f, texte, cadence)
+		}
 		debut := time.Now()
 		for {
 			select {
@@ -282,7 +290,7 @@ func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct
 				return
 			case <-tic.C:
 			}
-			pix := an.suivante()
+			pix, teinte := an.suivante(), float64(g.teinte.Load())/100
 			if seg > 0 {
 				if time.Since(garde) > 20*time.Second { // le mode par segments s'éteint sans rappel
 					activer(1)
@@ -290,18 +298,12 @@ func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct
 				}
 				data := []byte{1, byte(len(pix))}
 				for _, q := range pix {
-					c := rgb(q)
+					c := octets(teinter(couleurGovee(q), teinte))
 					data = append(data, c[:]...)
 				}
 				g.envoyer("razer", map[string]string{"pt": trameSegments(0xB0, data)})
 			} else {
-				var s px
-				for _, q := range pix {
-					for i := range s {
-						s[i] += q[i] / float64(len(pix))
-					}
-				}
-				c := rgb(vif(s))
+				c := octets(teinter(mul(moyenneGovee(pix), gain), teinte))
 				if c != avant {
 					avant = c
 					g.envoyer("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": 0})
@@ -314,8 +316,49 @@ func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct
 	}
 }
 
-// vif évite que la moyenne de plusieurs couleurs tourne au gris terne.
-func vif(q px) px {
-	m := max(q[0], q[1], q[2], q[3], 1)
-	return mul(q, min(255/m, 1.8))
+// couleurGovee remplace le canal blanc chaud, absent ici, par un blanc de 2700 K.
+func couleurGovee(q px) px {
+	return px{q[0] + q[3], q[1] + q[3]*0.66, q[2] + q[3]*0.34}
+}
+
+func moyenneGovee(pix []px) px {
+	var s px
+	for _, q := range pix {
+		ajoute(&s, couleurGovee(q), 1/float64(len(pix)))
+	}
+	return s
+}
+
+// gainUni ravive la moyenne d'un effet, terne sinon. Il est le même pour toute la boucle :
+// les variations d'éclat (flamme, respiration) restent visibles.
+func gainUni(e *effet, f forme, texte string, cadence int) float64 {
+	an, crete := nouvelleAnimation(e, f, texte, cadence), 1.0
+	for k := 0; k < an.nb; k++ {
+		s := moyenneGovee(an.suivante())
+		crete = max(crete, s[0], s[1], s[2])
+	}
+	return min(255/crete, 1.8)
+}
+
+// teinter règle la balance des blancs, de -1 (froide) à 1 (chaude), sans changer l'éclat.
+func teinter(q px, t float64) px {
+	avant := max(q[0], q[1], q[2])
+	if t > 0 {
+		q[1] *= 1 - 0.35*t
+		q[2] *= 1 - 0.65*t
+	} else {
+		q[0] *= 1 + 0.3*t
+		q[1] *= 1 + 0.1*t
+	}
+	if m := max(q[0], q[1], q[2]); m > 0 {
+		return mul(q, avant/m)
+	}
+	return q
+}
+
+// octets réduit les trois canaux ensemble quand l'un dépasse 255. Les couper un par un
+// faisait virer les teintes chaudes au jaune pâle.
+func octets(q px) [3]byte {
+	q = mul(q, min(1, 255/max(q[0], q[1], q[2], 1)))
+	return [3]byte{octet(q[0]), octet(q[1]), octet(q[2])}
 }
