@@ -22,6 +22,7 @@ import (
 func preparerTest(t *testing.T) {
 	dossier = t.TempDir()
 	pause = time.Millisecond
+	adresseLocale = func(string) bool { return true }
 	charger()
 	prochainEssai = map[string]time.Time{}
 }
@@ -610,6 +611,11 @@ func TestAcces(t *testing.T) {
 		{"GET", "/", "", nil, 200}, {"GET", "/api/etat", "", nil, 200},
 		{"GET", "/api/etat", "", map[string]string{"Host": "pirate.example"}, 403},
 		{"GET", "/api/etat", "", map[string]string{"Origin": "https://pirate.example"}, 403},
+		{"GET", "/api/apercu?id=arbre/or", "", map[string]string{"Sec-Fetch-Site": "cross-site"}, 403},
+		{"GET", "/api/etat", "", map[string]string{"Sec-Fetch-Site": "same-origin"}, 200},
+		{"GET", "/api/apercu?id=rideau/texte&texte=" + strings.Repeat("A", 81), "", nil, 400},
+		{"POST", "/api/reglages", `{"reseaux":["192.168.2.0/255.255.255.0","10.0.4.9/23"]}`, ok, 200},
+		{"POST", "/api/reglages", `{"reseaux":["8.8.8.0/24"]}`, ok, 400},
 		{"POST", "/api/eteindre", `{"appareils":["*"]}`, nil, 403},
 		{"POST", "/api/eteindre", `{"appareils":["*"]}`, ok, 200},
 		{"POST", "/api/playlists", `[{"nom":"x","etapes":[{"rideau":"arbre/neige"}]}]`, ok, 400},
@@ -619,8 +625,39 @@ func TestAcces(t *testing.T) {
 			t.Errorf("%s %s %v : %d au lieu de %d", c.m, c.p, c.h, g, c.veut)
 		}
 	}
+	if strings.Join(cfg.Reseaux, " ") != "192.168.2.0/24 10.0.4.0/23" {
+		t.Errorf("réseaux enregistrés : %v", cfg.Reseaux) // une liste refusée ne doit rien changer
+	}
 	b, _ := json.Marshal(etatComplet())
 	if cfg.CleSoleil != "secrete" || strings.Contains(string(b), "secrete") {
 		t.Error("la clé API ne doit jamais ressortir en clair")
+	}
+}
+
+func TestReseaux(t *testing.T) {
+	for s, veut := range map[string]string{
+		"192.168.2.0": "192.168.2.0/24", "192.168.2.37/24": "192.168.2.0/24", "10.1.2.3 / 255.255.252.0": "10.1.0.0/22", "172.16.5.0/28": "172.16.5.0/28",
+		"8.8.8.0/24": "", "127.0.0.0/24": "", "10.0.0.0/8": "", "192.168.1.0/255.0.255.0": "", "192.168.1.300": "", "fe80::/24": "", "": "", "maison": "",
+	} {
+		p, err := lireReseau(s)
+		if (err != nil) != (veut == "") || err == nil && p.String() != veut {
+			t.Errorf("%q : %v, %v", s, p, err)
+		}
+	}
+	p, _ := lireReseau("192.168.2.0/30")
+	if l := adresses(p); len(l) != 2 || l[0] != "192.168.2.1" || l[1] != "192.168.2.2" {
+		t.Errorf("%v", l)
+	}
+	p, _ = lireReseau("192.168.2.0")
+	if n := len(adresses(p)); n != 254 {
+		t.Errorf("%d adresses", n)
+	}
+	if _, err := lireReseaux(strings.Split("10.0.1.0,10.0.2.0,10.0.3.0,10.0.4.0,10.0.5.0,10.0.6.0,10.0.7.0,10.0.8.0,10.0.9.0", ",")); err == nil {
+		t.Error("neuf réseaux acceptés")
+	}
+	for s, veut := range map[string]bool{"192.168.0.30": true, "10.0.0.1": true, "8.8.8.8": false, "127.0.0.1": false, "192.168.0.30:80": false, "192.168.0.30/x": false, "exemple.fr": false, "": false} {
+		if estLocale(s) != veut {
+			t.Errorf("%q", s)
+		}
 	}
 }

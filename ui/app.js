@@ -16,6 +16,7 @@ const I = {
   soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',
   ecran: '<rect x="3.500" y="5" width="17" height="11" rx="2"/><path d="M9 20h6M12 16v4"/>', poubelle: '<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7"/>',
   haut: '<path d="m7 14 5-5 5 5"/>', bas: '<path d="m7 10 5 5 5-5"/>', jouer: '<path d="M8 5.500v13l10.500-6.500z"/>', lieu: '<path d="M12 21c5-5 7-8 7-11a7 7 0 1 0-14 0c0 3 2 6 7 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.800h.01"/>',
   palette: '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 1.800-1 1.300-2-.8-1.700.2-3 2-3h2c2 0 3.200-1.300 3.200-3.500 0-5-4-8.500-8.500-8.500z"/><path d="M8 11h.01M11 7.500h.01M15.500 8.500h.01"/>',
   reseau: '<path d="M4 10a11.500 11.500 0 0 1 16 0M7 13.500a7 7 0 0 1 10 0"/><path d="M12 17.500h.01"/>', fenetre: '<rect x="3.500" y="5" width="17" height="14" rx="2.500"/><path d="M3.500 9.500h17"/>',
 };
@@ -171,7 +172,7 @@ function vueGuirlandes() {
     al.innerHTML = `<div class="note"><span>${esc(a.erreur)} Il faut tous les effacer pour charger celui-ci.</span><button class="btn p" id="forcer">Effacer et charger</button></div>`;
     $('#forcer').onclick = () => faire('jouer', {appareils: [a.id], contenu: demande[a.id] || a.dernier, forcer: true});
   } else if (a.erreur) al.innerHTML = `<div class="note err">${esc(a.erreur)}</div>`;
-  else if (a.marque === 'govee') al.innerHTML = '<div class="note"><span>Une lampe Govee ne mémorise pas l’effet : Lumignon l’anime en direct. Il s’arrête si vous quittez l’application.</span></div>';
+  else if (a.marque === 'govee') al.innerHTML = '<div class="note"><span>Lumignon anime cette lampe en direct. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation. Fermer la fenêtre ne l’arrête pas : il continue près de l’horloge.</span></div>';
   contenuOnglet(a);
 }
 const demande = {}; // dernier contenu demandé, pour le relancer après accord
@@ -390,7 +391,7 @@ function vueProgramme() {
 }
 
 // --- Réglages ---
-const SECTIONS = [['apparence', 'Apparence', 'palette'], ['soleil', 'Lieu et soleil', 'lieu'], ['reseau', 'Réseau', 'reseau'], ['application', 'Application', 'fenetre']];
+const SECTIONS = [['apparence', 'Apparence', 'palette'], ['soleil', 'Lieu et soleil', 'lieu'], ['reseau', 'Réseau', 'reseau'], ['application', 'Application', 'fenetre'], ['apropos', 'À propos', 'info']];
 const regler = (x, q = '') => faire('reglages' + q, {...copie(E.reglages), ...x});
 function vueReglages() {
   $('#panneau').innerHTML = `<div class="ptete"><h1>Réglages</h1></div><div class="liste">${SECTIONS.map(([k, n, i]) => `<button class="ligne" data-s="${k}" ${section === k ? 'aria-current="true"' : ''}>${ico(i)}<span class="t"><b>${n}</b></span></button>`).join('')}</div>`;
@@ -428,17 +429,26 @@ function vueReglages() {
     $('#l-ch').onclick = () => demanderLieu(); $$('[data-src]').forEach(b => b.onclick = () => regler({sourceSoleil: b.dataset.src}, '?soleil=1'));
     if ($('#l-test')) $('#l-test').onclick = async () => { if (await regler({cleSoleil: $('#l-cle').value}, '?soleil=1')) avis(E.soleil.erreur || (E.reglages.position.connue ? 'La clé fonctionne.' : 'Clé enregistrée. Indiquez le lieu pour la vérifier.')); };
   } else if (section === 'reseau') {
-    page.innerHTML = `<div class="dedans"><div class="carte"><h2>Recherche des guirlandes</h2><p>Lumignon explore le réseau de ce PC. Si vos guirlandes sont sur un autre réseau, ajoutez-le ici.</p>
-      <div class="champ"><div>Réseaux supplémentaires<small>Séparés par des virgules, par exemple 192.168.2.0.</small></div><input class="long" type="text" id="n-r" value="${esc((R.reseaux || []).join(', '))}" aria-label="Réseaux supplémentaires"></div>
-      <div class="champ"><div>Chercher maintenant</div><button class="btn" id="n-c">${ico('tour')}Chercher</button></div><div class="champ"><div>Ajouter une guirlande par son adresse</div><button class="btn" id="n-a">${ico('plus')}Ajouter</button></div>
+    const l = R.reseaux || [], masques = [[24, '255.255.255.0'], [23, '255.255.254.0'], [22, '255.255.252.0'], [25, '255.255.255.128'], [26, '255.255.255.192'], [27, '255.255.255.224'], [28, '255.255.255.240']];
+    page.innerHTML = `<div class="dedans"><div class="carte"><h2>Réseaux explorés</h2><p>Lumignon cherche les guirlandes sur le réseau de ce PC. Si elles sont sur un autre réseau, ajoutez-le : votre box ou votre routeur doit laisser passer les échanges entre les deux.</p>
+      <div class="champ"><div>Réseau de ce PC<small>Détecté automatiquement</small></div><span class="num" id="n-pc">…</span></div>
+      ${l.map((x, i) => { const [a, b] = x.split('/'), m = masques.find(y => y[0] === +b); return `<div class="champ"><div class="num">${esc(a)}<small>Masque ${esc(m ? m[1] : '/' + b)}</small></div><button class="btn" data-nx="${i}" aria-label="Retirer le réseau ${esc(x)}">${ico('poubelle')}Retirer</button></div>`; }).join('')}
+      <form class="champ" id="n-f"><div>Ajouter un réseau<small>Adresse du réseau et masque de sous-réseau</small></div><div class="rang"><input type="text" id="n-r" placeholder="192.168.2.0" required aria-label="Adresse du réseau" style="width:150px"><select id="n-ma" aria-label="Masque de sous-réseau">${masques.map(([b, t]) => `<option value="${b}">${t}</option>`).join('')}</select><button class="btn">${ico('plus')}Ajouter</button></div></form></div>
+      <div class="carte"><h2>Recherche</h2><div class="champ" style="margin-top:10px"><div>Chercher maintenant</div><button class="btn" id="n-c">${ico('tour')}Chercher</button></div><div class="champ"><div>Ajouter une guirlande par son adresse</div><button class="btn" id="n-a">${ico('plus')}Ajouter</button></div>
       ${E.erreurGovee ? `<div class="note err">${esc(E.erreurGovee)}</div>` : ''}</div>
-      <div class="carte"><h2>Lampes Govee</h2><p style="margin:0">Dans l’appli Govee Home, ouvrez les réglages de chaque lampe et activez « Contrôle LAN ». Si l’option n’apparaît pas, ce modèle ne se pilote pas par le réseau local.</p></div></div>`;
-    $('#n-r').onchange = e => { const l = e.target.value.split(/[\s,;]+/).filter(Boolean); if (l.some(x => !/^\d{1,3}(\.\d{1,3}){3}(\/24)?$/.test(x))) return avis('Adresse de réseau invalide.'); regler({reseaux: l}); };
+      <div class="carte"><h2>Lampes Govee</h2><p style="margin:0">Dans l’appli Govee Home, ouvrez les réglages de chaque lampe et activez « Contrôle LAN ». Si l’option n’apparaît pas, ce modèle ne se pilote pas par le réseau local.</p></div></div>`;
+    api('reseaux').then(r => { const z = $('#n-pc'); if (z) z.textContent = r.join(', ') || 'Aucun'; }).catch(() => {});
+    $$('[data-nx]').forEach(b => b.onclick = () => regler({reseaux: l.filter((_, i) => i !== +b.dataset.nx)}));
+    $('#n-f').onsubmit = async e => { e.preventDefault(); const v = $('#n-r').value.trim(); if (await regler({reseaux: [...l, v.includes('/') ? v : v + '/' + $('#n-ma').value]})) avis('Réseau enregistré. Lancez une recherche pour l’explorer.'); };
     $('#n-c').onclick = chercher; $('#n-a').onclick = ajouter;
+  } else if (section === 'apropos') {
+    const lien = (u, t) => `<a href="${u}" data-lien style="color:var(--accent2)">${t}</a>`, l = (n, v) => `<div class="champ"><div>${n}</div><span class="num">${v}</span></div>`;
+    page.innerHTML = `<div class="dedans"><div class="carte"><div class="rang" style="gap:18px;margin-bottom:14px"><img src="logo.svg" alt="" width="64" height="64"><div><h2 style="margin:0">Lumignon</h2><p style="margin:0">Réalisée par ${lien('https://github.com/Dites33', 'Dites33')}</p></div></div>
+      ${l('Version', esc(C.version))}${l('Go version', esc(C.go.replace(/^go/, '')))}${l('Claude Code version', esc(C.claudeCode))}${l('Code source', lien('https://github.com/Dites33/Lumignon', 'github.com/Dites33/Lumignon'))}</div>
+      <div class="carte"><h2>Projet indépendant</h2><p style="margin:0">Lumignon n’a aucun lien avec Twinkly ni Govee. Il pilote vos guirlandes par le réseau local, sans compte.</p></div></div>`;
   } else {
     page.innerHTML = `<div class="dedans"><div class="carte"><h2>Démarrage</h2><div class="champ" style="margin-top:10px"><div>Lancer avec Windows<small>Lumignon démarre sans fenêtre, près de l’horloge.</small></div>${inter('x-auto', R.demarrageAuto, 'Lancer avec Windows')}</div>
-      <div class="champ"><div>Continuer quand la fenêtre est fermée<small>Nécessaire pour les horaires et les lampes Govee.</small></div>${inter('x-fond', R.arrierePlan, 'Continuer quand la fenêtre est fermée')}</div></div>
-      <div class="carte"><h2>À propos</h2><p style="margin:0">Lumignon ${esc(C.version)}. Projet indépendant, sans lien avec Twinkly ni Govee. <a href="https://github.com/Dites33/Lumignon" data-lien style="color:var(--accent2)">Code source</a></p></div></div>`;
+      <div class="champ"><div>Continuer quand la fenêtre est fermée<small>Nécessaire pour les horaires et pour animer les lampes Govee.</small></div>${inter('x-fond', R.arrierePlan, 'Continuer quand la fenêtre est fermée')}</div></div></div>`;
     $('#x-auto').onchange = e => regler({demarrageAuto: e.target.checked}); $('#x-fond').onchange = e => regler({arrierePlan: e.target.checked});
   }
 }

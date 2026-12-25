@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-var httpc = &http.Client{Timeout: 60 * time.Second}
+var httpc = &http.Client{Timeout: 60 * time.Second, CheckRedirect: sansRedirection}
 
 // pause est raccourcie dans les tests.
 var pause = time.Second
@@ -62,7 +62,7 @@ func (d *twinkly) requete(method, path string, in any, bin []byte, out any) erro
 		return errAbsente
 	}
 	defer res.Body.Close()
-	raw, err := io.ReadAll(res.Body)
+	raw, err := io.ReadAll(io.LimitReader(res.Body, 8<<20))
 	if err != nil {
 		return errAbsente
 	}
@@ -138,6 +138,9 @@ func (d *twinkly) appelBin(method, path string, in any, bin []byte, out any) err
 
 // sonder interroge une adresse et renvoie l'appareil s'il s'agit d'une Twinkly.
 func sonder(ip string) *Appareil {
+	if !adresseLocale(ip) {
+		return nil
+	}
 	d := &twinkly{ip: ip}
 	var g struct {
 		Nom    string `json:"device_name"`
@@ -146,13 +149,13 @@ func sonder(ip string) *Appareil {
 		MAC    string `json:"mac"`
 		UUID   string `json:"uuid"`
 	}
-	c := &http.Client{Timeout: 2500 * time.Millisecond}
+	c := &http.Client{Timeout: 2500 * time.Millisecond, CheckRedirect: sansRedirection}
 	res, err := c.Get(d.url("gestalt"))
 	if err != nil {
 		return nil
 	}
 	defer res.Body.Close()
-	if res.StatusCode != 200 || json.NewDecoder(res.Body).Decode(&g) != nil || g.LEDs == 0 {
+	if res.StatusCode != 200 || json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&g) != nil || g.LEDs < 1 || g.LEDs > 10000 {
 		return nil
 	}
 	id := strings.ToLower(g.MAC)
@@ -486,10 +489,10 @@ func chercherTwinkly(reseaux []string) []*Appareil {
 	}()
 
 	// 2. Balayage des sous-réseaux (si la diffusion est filtrée)
-	nets := localNets()
+	nets := reseauxDuPC()
 	for _, r := range reseaux {
-		if ip := net.ParseIP(strings.TrimSpace(strings.Split(r, "/")[0])).To4(); ip != nil {
-			nets = append(nets, []byte{ip[0], ip[1], ip[2]})
+		if p, err := lireReseau(r); err == nil {
+			nets = append(nets, p)
 		}
 	}
 	vus := map[string]bool{}
@@ -498,12 +501,11 @@ func chercherTwinkly(reseaux []string) []*Appareil {
 	go func() {
 		defer wg.Done()
 		for _, n := range nets {
-			if vus[string(n)] {
-				continue
-			}
-			vus[string(n)] = true
-			for h := 1; h < 255; h++ {
-				ip := net.IPv4(n[0], n[1], n[2], byte(h)).String()
+			for _, ip := range adresses(n) {
+				if vus[ip] {
+					continue
+				}
+				vus[ip] = true
 				wg.Add(1)
 				sem <- struct{}{}
 				go func() {
@@ -540,25 +542,6 @@ func chercherTwinkly(reseaux []string) []*Appareil {
 	}
 	pw.Wait()
 	return out
-}
-
-func localNets() [][]byte {
-	var r [][]byte
-	ifs, _ := net.Interfaces()
-	for _, i := range ifs {
-		if i.Flags&net.FlagUp == 0 || i.Flags&net.FlagLoopback != 0 {
-			continue
-		}
-		addrs, _ := i.Addrs()
-		for _, a := range addrs {
-			if n, ok := a.(*net.IPNet); ok {
-				if ip := n.IP.To4(); ip != nil && ip.IsPrivate() {
-					r = append(r, []byte{ip[0], ip[1], ip[2]})
-				}
-			}
-		}
-	}
-	return r
 }
 
 func broadcasts() []net.IP {

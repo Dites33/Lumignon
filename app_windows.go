@@ -47,7 +47,8 @@ func main() {
 	adresse := "http://" + ln.Addr().String() + "/"
 	os.WriteFile(fPort, []byte(adresse), 0o600)
 	servir()
-	go http.Serve(ln, routes())
+	srv := &http.Server{Handler: routes(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 64 << 10}
+	go srv.Serve(ln)
 	systray.Run(func() {
 		systray.SetIcon(icone)
 		systray.SetTitle("Lumignon")
