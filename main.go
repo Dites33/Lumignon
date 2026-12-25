@@ -241,7 +241,7 @@ func routes() http.Handler {
 			ID, Nom, Genre, Texte string
 			Inverser, Miroir      bool
 			FaireDePlace          bool
-			Segments              int
+			Segments, Teinte      int
 		}
 		if !lire(&q) || rangGenre(q.Genre) < 0 {
 			return 400, illisible
@@ -257,6 +257,10 @@ func routes() http.Handler {
 		}
 		a.Nom, a.Genre, a.Texte = strings.TrimSpace(q.Nom), q.Genre, q.Texte
 		a.Inverser, a.Miroir, a.FaireDePlace, a.Segments = q.Inverser, q.Miroir, q.FaireDePlace, min(max(q.Segments, 0), 60)
+		a.Teinte = min(max(q.Teinte, -100), 100)
+		if a.gv != nil {
+			a.gv.teinte.Store(int32(a.Teinte))
+		}
 		enregistrer()
 		return 0, ""
 	})

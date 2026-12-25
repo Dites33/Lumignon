@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const version = "2.0.0"
+const version = "2.0.1"
 
 // Config est tout ce qui est conservé d'un lancement à l'autre.
 type Config struct {

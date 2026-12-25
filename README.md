@@ -4,6 +4,34 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 
 ![Guirlandes](captures/guirlandes.jpg)
 
+**[Télécharger la dernière version](https://github.com/Dites33/Lumignon/releases/latest)** (`Lumignon.exe`, sous « Assets »)
+
+## Compatibilité
+
+| Système | Compatible |
+|---|---|
+| Windows 11, 64 bits (Intel ou AMD) | Oui |
+| Windows 10, 64 bits, version 1709 ou plus récente | Oui |
+| Windows 11 sur processeur ARM | Devrait fonctionner grâce à l'émulation x64, non testé |
+| Windows 32 bits, Windows 7, 8 et 8.1 | Non |
+| macOS, Linux, Android, iOS | Non |
+
+- **Affichage** : Lumignon utilise Microsoft Edge WebView2, déjà présent sur Windows 11 et la plupart des Windows 10. S'il manque, l'interface s'ouvre dans le navigateur.
+- **Réseau** : le PC et les guirlandes doivent être sur le même réseau local. Autorisez Lumignon sur le réseau privé si Windows le demande.
+- **Twinkly** : modèles pilotables par le réseau local, RGB ou RGBW. Mis au point avec le firmware 2.11.
+- **Govee** : modèles qui proposent « Contrôle LAN » dans l'appli Govee Home.
+- **Avertissement au premier lancement** : l'exe n'est pas signé. Cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
+
+## Captures d'écran
+
+| Rideau | Lampe Govee |
+|---|---|
+| ![Rideau qui joue l'effet Cheminée](captures/rideau.jpg) | ![Ruban Govee qui joue l'effet Bougies](captures/govee.jpg) |
+| **Playlists** | **Horaires** |
+| ![Playlists](captures/playlists.jpg) | ![Horaires](captures/horaires.jpg) |
+| **Thèmes** | **Réglage de la teinte** |
+| ![Thèmes](captures/themes.jpg) | ![Réglages d'une lampe Govee](captures/reglages-govee.jpg) |
+
 ## Ce qu'elle fait
 
 - **Détection** des guirlandes Twinkly et Govee, ou ajout par adresse IP.
@@ -17,6 +45,7 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 
 - Un effet Twinkly est enregistré dans la guirlande : il continue quand l'application est fermée.
 - Une lampe Govee ne mémorise rien : Lumignon l'anime en direct et doit rester ouvert. « Contrôle LAN » doit être activé dans l'appli Govee Home.
+- Les blancs et les teintes chaudes varient d'un modèle Govee à l'autre : le curseur « Teinte », dans les réglages de la lampe, les corrige en direct.
 - Les horaires ont besoin que Lumignon tourne (icône près de l'horloge) et que le PC soit allumé.
 - Une guirlande Twinkly n'accepte qu'une session à la fois : fermez l'appli Twinkly pendant un chargement.
 - Une guirlande Twinkly garde 16 effets au plus. Lumignon demande avant d'effacer des effets qu'il n'a pas créés.
