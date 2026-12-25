@@ -116,7 +116,7 @@ table.etapes{width:100%;border-collapse:separate;border-spacing:0 8px;table-layo
 .case{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:13px;border:1px solid var(--bord);background:var(--panneau);padding:7px;min-height:68px}.case:hover{border-color:var(--doux)}
 .case canvas{width:60px;height:52px;border-radius:9px;background:var(--nuit);flex:none}.case span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:14px;line-height:1.3}.case.sans{color:var(--doux);justify-content:center;border-style:dashed}
 .jours{display:flex;gap:7px}.jours button{width:46px;height:44px;border-radius:12px;border:1px solid var(--bord);color:var(--doux);font-weight:600}.jours button[aria-pressed=true]{background:var(--accent);color:var(--encre);border-color:transparent}
-.plage{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0}.plage select{width:192px}.plage input[type=time]{width:112px}.plage input[type=number]{width:84px}.plage .m{display:flex;gap:8px;align-items:center}
+.plage{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0}.plage select{width:192px}.plage input[type=time]{width:134px}.plage input[type=number]{width:84px}.plage .m{display:flex;gap:8px;align-items:center}
 
 /* Frise des 24 heures */
 .frise{position:relative;height:132px;border-radius:14px;overflow:hidden;background:var(--nuit);margin-top:12px}

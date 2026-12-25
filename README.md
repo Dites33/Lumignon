@@ -39,6 +39,7 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 - **Accords** : l'effet choisi pour une guirlande peut entraîner celui du même thème sur les autres.
 - **Playlists** : chaque étape associe un effet par type de guirlande ; toutes changent en même temps.
 - **Horaires** : jours de la semaine, plusieurs plages par jour (arrêt puis reprise), heure fixe, lever ou coucher du soleil avec décalage.
+- **Langues** : français, anglais, allemand et espagnol, au choix dans les réglages ou selon la langue de Windows.
 - **Apparence** : clair, sombre ou comme le système, six thèmes et des thèmes personnels.
 
 ## À savoir
@@ -89,6 +90,7 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | `rendu.go` | Outils de calcul, position des LED, films |
 | `appareil.go` | Guirlandes connues, lancement simultané |
 | `twinkly.go`, `govee.go` | Protocoles et détection |
+| `langues.go`, `ui/langues.json` | Traductions : le texte français sert de clé |
 | `reseau.go` | Réseaux explorés, adresses autorisées |
 | `programmation.go`, `soleil.go` | Horaires, lever et coucher du soleil |
 | `config.go` | Réglages conservés |

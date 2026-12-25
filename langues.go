@@ -1,0 +1,59 @@
+package main
+
+// Langues : le français sert de clé. L'interface traduit elle-même, y compris les messages du moteur ;
+// ici, on ne traduit que ce que Windows affiche (icône près de l'horloge, avertissement au lancement).
+
+import (
+	"encoding/json"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+)
+
+var langues = []string{"fr", "en", "de", "es"}
+
+var mots = sync.OnceValue(func() map[string][3]string {
+	m := map[string][3]string{}
+	b, _ := ui.ReadFile("ui/langues.json")
+	json.Unmarshal(b, &m)
+	return m
+})
+
+// choisirLangue retient la première langue connue du système, sinon l'anglais.
+func choisirLangue(systeme []string) string {
+	for _, s := range systeme {
+		if len(s) >= 2 && slices.Contains(langues, strings.ToLower(s[:2])) {
+			return strings.ToLower(s[:2])
+		}
+	}
+	return "en"
+}
+
+var langueSysteme = sync.OnceValue(func() string { return choisirLangue(languesDuSysteme()) })
+
+// langueActive : le choix de l'utilisateur, ou la langue du système ; mu doit être tenu.
+func langueActive() string {
+	if slices.Contains(langues, cfg.Langue) {
+		return cfg.Langue
+	}
+	return langueSysteme()
+}
+
+func traduire(langue, s string, v ...string) string {
+	if i := slices.Index(langues, langue); i > 0 {
+		if t, ok := mots()[s]; ok {
+			s = t[i-1]
+		}
+	}
+	for i, x := range v {
+		s = strings.ReplaceAll(s, "{"+strconv.Itoa(i)+"}", x)
+	}
+	return s
+}
+
+// surLangue est appelé quand la langue change.
+var surLangue = func(langue string) {}
+
+// quitter ferme l'application ; une version plus récente s'en sert pour prendre la place.
+var quitter = func() {}

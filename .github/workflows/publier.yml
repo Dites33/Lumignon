@@ -71,5 +71,6 @@ jobs:
             gh release create "v$VERSION" Lumignon.exe Lumignon.exe.sha256 \
               --target "$GITHUB_SHA" \
               --title "Lumignon $VERSION" \
+              --latest \
               --generate-notes
           fi

@@ -6,7 +6,11 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 )
+
+// languesDuSysteme lit LANG, comme les autres programmes.
+func languesDuSysteme() []string { return strings.Split(os.Getenv("LANG"), ":") }
 
 // Hors Windows : simple serveur pour le développement.
 func main() {

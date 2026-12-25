@@ -9,6 +9,7 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 - Quand le calcul d'un effet change, augmenter `versionRendu` dans `twinkly.go`, sinon les guirlandes gardent l'ancien film.
 - Un nouvel effet s'ajoute dans `catalogue.go`, avec une ligne dans `accords`.
 - Ne jamais effacer sans accord des effets que Lumignon n'a pas créés (`errMemoire`).
+- Tout texte affiché s'écrit en français et passe par `tr` dans `ui/app.js` ; ajouter ses traductions (anglais, allemand, espagnol) dans `ui/langues.json`. `TestLangues` signale les oublis, y compris pour les messages du moteur.
 - La clé API du soleil ne ressort jamais de l'API locale en clair.
 
 ## Ce qu'on a appris du firmware Twinkly 2.11

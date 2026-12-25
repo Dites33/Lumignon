@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const version = "2.1.0"
+const version = "1.0.0"
 
 // claudeCode : version de Claude Code qui a servi à écrire cette version.
 const claudeCode = "2.1.358"
@@ -22,6 +22,7 @@ type Config struct {
 	Regles        []Regle             `json:"regles"`
 	Pause         bool                `json:"pause"` // programmation suspendue
 	Apparence     Apparence           `json:"apparence"`
+	Langue        string              `json:"langue"` // vide : celle du système
 	Position      Position            `json:"position"`
 	SourceSoleil  string              `json:"sourceSoleil"` // libre, cle, calcul
 	CleSoleil     string              `json:"cleSoleil"`

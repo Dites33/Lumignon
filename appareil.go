@@ -344,7 +344,7 @@ func inscrire(t *Appareil) *Appareil {
 		t.Lumiere = 100
 	}
 	if t.Texte == "" {
-		t.Texte = "JOYEUX NOEL"
+		t.Texte = traduire(langueActive(), "JOYEUX NOEL")
 	}
 	if len(cfg.Appareils) >= 200 { // un réseau hostile ne doit pas remplir les réglages
 		return t
