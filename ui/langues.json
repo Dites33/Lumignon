@@ -2203,5 +2203,35 @@
 "Lumignon must stay open, even minimised near the clock, and the PC must stay on and awake. A date takes priority over days of the week. Between two dates, the last one to start wins; between two schedules, the first in the list.",
 "Lumignon muss geöffnet bleiben, auch minimiert neben der Uhr, und der PC muss an und wach sein. Ein Datum hat Vorrang vor Wochentagen. Bei zwei Daten gilt das zuletzt begonnene, bei zwei Zeitplänen der erste der Liste.",
 "Lumignon debe seguir abierto, aunque esté junto al reloj, y el PC encendido y sin suspenderse. Una fecha tiene prioridad sobre los días de la semana. Entre dos fechas gana la última en empezar; entre dos horarios, el primero de la lista."
+],
+"Allumage progressif": [
+"Gradual switch-on",
+"Langsam einschalten",
+"Encendido gradual"
+],
+"Extinction progressive": [
+"Gradual switch-off",
+"Langsam ausschalten",
+"Apagado gradual"
+],
+"La lumière monte doucement au début.": [
+"The light rises gently at the start.",
+"Das Licht wird am Anfang langsam heller.",
+"La luz sube suavemente al principio."
+],
+"La lumière baisse doucement avant la fin.": [
+"The light fades gently before the end.",
+"Das Licht wird vor dem Ende langsam dunkler.",
+"La luz baja suavemente antes del final."
+],
+"Non": [
+"No",
+"Nein",
+"No"
+],
+"La luminosité a été changée ailleurs.": [
+"The brightness was changed elsewhere.",
+"Die Helligkeit wurde anderswo geändert.",
+"El brillo se ha cambiado desde otro sitio."
 ]
 }

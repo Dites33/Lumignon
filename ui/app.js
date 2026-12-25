@@ -381,7 +381,7 @@ function duree(b) { // « du … au … », tant que les heures sont fixes
 const copie = x => JSON.parse(JSON.stringify(x));
 function regleNeuve() {
   return {id: '', nom: tr('Nouvel horaire'), active: true, jours: Array(7).fill(true), plages: [E.soleil.connu ? MODELES[0][1]() : {debut: H('18:00'), fin: H('23:00')}],
-    cibles: E.appareils.map(a => ({appareil: a.id, contenu: E.playlists[0] ? {type: 'playlist', id: E.playlists[0].id} : {type: 'reprendre', id: ''}})), lumiere: 0, laisser: false, date: '', annuel: false, texte: '', decompte: false, modifie: true};
+    cibles: E.appareils.map(a => ({appareil: a.id, contenu: E.playlists[0] ? {type: 'playlist', id: E.playlists[0].id} : {type: 'reprendre', id: ''}})), lumiere: 0, laisser: false, date: '', annuel: false, texte: '', decompte: false, monte: 0, baisse: 0, modifie: true};
 }
 async function ouvrirRegle(id) {
   if (brouillon?.modifie && !await confirmer(tr('Abandonner les changements ?'), tr('Cet horaire n’est pas enregistré.'), tr('Abandonner'))) return;
@@ -414,6 +414,7 @@ function vueProgramme() {
   const mom = (p, k, i) => { const m = p[k]; return `<span class="m"><select data-mt="${i},${k}" aria-label="${k === 'debut' ? tr('Début') : tr('Fin')}"><option value="heure" ${m.type === 'heure' ? 'selected' : ''}>${tr('Heure fixe')}</option><option value="coucher" ${m.type === 'coucher' ? 'selected' : ''}>${tr('Coucher du soleil')}</option><option value="lever" ${m.type === 'lever' ? 'selected' : ''}>${tr('Lever du soleil')}</option></select>${m.type === 'heure' ? `<input type="time" data-mh="${i},${k}" value="${esc(m.heure)}" aria-label="${tr('Heure')}">` : `<input type="number" data-md="${i},${k}" value="${m.decalage}" min="-240" max="240" step="5" aria-label="${tr('Décalage en minutes')}"><span class="doux petit">min</span>`}</span>`; };
   const options = (a, c) => { const v = c.type + ':' + (c.type === 'couleur' ? '' : c.id), o = (val, n) => `<option value="${esc(val)}" ${val === v ? 'selected' : ''}>${esc(n)}</option>`;
     return o('reprendre:', tr('Reprendre le dernier effet')) + o('couleur:', tr('Couleur unie')) + `<optgroup label="${tr('Playlists')}">${E.playlists.filter(p => p.etapes.some(e => e[a.genre])).map(p => o('playlist:' + p.id, nomPl(p))).join('')}</optgroup><optgroup label="${tr('Effets')}">${proposes(e => e.genre === a.genre).map(e => o('effet:' + e.id, e.nom)).join('')}</optgroup>`; };
+  const fondu = (k, n, aide) => `<div class="champ"><div>${n}<small>${aide}</small></div><select data-fo="${k}" aria-label="${n}">${[...new Set([0, 5, 10, 15, 30, 60, b[k] || 0])].sort((x, y) => x - y).map(m => `<option value="${m}" ${m === (b[k] || 0) ? 'selected' : ''}>${m ? m + ' min' : tr('Non')}</option>`).join('')}</select></div>`;
   page.innerHTML = `<div class="dedans">${E.regles.length ? frise() : ''}
     ${solaire && !E.reglages.position.connue ? `<div class="note" style="margin:0 0 20px"><span>${tr('Indiquez où se trouvent les guirlandes pour suivre le soleil.')}</span><button class="btn p" id="ou">${ico('lieu')}${tr('Indiquer le lieu')}</button></div>` : ''}
     <input class="titre-edit" type="text" id="r-nom" value="${esc(b.nom)}" maxlength="40" aria-label="${tr('Nom de l’horaire')}" style="margin-bottom:14px">
@@ -426,6 +427,8 @@ function vueProgramme() {
     <div class="carte"><h2>${tr('Quoi')}</h2>${E.appareils.map(a => { const c = b.cibles.find(x => x.appareil === a.id); return `<div class="champ"><label class="rang">${inter('ci-' + a.id.replace(/\W/g, '_'), !!c, a.nom)}${esc(a.nom)}</label>${c ? `<div class="rang"><select class="long" data-ct="${esc(a.id)}" aria-label="${esc(tr`Effet pour ${a.nom}`)}">${options(a, c.contenu)}</select>${c.contenu.type === 'couleur' ? `<input type="color" data-cc="${esc(a.id)}" value="${esc(c.contenu.id)}" aria-label="${tr('Couleur unie')}">` : ''}</div>` : `<span class="doux">${tr('Ne change pas')}</span>`}</div>`; }).join('') || `<p style="margin-top:10px">${tr('Aucune guirlande pour l’instant.')}</p>`}
       ${b.date && b.cibles.some(c => app(c.appareil)?.genre === 'rideau') ? `<div class="champ"><div>${tr('Texte qui défile')}<small>${tr('Pour cette date seulement, avec l’effet « Texte ».')}</small></div><input class="long" type="text" id="r-tx" value="${esc(b.texte)}" maxlength="80" aria-label="${tr('Texte qui défile')}"></div>` : ''}
       <div class="champ"><div>${tr('Luminosité')}</div><div class="rang"><select id="r-lt" aria-label="${tr('Luminosité')}"><option value="0" ${b.lumiere ? '' : 'selected'}>${tr('Inchangée')}</option><option value="1" ${b.lumiere ? 'selected' : ''}>${tr('Fixée à')}</option></select>${b.lumiere ? `<input type="number" id="r-l" min="1" max="100" value="${b.lumiere}" style="width:84px" aria-label="${tr('Luminosité en pour cent')}"> %` : ''}</div></div>
+      ${b.date && b.decompte && b.plages[0].debut.type === 'heure' && b.plages.length === 1 ? '' : fondu('monte', tr('Allumage progressif'), tr('La lumière monte doucement au début.'))}
+      ${b.laisser ? '' : fondu('baisse', tr('Extinction progressive'), tr('La lumière baisse doucement avant la fin.'))}
       <div class="champ"><div>${tr('Laisser allumé à la fin')}</div>${inter('r-la', b.laisser, tr('Laisser allumé à la fin'))}</div></div>
     <div class="rang" style="justify-content:space-between">${b.id ? `<button class="btn danger" id="r-sup">${ico('poubelle')}${tr('Supprimer')}</button>` : `<button class="btn" id="r-ann">${tr('Annuler')}</button>`}<button class="btn fort" id="r-ok" ${b.modifie ? '' : 'disabled'}>${tr('Enregistrer')}</button></div>
     <p class="doux petit" style="margin-top:18px">${tr('Lumignon doit rester ouvert, même réduit près de l’horloge, et le PC allumé, sans mise en veille. Une date passe avant les jours de la semaine. Entre deux dates, la dernière commencée l’emporte ; entre deux horaires, le premier de la liste.')}</p></div>`;
@@ -439,7 +442,7 @@ function vueProgramme() {
     $('#r-an').onchange = e => { b.annuel = e.target.checked; ch(false); du(); };
   }
   $$('[data-fe]').forEach(x => x.onclick = () => { const [n, f] = FETES[+x.dataset.fe]; if ([tr('Nouvel horaire'), ...FETES.map(k => tr(k[0]))].includes(b.nom.trim())) b.nom = tr(n); Object.assign(b, f(), {annuel: true}); ch(); });
-  if ($('#r-de')) $('#r-de').onchange = e => { b.decompte = e.target.checked; ch(false); };
+  if ($('#r-de')) $('#r-de').onchange = e => { b.decompte = e.target.checked; ch(); };
   if ($('#r-tx')) $('#r-tx').oninput = e => { b.texte = e.target.value; ch(false); };
   $$('[data-cc]').forEach(x => x.onchange = () => { b.cibles.find(c => c.appareil === x.dataset.cc).contenu.id = x.value; ch(false); });
   $('#r-nom').oninput = e => { b.nom = e.target.value; ch(false); };
@@ -452,7 +455,8 @@ function vueProgramme() {
   E.appareils.forEach(a => $('#ci-' + a.id.replace(/\W/g, '_')).onchange = e => { b.cibles = b.cibles.filter(c => c.appareil !== a.id); if (e.target.checked) b.cibles.push({appareil: a.id, contenu: {type: 'reprendre', id: ''}}); ch(); });
   $$('[data-ct]').forEach(x => x.onchange = () => { const k = x.value.indexOf(':'); b.cibles.find(c => c.appareil === x.dataset.ct).contenu = {type: x.value.slice(0, k), id: x.value.slice(k + 1) || (x.value === 'couleur:' ? '#ff9632' : '')}; ch(); });
   $('#r-lt').onchange = e => { b.lumiere = +e.target.value ? 80 : 0; ch(); }; if ($('#r-l')) $('#r-l').onchange = e => { b.lumiere = Math.max(1, Math.min(100, +e.target.value || 80)); ch(false); };
-  $('#r-la').onchange = e => { b.laisser = e.target.checked; ch(false); };
+  $('#r-la').onchange = e => { b.laisser = e.target.checked; ch(); };
+  $$('[data-fo]').forEach(x => x.onchange = () => { b[x.dataset.fo] = +x.value; ch(false); });
   $('#r-ok').onclick = async () => {
     if (!b.date && !b.jours.some(Boolean)) return avis(tr('Choisissez au moins un jour.'));
     if (b.date && !b.annuel && (duree(b)?.[1] || new Date(b.date + 'T23:59')) < new Date()) { avis(tr('Cette date est passée.')); return $('#r-date').focus(); }

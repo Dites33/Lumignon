@@ -40,6 +40,7 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 - **Playlists** : chaque étape associe un effet par type de guirlande ; toutes changent en même temps.
 - **Horaires** : jours de la semaine, plusieurs plages par jour (arrêt puis reprise), heure fixe, lever ou coucher du soleil avec décalage.
 - **Dates** : lancer un effet à une date et une heure précises, une fois ou chaque année (Nouvel An, Noël, anniversaire), avec un texte propre à la date et, au choix, un compte à rebours de dix secondes. Une date passe avant les jours de la semaine.
+- **Fondus** : allumage et extinction progressifs, de 5 à 60 minutes, pour un horaire ou une date. Un réglage fait à la main les arrête.
 - **Couleur unie** au choix, et bouton **Repérer** pour reconnaître une guirlande.
 - **Langues** : français, anglais, allemand et espagnol, au choix dans les réglages ou selon la langue de Windows.
 - **Apparence** : clair, sombre ou comme le système, six thèmes et des thèmes personnels.
@@ -92,6 +93,7 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | `catalogue.go` | Liste des effets, types de guirlande, accords |
 | `effets_arbre.go`, `effets_rideau.go`, `effets_ligne.go`, `effets_decompte.go` | Calcul des effets |
 | `rendu.go` | Outils de calcul, position des LED, films |
+| `fondu.go` | Allumage et extinction progressifs |
 | `appareil.go` | Guirlandes connues, lancement simultané |
 | `twinkly.go`, `govee.go` | Protocoles et détection |
 | `langues.go`, `ui/langues.json` | Traductions : le texte français sert de clé |

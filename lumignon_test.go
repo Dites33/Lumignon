@@ -191,6 +191,9 @@ func (f *fausse) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		out["source"], out["coordinates"] = f.source, l
 	case "GET led/out/brightness":
 		out["value"], out["mode"] = 100, "enabled"
+		if f.luminance > 0 {
+			out["value"] = f.luminance
+		}
 	case "POST led/out/brightness":
 		f.luminance = in["value"].(float64)
 	case "GET movies":

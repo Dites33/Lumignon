@@ -34,7 +34,7 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 
 ## Idées
 
-- Fondus lents, blanc réglable en kelvins, saturation, temps réel et musique, accès depuis le téléphone avec jeton (étudiés, reportés).
+- Blanc réglable en kelvins, saturation, temps réel et musique, accès depuis le téléphone avec jeton (étudiés, reportés).
 - Meilleure répartition des confettis et de la disco sur le sapin (remarque de la revue design).
 - Onde dorée quand quelqu'un sonne, par Home Assistant.
 - Version sans PC allumé (Raspberry Pi ou module Home Assistant).

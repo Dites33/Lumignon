@@ -42,6 +42,9 @@ type Regle struct {
 	Annuel   bool   `json:"annuel"`   // chaque année à partir de cette date
 	Texte    string `json:"texte"`    // remplace le texte des rideaux, pour cette date seulement
 	Decompte bool   `json:"decompte"` // dix secondes de compte à rebours avant la première plage
+
+	Monte  int `json:"monte"`  // minutes de fondu au début de chaque plage
+	Baisse int `json:"baisse"` // minutes de fondu à la fin
 }
 
 const formatDate = "2006-01-02"
@@ -82,6 +85,7 @@ func verifierRegles(l []Regle) error {
 		}
 		vus[r.ID] = true
 		r.Lumiere = min(max(r.Lumiere, 0), 100)
+		r.Monte, r.Baisse = min(max(r.Monte, 0), fonduMax), min(max(r.Baisse, 0), fonduMax)
 		if len([]rune(r.Nom)) > 40 {
 			r.Nom = string([]rune(r.Nom)[:40])
 		}
@@ -134,6 +138,8 @@ func reparerRegle(r *Regle) {
 type applique struct {
 	Cle     string `json:"cle"`
 	Laisser bool   `json:"laisser"`
+	Cible   int    `json:"cible,omitempty"`  // luminosité normale, autour d'un fondu
+	Annule  bool   `json:"annule,omitempty"` // fondu arrêté par un réglage à la main
 }
 
 type donneSoleil func(d time.Time) (Jour, bool)
@@ -185,7 +191,10 @@ type voulu struct {
 	date    bool
 	depart  time.Time // lancement à la seconde
 	heure   time.Time // début de la plage
-	suite   *voulu    // après le compte à rebours, ou à sa place s'il est manqué
+	fin     time.Time
+	monte   time.Duration
+	baisse  time.Duration
+	suite   *voulu // après le compte à rebours, ou à sa place s'il est manqué
 }
 
 // Autour d'un compte à rebours : Lumignon se prépare un peu avant, puis passe à l'effet choisi pendant le bouquet.
@@ -248,7 +257,13 @@ func evaluer(regles []Regle, now time.Time, s donneSoleil) map[string]voulu {
 						continue
 					}
 					v := voulu{cle: fmt.Sprintf("%s|%v|%d|%s|%s", r.ID, c.Contenu, r.Lumiere, jour, p.Debut),
-						contenu: c.Contenu, lumiere: r.Lumiere, laisser: r.Laisser, texte: r.Texte, date: r.Date != "", heure: a}
+						contenu: c.Contenu, lumiere: r.Lumiere, laisser: r.Laisser, texte: r.Texte, date: r.Date != "", heure: a, fin: b}
+					if !r.Laisser {
+						v.baisse = time.Duration(r.Baisse) * time.Minute
+					}
+					if !r.rebours(i) {
+						v.monte = time.Duration(r.Monte) * time.Minute
+					}
 					if r.rebours(i) {
 						if now.Before(a.Add(quitteRebours)) {
 							suite := v
@@ -468,6 +483,9 @@ func tourner(now time.Time) *sync.WaitGroup {
 			v = *v.suite
 		}
 		if v.cle == avant.Cle {
+			if actif && suivreFondu(a, v, now, lancer) {
+				continue
+			}
 			if a.Marque != "twinkly" || now.Before(precharges[a.ID]) {
 				continue
 			}
@@ -496,8 +514,19 @@ func tourner(now time.Time) *sync.WaitGroup {
 			continue
 		}
 		occupes[a.ID] = true
-		cles[a.ID] = applique{v.cle, v.laisser}
-		c := cible{a: a, contenu: v.contenu, lumiere: v.lumiere, texte: v.texte, date: v.date, depart: v.depart}
+		cles[a.ID] = applique{Cle: v.cle, Laisser: v.laisser}
+		if actif && v.fond() {
+			normale := v.lumiere
+			if normale == 0 {
+				normale = a.LumiereARendre
+			}
+			if normale == 0 {
+				normale = max(a.Lumiere, 1)
+			}
+			cles[a.ID] = applique{Cle: v.cle, Laisser: v.laisser, Cible: normale}
+			v.lumiere = v.niveau(now, normale)
+		}
+		c := cible{a: a, programme: true, normale: cles[a.ID].Cible, contenu: v.contenu, lumiere: v.lumiere, texte: v.texte, date: v.date, depart: v.depart}
 		switch {
 		case v.suite != nil: // compte à rebours : chacun part à l'heure dite, sans attendre les autres
 			c.pret = true
@@ -558,6 +587,10 @@ func avantProchain(regles []Regle, now time.Time, s donneSoleil) time.Duration {
 				a, b, ok := p.intervalle(d, s)
 				if !ok {
 					continue
+				}
+				if monte, baisse := time.Duration(r.Monte)*time.Minute, time.Duration(r.Baisse)*time.Minute; !now.Before(a) && now.Before(b) &&
+					(now.Before(a.Add(monte)) || !now.Before(b.Add(-baisse))) {
+					attente = min(attente, 3*time.Second) // un fondu avance par petits pas
 				}
 				l := []time.Time{a, b}
 				if r.rebours(i) {

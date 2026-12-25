@@ -393,7 +393,17 @@ func routes() http.Handler {
 		if err != nil {
 			return 502, err.Error()
 		}
-		a.maj(func() { a.Lumiere = q.Valeur; enregistrer() })
+		a.maj(func() {
+			if a.LumiereARendre > 0 { // pendant un fondu : l'utilisateur reprend la main
+				annulerFondu(a)
+			} else if x, ok := cfg.Applique[a.ID]; ok && x.Cible > 0 {
+				x.Cible = q.Valeur
+				cfg.Applique[a.ID] = x
+				delete(etapesFondu, a.ID)
+			}
+			a.Lumiere, a.LumiereARendre = q.Valeur, 0
+			enregistrer()
+		})
 		return 0, ""
 	})
 	post("playlists", func(r *http.Request, lire func(any) bool) (int, string) {

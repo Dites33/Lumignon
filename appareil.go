@@ -32,6 +32,8 @@ type Appareil struct {
 	Films        map[string]string `json:"films"` // signature de l'effet -> identifiant dans la guirlande
 	Dernier      Contenu           `json:"dernier"`
 
+	LumiereARendre int `json:"lumiereARendre,omitempty"` // un fondu a baissé la lumière : valeur normale à remettre
+
 	// En cours
 	Joue    Contenu `json:"-"`
 	Allume  bool    `json:"-"`
@@ -176,11 +178,13 @@ type cible struct {
 	lumiere int // 0 : inchangée
 
 	// Lancements programmés
-	texte   string    // remplace le texte de la guirlande
-	date    bool      // effet d'une date : « Reprendre » garde l'effet d'avant
-	depart  time.Time // lancer à cette heure précise
-	pret    bool      // refuser plutôt que charger un film au dernier moment
-	reserve []piste   // films à garder prêts pour une date proche
+	programme bool      // lancé par un horaire, pas à la main
+	normale   int       // luminosité normale, autour d'un fondu
+	texte     string    // remplace le texte de la guirlande
+	date      bool      // effet d'une date : « Reprendre » garde l'effet d'avant
+	depart    time.Time // lancer à cette heure précise
+	pret      bool      // refuser plutôt que charger un film au dernier moment
+	reserve   []piste   // films à garder prêts pour une date proche
 }
 
 // horloge est remplacée dans les tests.
@@ -244,6 +248,15 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 			m.Lock()
 			err, lancer := res[c.a.ID], lancers[c.a]
 			m.Unlock()
+			var lum int
+			c.a.maj(func() {
+				if lum = c.lumiere; lum == 0 {
+					lum = c.a.LumiereARendre
+				}
+			})
+			if err == nil && lum > 0 && c.depart.IsZero() { // avant le lancement : pas d'éclat au début d'un fondu
+				err = c.a.reglerLumiere(lum)
+			}
 			if err == nil {
 				attendre(c.depart)
 				if c.contenu == contenuDecompte && c.a.Marque == "twinkly" && horloge().After(c.depart.Add(retardRebours)) {
@@ -252,10 +265,8 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 					err = lancer()
 				}
 			}
-			if err == nil && c.lumiere > 0 {
-				if err = c.a.reglerLumiere(c.lumiere); err == nil {
-					c.a.maj(func() { c.a.Lumiere = c.lumiere })
-				}
+			if err == nil && lum > 0 && !c.depart.IsZero() {
+				err = c.a.reglerLumiere(lum)
 			}
 			m.Lock()
 			res[c.a.ID] = err
@@ -275,6 +286,18 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 				}
 				if c.contenu.Type == "reprendre" {
 					c.contenu = c.a.Dernier
+				}
+				if lum > 0 {
+					c.a.Lumiere = lum
+				}
+				if !c.programme && c.a.LumiereARendre > 0 {
+					annulerFondu(c.a)
+				}
+				if delete(etapesFondu, c.a.ID); c.normale > 0 {
+					etapesFondu[c.a.ID] = [2]int{lum, lum}
+				}
+				if c.a.LumiereARendre = 0; lum < c.normale {
+					c.a.LumiereARendre = c.normale
 				}
 				c.a.Joue, c.a.texteJoue, c.a.Allume, c.a.EnLigne = c.contenu, c.texte, true, true
 				if !c.date {
@@ -306,7 +329,17 @@ func (a *Appareil) eteindre() error {
 	} else {
 		err = a.tw.appel("POST", "led/mode", map[string]string{"mode": "off"}, nil)
 	}
+	rendue := false
+	var rendre int
+	a.maj(func() { rendre = a.LumiereARendre })
+	if err == nil && rendre > 0 && a.Marque == "twinkly" { // une Govee se rallumerait : elle attend le prochain lancement
+		rendue = a.reglerLumiere(rendre) == nil
+	}
 	a.maj(func() {
+		annulerFondu(a)
+		if rendue {
+			a.Lumiere, a.LumiereARendre = rendre, 0
+		}
 		a.Erreur, a.Code = "", ""
 		if err != nil {
 			a.Erreur = err.Error()
