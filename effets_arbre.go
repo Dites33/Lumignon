@@ -1,238 +1,6 @@
 package main
 
-// Portage fidèle des effets de twinkly-magie.php.
-
-import (
-	"fmt"
-	"hash/crc32"
-	"math"
-)
-
-type px = [4]float64 // R, G, B, W
-
-type led struct {
-	i    int
-	h, a float64
-}
-
-type state struct {
-	dt float64
-	b  []float64
-}
-
-type fxFunc func(leds []led, enr bool, t, T float64, st *state) []px
-
-type effectDef struct {
-	ID       string  `json:"id"`
-	Name     string  `json:"name"`
-	Movie    string  `json:"-"` // nom du film sur le contrôleur (compatible avec le script PHP)
-	Duration float64 `json:"-"`
-	FPS      int     `json:"-"`
-	Warmup   bool    `json:"-"`
-	fn       fxFunc
-}
-
-type group struct {
-	Name    string   `json:"name"`
-	Effects []string `json:"effects"`
-}
-
-var (
-	dore       = px{255, 140, 15, 40}
-	blancNeige = px{40, 70, 120, 230}
-	nuit       = px{0, 4, 28, 0}
-	blancChaud = px{255, 200, 120, 255}
-)
-
-var effects = []effectDef{
-	{"annees70", "Années 70", "Annees70", 20, 15, false, fxAnnees70},
-	{"annees80", "Années 80", "Annees80", 49.2, 12, true, fxRetro},
-	{"annees90", "Années 90", "Annees90", 12, 20, false, fxAnnees90},
-	{"annees2000", "Années 2000", "Annees2000", 16, 20, false, fxAnnees2000},
-	{"scanner", "Scanner", "Scanner", 10, 20, false, fxScanner},
-	{"neige", "Neige", "Neige", 32, 15, false, fxNeige},
-	{"or", "Or", "Or", 12, 20, false, fxOr},
-	{"ruban", "Ruban", "Ruban", 8, 20, false, fxRuban},
-	{"feu", "Feu d'artifice", "Feu", 16, 20, false, fxFeu},
-	{"comete", "Comète", "Comete", 10, 20, false, fxComete},
-	{"americain", "Américain", "Americain", 20, 15, false, fxAmericain},
-	{"bougie", "Bougie", "Bougie", 12, 15, false, fxBougie},
-	{"aurore", "Aurore", "Aurore", 30, 12, false, fxAurore},
-	{"arcenciel", "Arc-en-ciel", "Arcenciel", 10, 20, false, fxArcenciel},
-	{"prisme", "Prisme", "Prisme", 12, 20, false, fxPrisme},
-	{"confettis", "Confettis", "Confettis", 12, 20, false, fxConfettis},
-	{"plasma", "Plasma", "Plasma", 20, 12, false, fxPlasma},
-	{"disco", "Disco", "Disco", 8, 20, false, fxDisco},
-}
-
-var categories = []group{
-	{"Voyage dans le temps", []string{"annees70", "annees80", "annees90", "annees2000"}},
-	{"Magie de Noël", []string{"scanner", "neige", "or", "ruban", "feu", "comete"}},
-	{"Doux", []string{"americain", "bougie", "aurore"}},
-	{"Waouh", []string{"arcenciel", "prisme", "confettis", "plasma", "disco"}},
-}
-
-var playlists = map[string]group{
-	"voyage": {"Voyage", []string{"annees70", "annees80", "annees90", "annees2000"}},
-	"noel":   {"Noël", []string{"scanner", "neige", "or", "ruban", "feu", "comete", "americain"}},
-	"doux":   {"Doux", []string{"americain", "bougie", "aurore", "neige", "or"}},
-	"waouh":  {"Waouh", []string{"arcenciel", "prisme", "confettis", "plasma", "disco", "feu", "comete"}},
-}
-
-var playlistOrder = []string{"noel", "voyage", "doux", "waouh"}
-
-func effectByID(id string) *effectDef {
-	for i := range effects {
-		if effects[i].ID == id {
-			return &effects[i]
-		}
-	}
-	return nil
-}
-
-// ================================================================ outils
-
-func hasard(a, b int, sel ...int) float64 {
-	s := 0
-	if len(sel) > 0 {
-		s = sel[0]
-	}
-	return float64(crc32.ChecksumIEEE([]byte(fmt.Sprintf("%d:%d:%d", a, b, s)))%100000) / 100000
-}
-
-func ajoute(p *px, col px, k float64) {
-	if k <= 0.002 {
-		return
-	}
-	for c := 0; c < 4; c++ {
-		p[c] += col[c] * k
-	}
-}
-
-func melange(a, b px, k float64) px {
-	k = math.Max(0, math.Min(1, k))
-	var r px
-	for c := 0; c < 4; c++ {
-		r[c] = a[c] + (b[c]-a[c])*k
-	}
-	return r
-}
-
-func mul(a px, k float64) px { return px{a[0] * k, a[1] * k, a[2] * k, a[3] * k} }
-
-func doux(x float64) float64 {
-	x = math.Max(0, math.Min(1, x))
-	return x * x * (3 - 2*x)
-}
-
-func fract(x float64) float64 { return x - math.Floor(x) }
-
-func da(a, b float64, enroule bool) float64 {
-	d := math.Abs(a - b)
-	if enroule {
-		d = math.Mod(d, 1)
-		return math.Min(d, 1-d)
-	}
-	return d
-}
-
-func halo(p []px, leds []led, enr bool, hp, ap, rh, ra float64, col px, k float64) {
-	if k <= 0.002 {
-		return
-	}
-	for i, l := range leds {
-		dh := (l.h - hp) / rh
-		if dh > 3 || dh < -3 {
-			continue
-		}
-		dA := da(l.a, ap, enr) / ra
-		ajoute(&p[i], col, k*math.Exp(-(dh*dh+dA*dA)))
-	}
-}
-
-func vide(n int, fond px) []px {
-	p := make([]px, n)
-	for i := range p {
-		p[i] = fond
-	}
-	return p
-}
-
-func hsvp(h, s, v float64) px {
-	h = fract(h) * 6
-	i := int(math.Floor(h))
-	f := h - float64(i)
-	p, q, u := v*(1-s), v*(1-s*f), v*(1-s*(1-f))
-	var r, g, b float64
-	switch i % 6 {
-	case 0:
-		r, g, b = v, u, p
-	case 1:
-		r, g, b = q, v, p
-	case 2:
-		r, g, b = p, v, u
-	case 3:
-		r, g, b = p, q, v
-	case 4:
-		r, g, b = u, p, v
-	default:
-		r, g, b = v, p, q
-	}
-	return px{r * 255, g * 255, b * 255, 0}
-}
-
-type coord struct{ X, Y, Z float64 }
-
-// positions : h = hauteur 0 (pied) .. 1 (cime), a = position autour (0..1).
-func positions(coords []coord, source string, inverser bool) ([]led, bool) {
-	n := len(coords)
-	minX, maxX, minY, maxY, minZ, maxZ := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
-	for _, c := range coords {
-		minX, maxX = math.Min(minX, c.X), math.Max(maxX, c.X)
-		minY, maxY = math.Min(minY, c.Y), math.Max(maxY, c.Y)
-		minZ, maxZ = math.Min(minZ, c.Z), math.Max(maxZ, c.Z)
-	}
-	cx, cz := (minX+maxX)/2, (minZ+maxZ)/2
-	out := make([]led, n)
-	for i, p := range coords {
-		var h, a float64
-		if source == "linear" {
-			h = float64(i) / math.Max(1, float64(n-1))
-			a = fract(float64(i) * 0.083)
-		} else {
-			if maxY > minY {
-				h = (p.Y - minY) / (maxY - minY)
-			} else {
-				h = float64(i) / float64(n)
-			}
-			switch {
-			case source == "3d":
-				a = math.Atan2(p.Z-cz, p.X-cx)/(2*math.Pi) + 0.5
-			case maxX > minX:
-				a = (p.X - minX) / (maxX - minX)
-			default:
-				a = 0.5
-			}
-		}
-		if inverser {
-			h = 1 - h
-		}
-		out[i] = led{i, h, a}
-	}
-	return out, source != "2d"
-}
-
-// sapinSimule : spirale conique de 12 tours (aperçus).
-func sapinSimule(n int) []coord {
-	c := make([]coord, n)
-	for i := range c {
-		h := float64(i) / float64(n-1)
-		t := 2 * math.Pi * 12 * h
-		r := (1 - h) * 0.45
-		c[i] = coord{r * math.Cos(t), h, r * math.Sin(t)}
-	}
-	return c
-}
+import "math"
 
 // ================================================================ effets
 
@@ -305,7 +73,7 @@ func fxScanner(leds []led, enr bool, t, T float64, st *state) []px {
 			d := (l.h - s) / 0.045
 			ajoute(&p[i], dore, math.Exp(-d*d))
 			if l.h < s {
-				ajoute(&p[i], dore, 0.22*math.Exp(-(s-l.h)/0.18))
+				ajoute(&p[i], dore, 0.3*math.Exp(-(s-l.h)/0.35))
 			}
 		}
 		te := t - montee
@@ -334,10 +102,14 @@ func fxScanner(leds []led, enr bool, t, T float64, st *state) []px {
 func fxNeige(leds []led, enr bool, t, T float64, st *state) []px {
 	accu := 0.8 * T
 	var niveau float64
+	max := 0.45
+	if st.rideau {
+		max = 0.2 // quatre rangs au plus
+	}
 	if t < accu {
-		niveau = 0.45 * math.Pow(t/accu, 1.2)
+		niveau = max * math.Pow(t/accu, 1.2)
 	} else {
-		niveau = 0.45 * math.Pow(1-(t-accu)/(T-accu), 2)
+		niveau = max * math.Pow(1-(t-accu)/(T-accu), 2)
 	}
 	p := vide(len(leds), nuit)
 	for i, l := range leds {
@@ -377,7 +149,7 @@ func fxOr(leds []led, enr bool, t, T float64, st *state) []px {
 		d := surface - l.h
 		if d > 0 {
 			chatoie := 0.7 + 0.3*math.Sin(2*math.Pi*(l.h*5-t*0.6)+2*math.Pi*l.a)
-			ajoute(&p[i], melange(dore, ambre, d/0.5), chatoie)
+			ajoute(&p[i], melange(px{255, 170, 50, 60}, ambre, d/0.5), chatoie)
 		}
 		ajoute(&p[i], px{255, 210, 90, 200}, math.Exp(-math.Pow(d/0.025, 2)))
 	}
@@ -486,16 +258,19 @@ func fxAurore(leds []led, enr bool, t, T float64, st *state) []px {
 }
 
 func fxBougie(leds []led, enr bool, t, T float64, st *state) []px {
-	flamme := px{80, 26, 0, 210}
+	flamme := px{130, 42, 0, 150}
 	souffle := 0.92 + 0.08*math.Sin(2*math.Pi*2*t/T)
 	p := make([]px, len(leds))
 	for i := range leds {
-		b := 0.72
+		b := 0.62
 		for k := 0; k < 3; k++ {
 			f := 6 + int(hasard(i, k, 1)*40)
-			b += (0.13 - 0.03*float64(k)) * math.Sin(2*math.Pi*float64(f)*t/T+6.3*hasard(i, k, 2))
+			b += (0.2 - 0.05*float64(k)) * math.Sin(2*math.Pi*float64(f)*t/T+6.3*hasard(i, k, 2))
 		}
-		p[i] = mul(flamme, math.Max(0.15, b*souffle))
+		if hasard(i, int(math.Floor(t*3)), 3) < 0.03 {
+			b *= 0.3 // la flamme se couche un instant
+		}
+		p[i] = mul(flamme, math.Max(0.12, b*souffle))
 	}
 	return p
 }
@@ -537,7 +312,7 @@ func fxAnnees70(leds []led, enr bool, t, T float64, st *state) []px {
 	for i, l := range leds {
 		n := l.i
 		usure := 0.6 + 0.4*hasard(n, 20)
-		b := 0.85 * usure
+		b := 0.85 * usure * (0.78 + 0.22*math.Sin(2*math.Pi*float64(1+int(hasard(n, 24)*3))*t/T+6.3*hasard(n, 25)))
 		if hasard(n, 21) < 0.15 {
 			k := 6 + int(hasard(n, 22)*9)
 			b = usure * (0.5 + 0.5*math.Tanh(3*math.Sin(2*math.Pi*float64(k)*t/T+6.3*hasard(n, 23))))
@@ -611,7 +386,7 @@ func fxAmericain(leds []led, enr bool, t, T float64, st *state) []px {
 	p := make([]px, len(leds))
 	for i, l := range leds {
 		n := l.i
-		teinte := melange(px{70, 28, 0, 200}, px{110, 38, 0, 140}, hasard(n, 50))
+		teinte := melange(px{70, 40, 8, 210}, px{95, 50, 6, 170}, hasard(n, 50))
 		b := 0.75 * (0.94 + 0.06*math.Sin(2*math.Pi*t/T+2*l.h)) * (0.88 + 0.12*hasard(n, 51))
 		q := mul(teinte, b)
 		if hasard(n, 52) < 0.18 {
@@ -705,8 +480,14 @@ func fxPlasma(leds []led, enr bool, t, T float64, st *state) []px {
 	p := make([]px, len(leds))
 	for i, l := range leds {
 		a, h := l.a, l.h
-		v := math.Sin(w*(2*a+t/T)) + math.Sin(w*(3*h-2*t/T)) +
-			math.Sin(w*(a+2*h+3*t/T)) + math.Sin(w*(3*a-2*h-t/T))
+		var v float64
+		if st.rideau { // grille : motifs plus grands et plus lents
+			v = math.Sin(w*(0.8*a+t/T)) + math.Sin(w*(1.1*h-t/T)) +
+				math.Sin(w*(0.5*a+0.7*h+t/T)) + math.Sin(w*(1.0*a-0.6*h-t/T))
+		} else {
+			v = math.Sin(w*(2*a+t/T)) + math.Sin(w*(3*h-2*t/T)) +
+				math.Sin(w*(a+2*h+3*t/T)) + math.Sin(w*(3*a-2*h-t/T))
+		}
 		p[i] = hsvp(v/8+t/T, 1, 0.55+0.45*math.Sin(math.Pi*v/2))
 	}
 	return p
@@ -728,40 +509,4 @@ func fxDisco(leds []led, enr bool, t, T float64, st *state) []px {
 		}
 	}
 	return p
-}
-
-// film calcule toutes les images d'un effet, au format du contrôleur.
-func film(e *effectDef, leds []led, enr, rgbw bool, lum float64, fps int) ([]byte, int) {
-	if fps <= 0 {
-		fps = e.FPS
-	}
-	nb := int(math.Round(e.Duration * float64(fps)))
-	st := &state{dt: 1 / float64(fps)}
-	per := 3
-	if rgbw {
-		per = 4
-	}
-	out := make([]byte, 0, nb*len(leds)*per)
-	start := 1
-	if e.Warmup {
-		start = 0
-	}
-	c8 := func(v float64) byte { return byte(math.Min(255, math.Max(0, math.Round(v*lum)))) }
-	for pass := start; pass < 2; pass++ {
-		for f := 0; f < nb; f++ {
-			p := e.fn(leds, enr, float64(f)/float64(fps), e.Duration, st)
-			if pass == 0 {
-				continue
-			}
-			for _, q := range p {
-				r, g, b, w := q[0], q[1], q[2], q[3]
-				if rgbw {
-					out = append(out, c8(w), c8(r), c8(g), c8(b))
-				} else {
-					out = append(out, c8(r+w), c8(g+w*0.85), c8(b+w*0.6))
-				}
-			}
-		}
-	}
-	return out, nb
 }

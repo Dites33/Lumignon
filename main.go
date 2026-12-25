@@ -1,173 +1,463 @@
 package main
 
 import (
-	_ "embed"
+	"embed"
+	"encoding/base64"
 	"encoding/json"
-	"math"
+	"io/fs"
 	"net/http"
-	"sort"
+	"net/url"
+	"regexp"
+	"strings"
 	"sync"
+	"time"
 )
 
-//go:embed index.html
-var indexHTML []byte
+//go:embed ui
+var ui embed.FS
 
-var (
-	mu      sync.Mutex
-	devices = map[string]*Device{}
-)
-
-func list() []Device {
-	mu.Lock()
-	defer mu.Unlock()
-	out := make([]Device, 0, len(devices))
-	for _, d := range devices {
-		out = append(out, Device{IP: d.IP, Name: d.Name, LEDs: d.LEDs, Effect: d.Effect,
-			Brightness: d.Brightness, Busy: d.Busy, Error: d.Error})
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
-	return out
-}
-
-func scan() {
-	for _, d := range discover() {
-		mu.Lock()
-		if _, ok := devices[d.IP]; !ok {
-			devices[d.IP] = d
-		}
-		mu.Unlock()
-	}
-}
-
-func set(d *Device, f func()) {
-	mu.Lock()
-	f()
-	mu.Unlock()
-}
-
-type request struct {
-	IPs    []string `json:"ips"`
-	Effect string   `json:"effect"`
-	Value  int      `json:"value"`
-}
-
-func selected(r *http.Request) ([]*Device, request) {
-	var q request
-	json.NewDecoder(r.Body).Decode(&q)
-	var out []*Device
-	mu.Lock()
-	for _, ip := range q.IPs {
-		if d, ok := devices[ip]; ok {
-			out = append(out, d)
-		}
-	}
-	mu.Unlock()
-	return out, q
-}
-
-func writeJSON(w http.ResponseWriter, v any) {
-	w.Header().Set("Content-Type", "application/json")
+func repondre(w http.ResponseWriter, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
 	json.NewEncoder(w).Encode(v)
 }
 
-// Aperçus : chaque effet rendu sur un sapin simulé.
+func refuser(w http.ResponseWriter, code int, msg string) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(map[string]string{"erreur": msg})
+}
+
+type etatApp struct {
+	Appareils   []vueAppareil  `json:"appareils"`
+	Playlists   []Playlist     `json:"playlists"`
+	Regles      []Regle        `json:"regles"`
+	Pause       bool           `json:"pause"`
+	Reglages    reglages       `json:"reglages"`
+	Soleil      map[string]any `json:"soleil"`
+	Agenda      []Evenement    `json:"agenda"`
+	Recherche   bool           `json:"recherche"`
+	ErreurGovee string         `json:"erreurGovee"`
+}
+
+type reglages struct {
+	Apparence     Apparence `json:"apparence"`
+	Position      Position  `json:"position"`
+	SourceSoleil  string    `json:"sourceSoleil"`
+	CleSoleil     string    `json:"cleSoleil"` // jamais renvoyée en clair
+	Reseaux       []string  `json:"reseaux"`
+	ArrierePlan   bool      `json:"arrierePlan"`
+	DemarrageAuto bool      `json:"demarrageAuto"`
+}
+
+const cleMasquee = "••••••••"
+
+var rechercheEnCours bool
+
+func etatComplet() etatApp {
+	now := time.Now()
+	ecouteMu.Lock()
+	eg := erreurGovee
+	ecouteMu.Unlock()
+	soleilMu.Lock()
+	es := soleilErreur
+	soleilMu.Unlock()
+	mu.Lock()
+	defer mu.Unlock()
+	e := etatApp{Appareils: []vueAppareil{}, Playlists: append([]Playlist{}, cfg.Playlists...), Regles: append([]Regle{}, cfg.Regles...),
+		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg}
+	for _, a := range cfg.Appareils {
+		e.Appareils = append(e.Appareils, vue(a))
+	}
+	e.Reglages = reglages{cfg.Apparence, cfg.Position, cfg.SourceSoleil, "", append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto}
+	if cfg.CleSoleil != "" {
+		e.Reglages.CleSoleil = cleMasquee
+	}
+	s := soleilConfig()
+	j, ok := s(now)
+	e.Soleil = map[string]any{"connu": ok, "erreur": es}
+	if ok {
+		e.Soleil["lever"], e.Soleil["coucher"], e.Soleil["source"] = j.Lever, j.Coucher, j.Source
+	}
+	minuit := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	e.Agenda = agenda(cfg.Regles, minuit, minuit.AddDate(0, 0, 7), s)
+	return e
+}
+
+// --- Aperçus : chaque effet rendu sur une forme simulée de son genre ---
+
 var (
-	previewMu    sync.Mutex
-	previewCache = map[string][]byte{}
+	apercuMu    sync.Mutex
+	apercuCache = map[string][]byte{}
 )
 
-func preview(id string) []byte {
-	previewMu.Lock()
-	defer previewMu.Unlock()
-	if b, ok := previewCache[id]; ok {
-		return b
-	}
-	e := effectByID(id)
+func apercu(id, texte string) []byte {
+	e := effetParID(id)
 	if e == nil {
 		return nil
 	}
-	const n = 150
-	coords := sapinSimule(n)
-	leds, enr := positions(coords, "3d", false)
-	fps := 12
-	bin, nb := film(e, leds, enr, true, 1, fps)
-	rgb := make([]byte, 0, nb*n*3)
-	for i := 0; i+3 < len(bin); i += 4 {
-		w, r, g, b := float64(bin[i]), float64(bin[i+1]), float64(bin[i+2]), float64(bin[i+3])
-		rgb = append(rgb, c255(r+w), c255(g+w*0.85), c255(b+w*0.6))
+	if id != "rideau/texte" {
+		texte = ""
 	}
-	pts := make([][3]float64, n)
-	for i, c := range coords {
+	k := id + "|" + texte
+	apercuMu.Lock()
+	b, ok := apercuCache[k]
+	apercuMu.Unlock()
+	if ok {
+		return b
+	}
+	var f forme
+	switch e.Genre {
+	case "rideau":
+		f = nouvelleForme("rideau", rideauSimule(20, 20), "2d", false, false)
+	case "guirlande":
+		f = nouvelleForme("guirlande", make([]coord, 60), "linear", false, false)
+	default:
+		f = nouvelleForme("arbre", sapinSimule(170), "3d", false, false)
+	}
+	an := nouvelleAnimation(e, f, texte, 12)
+	img := make([]byte, 0, an.nb*len(f.leds)*3)
+	for i := 0; i < an.nb; i++ {
+		for _, q := range an.suivante() {
+			c := rgb(q)
+			img = append(img, c[0], c[1], c[2])
+		}
+	}
+	pts := make([][3]float64, len(f.leds))
+	for i, c := range f.coords {
 		pts[i] = [3]float64{c.X, c.Y, c.Z}
 	}
-	out, _ := json.Marshal(map[string]any{"fps": fps, "leds": n, "coords": pts, "frames": rgb})
-	previewCache[id] = out
-	return out
+	b, _ = json.Marshal(map[string]any{"genre": e.Genre, "fps": 12, "leds": len(f.leds), "points": pts, "images": base64.StdEncoding.EncodeToString(img)})
+	apercuMu.Lock()
+	if len(apercuCache) > 120 {
+		apercuCache = map[string][]byte{}
+	}
+	apercuCache[k] = b
+	apercuMu.Unlock()
+	return b
 }
 
-func c255(v float64) byte { return byte(math.Min(255, math.Max(0, v))) }
+// gardien refuse les demandes venues d'un site web : seul l'écran de Lumignon pilote les guirlandes.
+func gardien(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hote := r.Host
+		if i := strings.LastIndexByte(hote, ':'); i >= 0 {
+			hote = hote[:i]
+		}
+		if hote != "127.0.0.1" && hote != "localhost" {
+			refuser(w, 403, "Accès refusé.")
+			return
+		}
+		if o := r.Header.Get("Origin"); o != "" {
+			if u, err := url.Parse(o); err != nil || u.Host != r.Host {
+				refuser(w, 403, "Accès refusé.")
+				return
+			}
+		}
+		if r.Method == "POST" && r.Header.Get("X-Lumignon") == "" {
+			refuser(w, 403, "Accès refusé.")
+			return
+		}
+		h.ServeHTTP(w, r)
+	})
+}
 
-func routes() *http.ServeMux {
+var couleur = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+
+func routes() http.Handler {
 	m := http.NewServeMux()
-	m.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write(indexHTML)
+	racine, _ := fs.Sub(ui, "ui")
+	fichiers := http.FileServer(http.FS(racine))
+	m.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		fichiers.ServeHTTP(w, r)
 	})
-	m.HandleFunc("/api/catalog", func(w http.ResponseWriter, r *http.Request) {
-		var pl []map[string]any
-		for _, id := range playlistOrder {
-			pl = append(pl, map[string]any{"id": id, "name": playlists[id].Name, "effects": playlists[id].Effects})
+	m.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
+		repondre(w, map[string]string{"app": "lumignon", "version": version})
+	})
+	m.HandleFunc("GET /api/etat", func(w http.ResponseWriter, r *http.Request) { repondre(w, etatComplet()) })
+	m.HandleFunc("GET /api/catalogue", func(w http.ResponseWriter, r *http.Request) {
+		ac := map[string]map[string]string{}
+		for i := range effets {
+			ac[effets[i].ID] = ligneAccordee(effets[i].ID)
 		}
-		writeJSON(w, map[string]any{"effects": effects, "categories": categories, "playlists": pl})
+		repondre(w, map[string]any{"effets": effets, "genres": genres, "categories": categories, "accords": ac, "version": version})
 	})
-	m.HandleFunc("/api/preview", func(w http.ResponseWriter, r *http.Request) {
+	m.HandleFunc("GET /api/apercu", func(w http.ResponseWriter, r *http.Request) {
+		b := apercu(r.URL.Query().Get("id"), r.URL.Query().Get("texte"))
+		if b == nil {
+			refuser(w, 404, "Effet inconnu.")
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write(preview(r.URL.Query().Get("id")))
+		w.Write(b)
 	})
-	m.HandleFunc("/api/devices", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, list()) })
-	m.HandleFunc("POST /api/scan", func(w http.ResponseWriter, r *http.Request) { scan(); writeJSON(w, list()) })
-	m.HandleFunc("POST /api/play", func(w http.ResponseWriter, r *http.Request) {
-		ds, q := selected(r)
-		var ids []string
-		if p, ok := playlists[q.Effect]; ok {
-			ids = p.Effects
-		} else if effectByID(q.Effect) != nil {
-			ids = []string{q.Effect}
+	m.HandleFunc("GET /api/lieux", func(w http.ResponseWriter, r *http.Request) {
+		l, err := chercherLieu(r.URL.Query().Get("q"))
+		if err != nil {
+			refuser(w, 502, err.Error())
+			return
 		}
-		for _, d := range ds {
-			set(d, func() { d.Busy, d.Error = true, "" })
-			go func() {
-				d.mu.Lock()
-				defer d.mu.Unlock()
-				var err error
-				if q.Effect == "off" {
-					err = d.setMode("off")
-				} else if ids != nil {
-					err = d.load(ids, 45)
+		repondre(w, l)
+	})
+
+	post := func(route string, f func(r *http.Request, lire func(any) bool) (int, string)) {
+		m.HandleFunc("POST /api/"+route, func(w http.ResponseWriter, r *http.Request) {
+			code, msg := f(r, func(v any) bool { return json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(v) == nil })
+			if msg != "" {
+				refuser(w, code, msg)
+				return
+			}
+			repondre(w, etatComplet())
+		})
+	}
+	const illisible = "Demande illisible."
+
+	post("recherche", func(r *http.Request, lire func(any) bool) (int, string) {
+		mu.Lock()
+		deja := rechercheEnCours
+		rechercheEnCours = true
+		mu.Unlock()
+		if !deja {
+			decouvrir()
+			mu.Lock()
+			rechercheEnCours = false
+			mu.Unlock()
+		}
+		return 0, ""
+	})
+	post("ajouter", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct{ Marque, IP string }
+		if !lire(&q) {
+			return 400, illisible
+		}
+		if _, err := ajouterManuel(q.Marque, q.IP); err != nil {
+			return 404, err.Error()
+		}
+		return 0, ""
+	})
+	post("appareil", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct {
+			ID, Nom, Genre, Texte string
+			Inverser, Miroir      bool
+			FaireDePlace          bool
+			Segments              int
+		}
+		if !lire(&q) || rangGenre(q.Genre) < 0 {
+			return 400, illisible
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		a := appareilParID(q.ID)
+		if a == nil {
+			return 404, "Guirlande inconnue."
+		}
+		if len([]rune(q.Texte)) > 80 {
+			return 400, "Le texte est limité à 80 caractères."
+		}
+		a.Nom, a.Genre, a.Texte = strings.TrimSpace(q.Nom), q.Genre, q.Texte
+		a.Inverser, a.Miroir, a.FaireDePlace, a.Segments = q.Inverser, q.Miroir, q.FaireDePlace, min(max(q.Segments, 0), 60)
+		enregistrer()
+		return 0, ""
+	})
+	post("retirer", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct{ ID string }
+		if !lire(&q) {
+			return 400, illisible
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		for i, a := range cfg.Appareils {
+			if a.ID == q.ID {
+				if a.gv != nil {
+					go a.gv.arreter()
 				}
-				set(d, func() {
-					d.Busy = false
-					if err != nil {
-						d.Error = err.Error()
-					} else {
-						d.Effect = q.Effect
+				cfg.Appareils = append(cfg.Appareils[:i:i], cfg.Appareils[i+1:]...)
+				delete(cfg.Applique, q.ID)
+				break
+			}
+		}
+		enregistrer()
+		return 0, ""
+	})
+	post("jouer", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct {
+			Appareils []string
+			Contenu   Contenu
+			Forcer    bool
+		}
+		if !lire(&q) {
+			return 400, illisible
+		}
+		var l []cible
+		mu.Lock()
+		for _, id := range q.Appareils {
+			if a := appareilParID(id); a != nil {
+				a.Etape, a.Erreur, a.Code = "En attente", "", ""
+				l = append(l, cible{a: a, contenu: q.Contenu})
+			}
+		}
+		mu.Unlock()
+		if len(l) == 0 {
+			return 400, "Choisissez au moins une guirlande."
+		}
+		go jouer(l, q.Forcer)
+		return 0, ""
+	})
+	post("eteindre", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct{ Appareils []string }
+		if !lire(&q) {
+			return 400, illisible
+		}
+		eteindreListe(q.Appareils)
+		return 0, ""
+	})
+	post("lumiere", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct {
+			Appareil string
+			Valeur   int
+		}
+		if !lire(&q) || q.Valeur < 1 || q.Valeur > 100 {
+			return 400, illisible
+		}
+		mu.Lock()
+		a := appareilParID(q.Appareil)
+		mu.Unlock()
+		if a == nil {
+			return 404, "Guirlande inconnue."
+		}
+		a.op.Lock()
+		err := a.reglerLumiere(q.Valeur)
+		a.op.Unlock()
+		if err != nil {
+			return 502, err.Error()
+		}
+		a.maj(func() { a.Lumiere = q.Valeur; enregistrer() })
+		return 0, ""
+	})
+	post("playlists", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q []Playlist
+		if !lire(&q) {
+			return 400, illisible
+		}
+		for i := range q {
+			if q[i].ID == "" {
+				q[i].ID = nouvelID()
+			}
+			q[i].Secondes = min(max(q[i].Secondes, 5), 3600)
+			if len(q[i].Etapes) > 16 {
+				return 400, "Une playlist est limitée à 16 étapes : c'est ce qu'une guirlande peut mémoriser."
+			}
+			for _, et := range q[i].Etapes {
+				for g, id := range et {
+					if e := effetParID(id); id != "" && (e == nil || e.Genre != g) {
+						return 400, "Un effet ne correspond pas à son type de guirlande."
 					}
-				})
-			}()
+				}
+			}
 		}
-		writeJSON(w, list())
+		mu.Lock()
+		defer mu.Unlock()
+		cfg.Playlists = q
+		enregistrer()
+		return 0, ""
 	})
-	m.HandleFunc("POST /api/brightness", func(w http.ResponseWriter, r *http.Request) {
-		ds, q := selected(r)
-		for _, d := range ds {
-			set(d, func() { d.Brightness = q.Value })
-			go func() {
-				d.mu.Lock()
-				defer d.mu.Unlock()
-				d.setBrightness(q.Value)
-			}()
+	post("regles", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct {
+			Regles []Regle
+			Pause  bool
 		}
-		writeJSON(w, list())
+		if !lire(&q) {
+			return 400, illisible
+		}
+		for i := range q.Regles {
+			if q.Regles[i].ID == "" {
+				q.Regles[i].ID = nouvelID()
+			}
+			q.Regles[i].Lumiere = min(max(q.Regles[i].Lumiere, 0), 100)
+		}
+		mu.Lock()
+		cfg.Regles, cfg.Pause = q.Regles, q.Pause
+		enregistrer()
+		mu.Unlock()
+		return 0, ""
 	})
-	return m
+	post("reglages", func(r *http.Request, lire func(any) bool) (int, string) {
+		mu.Lock()
+		q := reglages{cfg.Apparence, cfg.Position, cfg.SourceSoleil, cleMasquee, cfg.Reseaux, cfg.ArrierePlan, cfg.DemarrageAuto}
+		mu.Unlock()
+		q.Apparence.Themes = nil
+		if !lire(&q) {
+			return 400, illisible
+		}
+		for _, t := range q.Apparence.Themes {
+			for _, c := range []map[string]string{t.Sombre, t.Clair} {
+				for _, v := range c {
+					if !couleur.MatchString(v) {
+						return 400, "Couleur invalide."
+					}
+				}
+			}
+		}
+		if q.Position.Lat < -90 || q.Position.Lat > 90 || q.Position.Lon < -180 || q.Position.Lon > 180 {
+			return 400, "Position invalide."
+		}
+		mu.Lock()
+		auto := cfg.DemarrageAuto != q.DemarrageAuto
+		cfg.Apparence, cfg.Position, cfg.SourceSoleil = q.Apparence, q.Position, q.SourceSoleil
+		cfg.Reseaux, cfg.ArrierePlan, cfg.DemarrageAuto = q.Reseaux, q.ArrierePlan, q.DemarrageAuto
+		if q.CleSoleil != cleMasquee {
+			cfg.CleSoleil = strings.TrimSpace(q.CleSoleil)
+		}
+		p, src, cle := cfg.Position, cfg.SourceSoleil, cfg.CleSoleil
+		enregistrer()
+		mu.Unlock()
+		if auto {
+			if err := demarrageAuto(q.DemarrageAuto); err != nil {
+				mu.Lock()
+				cfg.DemarrageAuto = !q.DemarrageAuto
+				enregistrer()
+				mu.Unlock()
+				return 500, "Windows a refusé : " + err.Error()
+			}
+		}
+		actualiserSoleil(p, src, cle, time.Now(), r.URL.Query().Get("soleil") != "")
+		return 0, ""
+	})
+	return gardien(m)
+}
+
+func eteindreListe(ids []string) {
+	mu.Lock()
+	var l []*Appareil
+	for _, a := range cfg.Appareils {
+		for _, id := range ids {
+			if a.ID == id || id == "*" {
+				l = append(l, a)
+				break
+			}
+		}
+	}
+	mu.Unlock()
+	var wg sync.WaitGroup
+	for _, a := range l {
+		wg.Add(1)
+		go func() { defer wg.Done(); a.eteindre() }()
+	}
+	wg.Wait()
+}
+
+// servir démarre tout ce qui vit en arrière-plan.
+func servir() {
+	charger()
+	go func() {
+		mu.Lock()
+		rechercheEnCours = true
+		mu.Unlock()
+		decouvrir()
+		mu.Lock()
+		rechercheEnCours = false
+		mu.Unlock()
+		boucleProgrammation()
+	}()
 }
