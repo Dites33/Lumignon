@@ -92,6 +92,16 @@ func rangerImages(l []Creation) {
 	}
 }
 
+// pleine dit si le bord de l'image est opaque : une photo, ou une image recadrée par « Remplir ».
+func (m *Image) pleine() bool {
+	for _, p := range [4]int{0, m.L - 1, (m.H - 1) * m.L, m.H*m.L - 1} {
+		if m.Points[p*4+3] < 255 {
+			return false
+		}
+	}
+	return true
+}
+
 // point lit la couleur en (x, y), de 0 à 1 depuis le coin en haut à gauche, adoucie entre les points voisins.
 func (m *Image) point(n int, x, y float64) (q px, alpha float64) {
 	x, y = max(0, min(float64(m.L-1), x*float64(m.L)-0.5)), max(0, min(float64(m.H-1), y*float64(m.H)-0.5))

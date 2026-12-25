@@ -3,28 +3,28 @@
 const Apercus = (() => {
   const donnees = new Map(), vues = new Set();
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
-  function charger(id, texte = '') {
-    const k = id + '|' + texte;
-    if (!donnees.has(k)) donnees.set(k, fetch(`/api/apercu?id=${encodeURIComponent(id)}&texte=${encodeURIComponent(texte)}`)
+  function charger(id, texte = '', leds = 0) {
+    const k = id + '|' + texte + '|' + leds;
+    if (!donnees.has(k)) donnees.set(k, fetch(`/api/apercu?id=${encodeURIComponent(id)}&texte=${encodeURIComponent(texte)}&leds=${leds}`)
       .then(r => { if (!r.ok) throw 0; return r.json(); }).then(lire).catch(() => { donnees.delete(k); return null; }));
     return donnees.get(k);
   }
   // Coordonnées en unités de hauteur : x centré sur 0, y de 0 (haut) à 1 (bas).
   function placer(d) {
     if (d.genre === 'arbre') return d.points.map(([x, y, z]) => [x * .92, .95 - y * .88, z > 0 ? .3 : 1]);
-    if (d.genre === 'rideau') return d.points.map(([x, y]) => [(x - .5) * .8, .95 - y * .9, 1]);
+    if (d.genre === 'rideau') return d.points.map(([x, y]) => [(x - .5) * .9 * d.ratio, .95 - y * .9, 1]);
     return d.points.map((_, i, l) => { // trois boucles suspendues
       const u = i / (l.length - 1), v = (u * 3) % 1 || (u === 1 ? 1 : 0);
       return [(u - .5) * 1.24, .3 + 1.5 * v * (1 - v), 1];
     });
   }
   const oeil = new IntersectionObserver(l => l.forEach(e => { const v = e.target._vue; if (v) { v.visible = e.isIntersecting; if (v.visible) amorcer(v); } }), {rootMargin: '120px'});
-  function amorcer(v) { if (!v.charge) { v.charge = true; charger(v.id, v.texte).then(d => { v.d = d; v.derniere = -1; }); } }
-  function poser(cv, id, {texte = '', centre = .5, taille = 1} = {}) {
+  function amorcer(v) { if (!v.charge) { v.charge = true; charger(v.id, v.texte, v.leds).then(d => { v.d = d; v.derniere = -1; }); } }
+  function poser(cv, id, {texte = '', leds = 0, centre = .5, taille = 1} = {}) {
     const a = cv._vue;
-    if (a && a.id === id && a.texte === texte) return;
+    if (a && a.id === id && a.texte === texte && a.leds === leds) return;
     if (a) vues.delete(a);
-    cv._vue = {cv, id, texte, centre, taille, ctx: cv.getContext('2d'), visible: false};
+    cv._vue = {cv, id, texte, leds, centre, taille, ctx: cv.getContext('2d'), visible: false};
     vues.add(cv._vue); oeil.unobserve(cv); oeil.observe(cv);
   }
   // montrer affiche un brouillon déjà calculé ; oublier fait relire un effet modifié.
@@ -44,8 +44,8 @@ const Apercus = (() => {
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter';
-      const large = d.genre === 'guirlande' ? 1.3 : .9, S = Math.min(H, W / large) * v.taille;
-      const ox = W * v.centre, oy = (H - S) / 2, p = Math.max(1.1, S / (d.genre === 'rideau' ? 74 : 92)), base = f * d.leds * 3;
+      const large = d.genre === 'guirlande' ? 1.3 : d.genre === 'rideau' ? .1 + .9 * d.ratio : .9, place = d.genre === 'rideau' ? 2 * Math.min(v.centre, 1 - v.centre) * W : W, S = Math.min(H, place / large) * v.taille;
+      const ox = W * v.centre, oy = (H - S) / 2, p = Math.max(1.1, S / (d.genre === 'rideau' ? 60 : 92)), base = f * d.leds * 3;
       for (let i = 0; i < d.leds; i++) {
         const o = base + i * 3, R = d.o[o], G = d.o[o + 1], B = d.o[o + 2];
         if (R + G + B < 9) continue;

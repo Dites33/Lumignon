@@ -210,7 +210,7 @@ func (k *calque) point(d led, genre string, enr bool, x float64) (px, float64) {
 	case "anneaux":
 		e := math.Abs(d.h-0.5) * 2
 		if genre == "rideau" {
-			e = math.Hypot(d.h-0.5, d.a-0.5) * 2
+			e = math.Hypot(d.x, d.y) * 2
 		}
 		if k.Sens == "bas" || k.Sens == "gauche" { // vers le centre
 			e = -e
@@ -261,6 +261,12 @@ func (k *calque) dessin(d led, genre string, tour float64) (px, float64) {
 	x, y, n := d.a, 1-d.h, 0
 	if genre == "guirlande" {
 		x, y = d.h, 0.5
+	} else if genre == "rideau" { // l'image garde ses proportions
+		ech := 1.0 // une image à fond transparent se voit en entier ; une image pleine couvre tout le rideau
+		if k.img.pleine() {
+			ech = d.cote
+		}
+		x, y = 0.5+d.x/ech, 0.5-d.y/ech
 	}
 	if k.img.N > 1 {
 		n = min(int(fract(tour)*float64(k.img.N)), k.img.N-1)

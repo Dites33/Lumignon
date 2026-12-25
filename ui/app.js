@@ -129,8 +129,9 @@ const ecran = id => { // couleur d'écran d'un contenu « couleur », blancs com
   if (id[0] !== 'k') return id; const t = +id.slice(1) / 100, v = x => Math.round(Math.min(255, Math.max(0, x)));
   return `rgb(255,${v(99.4708 * Math.log(t) - 161.1196)},${t > 19 ? v(138.5177 * Math.log(t - 10) - 305.0448) : 0})`;
 };
-const canvas = (id, texte = '') => `<canvas data-ap="${esc(id)}" data-texte="${esc(texte)}" aria-hidden="true"></canvas>`;
-function animer(r = document) { $$('canvas[data-ap]', r).forEach(c => c.dataset.ap ? Apercus.poser(c, c.dataset.ap, {texte: c.dataset.texte, centre: +c.dataset.centre || .5}) : Apercus.retirer(c)); }
+const tailleRideau = a => a && a.genre === 'rideau' && a.leds || 0; // l’aperçu prend la grille du vrai rideau
+const canvas = (id, a) => `<canvas data-ap="${esc(id)}" data-texte="${esc(a ? a.texte : '')}" data-leds="${tailleRideau(a)}" aria-hidden="true"></canvas>`;
+function animer(r = document) { $$('canvas[data-ap]', r).forEach(c => c.dataset.ap ? Apercus.poser(c, c.dataset.ap, {texte: c.dataset.texte, leds: +c.dataset.leds || 0, centre: +c.dataset.centre || .5}) : Apercus.retirer(c)); }
 
 function dialogue(html, large) {
   const d = $('#dialogue'); d.className = large ? 'large' : ''; d.innerHTML = html;
@@ -251,7 +252,7 @@ function contenuOnglet(a) {
   } else if (onglet === 'playlists') {
     const l = E.playlists.filter(p => p.etapes.some(e => e[a.genre]));
     z.innerHTML = l.length ? `<div class="tuiles">${l.map(p => { const ef = p.etapes.map(e => e[a.genre]).filter(Boolean);
-      return `<button class="tuile" data-p="${esc(p.id)}"><div class="duo">${ef.slice(0, 2).map(i => canvas(i, a.texte)).join('')}</div><span><b>${esc(nomPl(p))}</b><small>${ef.length > 1 ? tr`${ef.length} effets, ${p.secondes} s chacun` : tr`1 effet, ${p.secondes} s`}</small></span></button>`; }).join('')}</div>` : `<div class="rien">${tr('Aucune playlist ne contient d’effet pour ce type de guirlande.')}</div>`;
+      return `<button class="tuile" data-p="${esc(p.id)}"><div class="duo">${ef.slice(0, 2).map(i => canvas(i, a)).join('')}</div><span><b>${esc(nomPl(p))}</b><small>${ef.length > 1 ? tr`${ef.length} effets, ${p.secondes} s chacun` : tr`1 effet, ${p.secondes} s`}</small></span></button>`; }).join('')}</div>` : `<div class="rien">${tr('Aucune playlist ne contient d’effet pour ce type de guirlande.')}</div>`;
     $$('[data-p]', z).forEach(b => b.onclick = () => jouer({type: 'playlist', id: b.dataset.p}));
   } else reglagesAppareil(z, a);
 }
@@ -285,7 +286,7 @@ function arreterMusique() {
   if (re.length) faire('jouer', {appareils: re.map(a => a.id), contenu: {type: 'reprendre', id: ''}}, {tout: false});
   if (non.length) faire('eteindre', {appareils: non.map(a => a.id)}, {tout: false});
 }
-const tuile = (e, a) => `<button class="tuile" data-e="${e.id}">${canvas(e.id, a ? a.texte : '')}<span><b>${esc(e.nom)}</b><small>${esc(e.description)}</small></span></button>`;
+const tuile = (e, a) => `<button class="tuile" data-e="${e.id}">${canvas(e.id, a)}<span><b>${esc(e.nom)}</b><small>${esc(e.description)}</small></span></button>`;
 
 function reglagesAppareil(z, a) {
   const tw = a.marque === 'twinkly', r = a.genre === 'rideau', conseil = C.segments[a.modele];
@@ -334,7 +335,7 @@ function vivant() {
   const poser = (r, a) => {
     $$('[data-etat]', r).forEach(x => x.textContent = etatTexte(a)); $$('[data-pt]', r).forEach(x => x.className = 'pt ' + classePt(a));
     const l = a.allume || a.etape ? effetsDe(a.joue, a) : [], id = l.length ? l[Math.floor(Date.now() / 12000) % l.length] : '';
-    $$('[data-mini],[data-grand]', r).forEach(c => { c.dataset.ap = id; c.dataset.texte = a.texte; c.style.background = a.allume && a.joue.type === 'couleur' ? ecran(a.joue.id) : ''; }); animer(r);
+    $$('[data-mini],[data-grand]', r).forEach(c => { c.dataset.ap = id; c.dataset.texte = a.texte; c.dataset.leds = tailleRideau(a); c.style.background = a.allume && a.joue.type === 'couleur' ? ecran(a.joue.id) : ''; }); animer(r);
   };
   $$('.ligne[data-id]').forEach(l => { const a = app(l.dataset.id); if (a) poser(l, a); });
   const h = $('[data-hero]'), a = h && app(h.dataset.hero);

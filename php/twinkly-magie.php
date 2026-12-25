@@ -135,6 +135,30 @@ function vide(int $n, array $fond = [0, 0, 0, 0]): array
     return array_fill(0, $n, $fond);
 }
 
+/** Les fils d'un rideau Twinkly sont à 15 cm l'un de l'autre, les LED d'un fil à 10 cm. */
+const ECART_FILS = 1.5;
+
+/** Largeur et hauteur réelles d'un rideau, le plus petit côté valant 1. */
+function proportions(int $C, int $R): array
+{
+    [$l, $h] = [ECART_FILS * max(1, $C - 1), max(1, $R - 1)];
+    return ['kx' => $l / min($l, $h), 'ky' => $h / min($l, $h)];
+}
+
+/** Agrandit un point trop fin, qui disparaîtrait entre deux LED du rideau. */
+function visible(array $st, float $rh, float $ra): array
+{
+    return ($st['type'] ?? 'sapin') === 'rideau'
+        ? [max($rh, 0.55 / max(1, $st['R'] - 1)), max($ra, 0.55 / max(1, $st['C'] - 1))] : [$rh, $ra];
+}
+
+/** Adapte au rideau un point prévu pour le sapin : plus fin et rond, mais jamais plus petit qu'une LED. */
+function grain(array $st, float $rh, float $ra): array
+{
+    return ($st['type'] ?? 'sapin') === 'rideau'
+        ? visible($st, 0.65 * $rh / $st['ky'], 0.65 * 1.25 * $ra / $st['kx']) : [$rh, $ra];
+}
+
 /**
  * Positions des LED : h = hauteur 0 (pied) .. 1 (cime), a = position autour (0..1).
  * Retourne [leds, enroule] — enroule = true si « a » boucle (3D ou linéaire).
@@ -264,6 +288,7 @@ function fx_neige(array $leds, bool $enr, float $t, float $T, array &$st): array
         $reflet = 0.75 + 0.25 * sin($t * (2 + 3 * hasard($i, 7)) + 6 * hasard($i, 8));
         ajoute($px[$i], BLANC_NEIGE, $couche * $reflet);
     }
+    [$rh, $ra] = visible($st, 0.04, 0.03);
     for ($f = 0; $f < 28; $f++) {
         $chutes = 2 + (int) floor(hasard($f, 1) * 3);
         $phase = $t / $T * $chutes + hasard($f, 2);
@@ -274,7 +299,7 @@ function fx_neige(array $leds, bool $enr, float $t, float $T, array &$st): array
             continue;
         }
         $ap = hasard($f, 3 + ($n % $chutes)) + 0.015 * sin(2 * M_PI * $u * 3 + $f);
-        halo($px, $leds, $enr, $hp, $ap, 0.04, 0.03, BLANC_NEIGE, 0.8);
+        halo($px, $leds, $enr, $hp, $ap, $rh, $ra, BLANC_NEIGE, 0.8);
     }
     return $px;
 }
@@ -333,6 +358,10 @@ function fx_feu(array $leds, bool $enr, float $t, float $T, array &$st): array
         [10.6, [40, 60, 255, 60]], [10.9, [255, 0, 140, 0]],
     ];
     $px = vide(count($leds), [0, 0, 4, 0]);
+    [$th0, $ta0] = grain($st, 0.05, 0.035);    // fusée
+    [$th1, $ta1] = grain($st, 0.15, 0.15);     // éclair
+    [$th2, $ta2] = grain($st, 0.05, 0.04);     // étincelles
+    $gerbe = ($st['type'] ?? 'sapin') === 'rideau' ? 0.7 : 1.0;
     foreach ($fusees as $r => [$t0, $col]) {
         $u = ($t - $t0) / 1.1;               // montée
         $hb = 0.55 + 0.3 * hasard($r, 1);
@@ -344,24 +373,24 @@ function fx_feu(array $leds, bool $enr, float $t, float $T, array &$st): array
                     break;
                 }
                 $hj = $hb * (1 - (1 - $uj) ** 2);
-                halo($px, $leds, $enr, $hj, $a0 + 0.02 * sin($uj * 9), 0.05, 0.035,
+                halo($px, $leds, $enr, $hj, $a0 + 0.02 * sin($uj * 9), $th0, $ta0,
                     $j === 0 ? BLANC_CHAUD : [255, 110, 10, 30], exp(-$j / 2));
             }
         }
         $age = $t - $t0 - 1.1;               // explosion
         if ($age > 0 && $age < 2.6) {
-            halo($px, $leds, $enr, $hb, $a0, 0.15, 0.15, BLANC_CHAUD, 1.5 * exp(-$age / 0.15));
+            halo($px, $leds, $enr, $hb, $a0, $th1, $ta1, BLANC_CHAUD, 1.5 * exp(-$age / 0.15));
             $coeur = melange(BLANC_CHAUD, $col, $age / 0.35);
             for ($p = 0; $p < 40; $p++) {
                 $th = 2 * M_PI * ($p + hasard($r, $p, 1)) / 40;
-                $v = 0.22 + 0.14 * hasard($r, $p, 2);
-                $hp = $hb + $v * sin($th) * $age - 0.1 * $age * $age;
-                $ap = $a0 + $v * cos($th) * $age * 0.8;
+                $v = $gerbe * (0.22 + 0.14 * hasard($r, $p, 2));
+                $hp = $hb + $v * sin($th) * $age / $st['ky'] - 0.1 * $age * $age;
+                $ap = $a0 + $v * cos($th) * $age / $st['kx'];
                 $eclat = 1.6 * exp(-$age / 1.0);
                 if ($age > 0.9) { // crépitement
                     $eclat *= hasard($r * 100 + $p, (int) floor($t * 14)) < 0.5 ? 1.6 : 0.1;
                 }
-                halo($px, $leds, $enr, $hp, $ap, 0.05, 0.04, $coeur, $eclat);
+                halo($px, $leds, $enr, $hp, $ap, $th2, $ta2, $coeur, $eclat);
             }
         }
     }
@@ -608,6 +637,8 @@ function fx_confettis(array $leds, bool $enr, float $t, float $T, array &$st): a
 {
     static $tirs = [0.2, 2.2, 4.0, 6.1, 8.0, 9.6];
     $px = vide(count($leds));
+    [$th0, $ta0] = grain($st, 0.1, 0.1);
+    [$th1, $ta1] = grain($st, 0.06, 0.05);
     foreach ($tirs as $r => $t0) {
         foreach ([$t - $t0, $t + $T - $t0] as $age) {     // boucle parfaite
             if ($age <= 0 || $age > 3.5) {
@@ -615,15 +646,15 @@ function fx_confettis(array $leds, bool $enr, float $t, float $T, array &$st): a
             }
             $hb = 0.3 + 0.6 * hasard($r, 1);
             $ab = hasard($r, 2);
-            halo($px, $leds, $enr, $hb, $ab, 0.1, 0.1, [80, 80, 80, 255], exp(-$age / 0.1));
+            halo($px, $leds, $enr, $hb, $ab, $th0, $ta0, [80, 80, 80, 255], exp(-$age / 0.1));
             $elan = (1 - exp(-$age * 3)) / 3;
             for ($p = 0; $p < 40; $p++) {
                 $th = 2 * M_PI * hasard($r, $p, 1);
                 $v = 0.6 + 0.6 * hasard($r, $p, 2);
                 $volte = 0.55 + 0.45 * sin($age * (6 + 10 * hasard($r, $p, 4)) + $p);
                 $fondu = 1 - doux(($age - 2.5) / 1.0);
-                halo($px, $leds, $enr, $hb + $v * sin($th) * $elan - 0.07 * $age, $ab + $v * cos($th) * $elan * 0.8,
-                    0.06, 0.05, hsv(hasard($r, $p, 3)), 2.0 * $volte * $fondu);
+                halo($px, $leds, $enr, $hb + $v * sin($th) * $elan / $st['ky'] - 0.07 * $age, $ab + $v * cos($th) * $elan / $st['kx'],
+                    $th1, $ta1, hsv(hasard($r, $p, 3)), 2.0 * $volte * $fondu);
             }
         }
     }
@@ -637,9 +668,9 @@ function fx_plasma(array $leds, bool $enr, float $t, float $T, array &$st): arra
     $w = 2 * M_PI;
     foreach ($leds as $i => $l) {
         [$a, $h] = [$l['a'], $l['h']];
-        if (($st['type'] ?? 'sapin') === 'rideau') { // grille 20x20 : motifs plus grands, plus lents
-            $v = sin($w * (0.8 * $a + $t / $T)) + sin($w * (1.1 * $h - $t / $T))
-               + sin($w * (0.5 * $a + 0.7 * $h + $t / $T)) + sin($w * (1.0 * $a - 0.6 * $h - $t / $T));
+        if (($st['type'] ?? 'sapin') === 'rideau') { // grille : motifs plus lents
+            $v = sin($w * (1.4 * $a + $t / $T)) + sin($w * (1.5 * $h - $t / $T))
+               + sin($w * (0.9 * $a + 1.0 * $h + $t / $T)) + sin($w * (1.6 * $a - 0.9 * $h - $t / $T));
         } else {
             $v = sin($w * (2 * $a + $t / $T)) + sin($w * (3 * $h - 2 * $t / $T))
                + sin($w * ($a + 2 * $h + 3 * $t / $T)) + sin($w * (3 * $a - 2 * $h - $t / $T));
@@ -653,10 +684,11 @@ function fx_plasma(array $leds, bool $enr, float $t, float $T, array &$st): arra
 function fx_disco(array $leds, bool $enr, float $t, float $T, array &$st): array
 {
     $px = vide(count($leds), [6, 0, 14, 0]);
+    [$rh, $ra] = grain($st, 0.1, 0.08);
     for ($s = 0; $s < 12; $s++) {
         $sens = $s % 2 ? 1 : -1;
         $hs = 0.05 + 0.8 * hasard($s, 60) + 0.05 * sin(2 * M_PI * 2 * $t / $T + $s);
-        halo($px, $leds, $enr, $hs, fract(hasard($s, 61) + $sens * $t / $T), 0.1, 0.08, hsv($s / 12), 1.4);
+        halo($px, $leds, $enr, $hs, fract(hasard($s, 61) + $sens * $t / $T), $rh, $ra, hsv($s / 12), 1.4);
     }
     foreach ($leds as $i => $l) {
         if (hasard($i, (int) floor($t * 12)) < 0.03) {
@@ -670,48 +702,48 @@ function fx_disco(array $leds, bool $enr, float $t, float $T, array &$st): array
 // ================================================================ effets du RIDEAU (2D)
 // Chaque LED a aussi c (colonne, 0 = gauche) et r (rangée, 0 = haut) ; $st['C'], $st['R'] = taille de la grille.
 
-/** Police 5x7 pour le texte défilant. */
+/** Police du texte : lettres étroites de 7 rangées (les fils sont plus écartés que les LED d'un même fil). */
 const POLICE = [
-    'A' => [' ### ', '#   #', '#   #', '#####', '#   #', '#   #', '#   #'],
-    'B' => ['#### ', '#   #', '#   #', '#### ', '#   #', '#   #', '#### '],
-    'C' => [' ####', '#    ', '#    ', '#    ', '#    ', '#    ', ' ####'],
-    'D' => ['#### ', '#   #', '#   #', '#   #', '#   #', '#   #', '#### '],
-    'E' => ['#####', '#    ', '#    ', '#### ', '#    ', '#    ', '#####'],
-    'F' => ['#####', '#    ', '#    ', '#### ', '#    ', '#    ', '#    '],
-    'G' => [' ####', '#    ', '#    ', '#  ##', '#   #', '#   #', ' ### '],
-    'H' => ['#   #', '#   #', '#   #', '#####', '#   #', '#   #', '#   #'],
-    'I' => [' ### ', '  #  ', '  #  ', '  #  ', '  #  ', '  #  ', ' ### '],
-    'J' => ['  ###', '   # ', '   # ', '   # ', '   # ', '#  # ', ' ##  '],
-    'K' => ['#   #', '#  # ', '# #  ', '##   ', '# #  ', '#  # ', '#   #'],
-    'L' => ['#    ', '#    ', '#    ', '#    ', '#    ', '#    ', '#####'],
-    'M' => ['#   #', '## ##', '# # #', '# # #', '#   #', '#   #', '#   #'],
-    'N' => ['#   #', '##  #', '# # #', '# # #', '#  ##', '#   #', '#   #'],
-    'O' => [' ### ', '#   #', '#   #', '#   #', '#   #', '#   #', ' ### '],
-    'P' => ['#### ', '#   #', '#   #', '#### ', '#    ', '#    ', '#    '],
-    'Q' => [' ### ', '#   #', '#   #', '#   #', '# # #', '#  # ', ' ## #'],
-    'R' => ['#### ', '#   #', '#   #', '#### ', '# #  ', '#  # ', '#   #'],
-    'S' => [' ####', '#    ', '#    ', ' ### ', '    #', '    #', '#### '],
-    'T' => ['#####', '  #  ', '  #  ', '  #  ', '  #  ', '  #  ', '  #  '],
-    'U' => ['#   #', '#   #', '#   #', '#   #', '#   #', '#   #', ' ### '],
-    'V' => ['#   #', '#   #', '#   #', '#   #', '#   #', ' # # ', '  #  '],
-    'W' => ['#   #', '#   #', '#   #', '# # #', '# # #', '## ##', '#   #'],
-    'X' => ['#   #', '#   #', ' # # ', '  #  ', ' # # ', '#   #', '#   #'],
-    'Y' => ['#   #', '#   #', ' # # ', '  #  ', '  #  ', '  #  ', '  #  '],
-    'Z' => ['#####', '    #', '   # ', '  #  ', ' #   ', '#    ', '#####'],
-    '0' => [' ### ', '#   #', '#  ##', '# # #', '##  #', '#   #', ' ### '],
-    '1' => ['  #  ', ' ##  ', '  #  ', '  #  ', '  #  ', '  #  ', ' ### '],
-    '2' => [' ### ', '#   #', '    #', '   # ', '  #  ', ' #   ', '#####'],
-    '3' => ['#### ', '    #', '    #', ' ### ', '    #', '    #', '#### '],
-    '4' => ['   # ', '  ## ', ' # # ', '#  # ', '#####', '   # ', '   # '],
-    '5' => ['#####', '#    ', '#### ', '    #', '    #', '#   #', ' ### '],
-    '6' => [' ### ', '#    ', '#    ', '#### ', '#   #', '#   #', ' ### '],
-    '7' => ['#####', '    #', '   # ', '  #  ', ' #   ', ' #   ', ' #   '],
-    '8' => [' ### ', '#   #', '#   #', ' ### ', '#   #', '#   #', ' ### '],
-    '9' => [' ### ', '#   #', '#   #', ' ####', '    #', '    #', ' ### '],
-    '!' => ['  #  ', '  #  ', '  #  ', '  #  ', '  #  ', '     ', '  #  '],
-    '-' => ['     ', '     ', '     ', ' ### ', '     ', '     ', '     '],
-    '*' => ['     ', '# # #', ' ### ', '#####', ' ### ', '# # #', '     '],
-    ' ' => ['     ', '     ', '     ', '     ', '     ', '     ', '     '],
+    'A' => ['.#.', '#.#', '#.#', '###', '#.#', '#.#', '#.#'],
+    'B' => ['##.', '#.#', '#.#', '##.', '#.#', '#.#', '##.'],
+    'C' => ['.##', '#..', '#..', '#..', '#..', '#..', '.##'],
+    'D' => ['##.', '#.#', '#.#', '#.#', '#.#', '#.#', '##.'],
+    'E' => ['###', '#..', '#..', '##.', '#..', '#..', '###'],
+    'F' => ['###', '#..', '#..', '##.', '#..', '#..', '#..'],
+    'G' => ['.##', '#..', '#..', '#.#', '#.#', '#.#', '.##'],
+    'H' => ['#.#', '#.#', '#.#', '###', '#.#', '#.#', '#.#'],
+    'I' => ['#', '#', '#', '#', '#', '#', '#'],
+    'J' => ['..#', '..#', '..#', '..#', '..#', '#.#', '.#.'],
+    'K' => ['#.#', '#.#', '##.', '##.', '##.', '#.#', '#.#'],
+    'L' => ['#..', '#..', '#..', '#..', '#..', '#..', '###'],
+    'M' => ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+    'N' => ['#..#', '##.#', '##.#', '#.##', '#.##', '#..#', '#..#'],
+    'O' => ['.#.', '#.#', '#.#', '#.#', '#.#', '#.#', '.#.'],
+    'P' => ['##.', '#.#', '#.#', '##.', '#..', '#..', '#..'],
+    'Q' => ['.#.', '#.#', '#.#', '#.#', '#.#', '.#.', '..#'],
+    'R' => ['##.', '#.#', '#.#', '##.', '#.#', '#.#', '#.#'],
+    'S' => ['.##', '#..', '#..', '.#.', '..#', '..#', '##.'],
+    'T' => ['###', '.#.', '.#.', '.#.', '.#.', '.#.', '.#.'],
+    'U' => ['#.#', '#.#', '#.#', '#.#', '#.#', '#.#', '###'],
+    'V' => ['#.#', '#.#', '#.#', '#.#', '#.#', '#.#', '.#.'],
+    'W' => ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '##.##', '#...#'],
+    'X' => ['#.#', '#.#', '.#.', '.#.', '.#.', '#.#', '#.#'],
+    'Y' => ['#.#', '#.#', '#.#', '.#.', '.#.', '.#.', '.#.'],
+    'Z' => ['###', '..#', '..#', '.#.', '#..', '#..', '###'],
+    '0' => ['###', '#.#', '#.#', '#.#', '#.#', '#.#', '###'],
+    '1' => ['.#.', '##.', '.#.', '.#.', '.#.', '.#.', '###'],
+    '2' => ['##.', '..#', '..#', '.#.', '#..', '#..', '###'],
+    '3' => ['##.', '..#', '..#', '.#.', '..#', '..#', '##.'],
+    '4' => ['#.#', '#.#', '#.#', '###', '..#', '..#', '..#'],
+    '5' => ['###', '#..', '#..', '##.', '..#', '..#', '##.'],
+    '6' => ['.##', '#..', '#..', '##.', '#.#', '#.#', '.#.'],
+    '7' => ['###', '..#', '..#', '.#.', '.#.', '.#.', '.#.'],
+    '8' => ['.#.', '#.#', '#.#', '.#.', '#.#', '#.#', '.#.'],
+    '9' => ['.#.', '#.#', '#.#', '.##', '..#', '..#', '##.'],
+    '!' => ['#', '#', '#', '#', '#', '.', '#'],
+    '-' => ['...', '...', '...', '###', '...', '...', '...'],
+    '*' => ['...', '...', '#.#', '.#.', '#.#', '...', '...'],
+    ' ' => ['..', '..', '..', '..', '..', '..', '..'],
 ];
 
 /** Met un texte en majuscules sans accents (sans extension mbstring). */
@@ -728,14 +760,15 @@ function texteNormalise(string $s): string
 }
 
 /** Petite neige légère d'arrière-plan (sans accumulation). */
-function neigeLegere(array &$px, array $leds, float $t, float $T, int $nb, float $k): void
+function neigeLegere(array &$px, array $leds, float $t, float $T, array $st, int $nb, float $k): void
 {
+    [$rh, $ra] = visible($st, 0.035, 0.03);
     for ($f = 0; $f < $nb; $f++) {
         $chutes = 1 + (int) floor(hasard($f, 101) * 3);
         $u = fract($t / $T * $chutes + hasard($f, 102));
         $ap = hasard($f, 103 + (int) floor($t / $T * $chutes + hasard($f, 102)) % $chutes)
             + 0.02 * sin(2 * M_PI * $u * 2 + $f);
-        halo($px, $leds, false, 1.08 - $u * 1.16, $ap, 0.035, 0.03, BLANC_NEIGE, $k);
+        halo($px, $leds, false, 1.08 - $u * 1.16, $ap, $rh, $ra, BLANC_NEIGE, $k);
     }
 }
 
@@ -751,35 +784,53 @@ function cielEtoile(array &$px, array $leds, float $t, float $T, float $densite 
     }
 }
 
+/** Largeur du texte en fils, avec un fil éteint après chaque lettre. */
+function largeurTexte(string $txt): int
+{
+    return array_sum(array_map(fn ($ch) => strlen(POLICE[$ch][0]) + 1, str_split($txt)));
+}
+
+/** Rang de la lettre qui allume le point (x, y), ou null. */
+function lettre(string $txt, int $x, int $y): ?int
+{
+    foreach (str_split($txt) as $i => $ch) {
+        $l = POLICE[$ch][$y];
+        if ($x < strlen($l)) {
+            return $x >= 0 && $l[$x] === '#' ? $i : null;
+        }
+        $x -= strlen($l) + 1;
+    }
+    return null;
+}
+
+const VITESSE_TEXTE = 4.5; // fils par seconde : le temps de lire
+
 /** Texte qui défile (par défaut JOYEUX NOEL) sous une neige légère. */
 function fx_texte(array $leds, bool $enr, float $t, float $T, array &$st): array
 {
     [$C, $R] = [$st['C'], $st['R']];
     $txt = texteNormalise($st['texte'] ?? 'JOYEUX NOEL');
-    $s = $R >= 16 ? 2 : 1;                         // grosses lettres si le rideau est assez haut
-    $largeur = strlen($txt) * 6 * $s;
+    $s = $R >= 20 && $C >= 48 ? 2 : 1;             // lettres doublées si plusieurs tiennent encore
+    $trajet = largeurTexte($txt) * $s + $C;
+    $passages = max(1, floor($T * VITESSE_TEXTE * $s / $trajet + 0.01));
     $y0 = intdiv($R - 7 * $s, 2);
-    $decal = -$C + $t / $T * ($largeur + $C);
+    $decal = fract($t / $T * $passages) * $trajet - $C;
     $px = vide(count($leds));
     cielEtoile($px, $leds, $t, $T, 0.05);
-    neigeLegere($px, $leds, $t, $T, 14, 0.6);
+    neigeLegere($px, $leds, $t, $T, $st, 14, 0.6);
     foreach ($leds as $i => $l) {
-        $X = (int) floor($l['c'] + $decal);
         $Y = $l['r'] - $y0;
+        if ($Y < -1 || $Y > 7 * $s) {
+            continue;
+        }
+        $px[$i] = array_map(fn ($c) => $c * 0.4, NUIT);              // pas de neige derrière les lettres
+        $X = (int) floor($l['c'] + $decal);
         if ($X < 0 || $Y < 0 || $Y >= 7 * $s) {
             continue;
         }
-        $ch = intdiv($X, 6 * $s);
-        $gx = intdiv($X % (6 * $s), $s);
-        if ($ch >= strlen($txt) || $gx >= 5) {
-            continue;
-        }
-        if ((POLICE[$txt[$ch]][intdiv($Y, $s)][$gx] ?? ' ') === '#') {
-            $teinte = 0.5 + 0.5 * sin(2 * M_PI * ($X / 24 - 2 * $t / $T));
-            $px[$i] = melange([255, 10, 0, 0], [255, 170, 40, 40], $teinte);   // rouge et or qui ondulent
-            if (hasard($l['i'], (int) floor($t * 10)) < 0.06) {
-                ajoute($px[$i], [0, 0, 0, 255], 0.8);            // paillettes
-            }
+        $k = lettre($txt, intdiv($X, $s), intdiv($Y, $s));
+        if ($k !== null) {
+            $px[$i] = $k % 2 ? [255, 150, 20, 50] : [255, 25, 0, 0]; // une couleur sur deux
         }
     }
     return $px;
@@ -790,12 +841,12 @@ function fx_flocon(array $leds, bool $enr, float $t, float $T, array &$st): arra
 {
     $px = vide(count($leds));
     cielEtoile($px, $leds, $t, $T);
-    $taille = 0.55 * doux($t / (0.25 * $T)) * (1 - doux(($t - 0.85 * $T) / (0.15 * $T)));
+    $taille = 0.47 * doux($t / (0.25 * $T)) * (1 - doux(($t - 0.85 * $T) / (0.15 * $T)));
     $rot = 2 * M_PI * ($t / $T) / 6;               // un sixième de tour : la boucle se raccorde
     $glace = [40, 100, 220, 200];
     foreach ($leds as $i => $l) {
-        $X = $l['a'] - 0.5;
-        $Y = ($l['h'] - 0.5) * 1.4;                // le rideau est plus haut que large
+        $X = ($l['a'] - 0.5) * $st['kx'];
+        $Y = ($l['h'] - 0.5) * $st['ky'];
         $r = sqrt($X * $X + $Y * $Y);
         $th = atan2($Y, $X) - $rot;
         $sec = fmod($th, M_PI / 3);
@@ -816,7 +867,7 @@ function fx_flocon(array $leds, bool $enr, float $t, float $T, array &$st): arra
                 }
             }
         }
-        $b = max($b, exp(-($r / max(0.01, 0.12 * $taille / 0.55)) ** 2));  // cœur du flocon
+        $b = max($b, exp(-($r / max(0.01, 0.1 * $taille / 0.47)) ** 2));  // cœur du flocon
         ajoute($px[$i], $glace, $b);
         if ($b > 0.3 && hasard($l['i'], (int) floor($t * 8)) < 0.08) {
             ajoute($px[$i], DORE, 1.0);                                 // reflets dorés
@@ -828,7 +879,15 @@ function fx_flocon(array $leds, bool $enr, float $t, float $T, array &$st): arra
 /** Le traîneau du Père Noël traverse le ciel en semant de la poussière d'or. */
 function fx_traineau(array $leds, bool $enr, float $t, float $T, array &$st): array
 {
-    static $SPRITE = [
+    static $PETIT = [
+        '..a.a..........',
+        '...a.......w...',
+        'nbb.......www..',
+        '.bbbbb---sssss.',
+        '.bbbb....ssssss',
+        '.b..b...ggggggg',
+    ];
+    static $GRAND = [
         '.a..a.......a..a.................',
         '..aa.........aa..............w...',
         'nbb.........nbb.............www..',
@@ -842,6 +901,7 @@ function fx_traineau(array $leds, bool $enr, float $t, float $T, array &$st): ar
         's' => [255, 0, 15, 0], 'w' => [60, 60, 60, 255], 'g' => [255, 150, 20, 60],
     ];
     [$C, $R] = [$st['C'], $st['R']];
+    $SPRITE = $C >= 40 ? $GRAND : $PETIT;                      // l'attelage entier demande 40 fils
     $W = max(array_map('strlen', $SPRITE));
     $px = vide(count($leds));
     cielEtoile($px, $leds, $t, $T);
@@ -850,6 +910,7 @@ function fx_traineau(array $leds, bool $enr, float $t, float $T, array &$st): ar
     $x0 = $C - $u * ($C + $W + 2);                             // de droite à gauche
     $y0 = (int) round($R * 0.3 + ($R * 0.15) * sin(2 * M_PI * $u) + 1.2 * sin(2 * M_PI * $u * 6));
     // poussière d'or semée derrière le traîneau, qui retombe en scintillant
+    [$rh, $ra] = visible($st, 0.03, 0.03);
     for ($d = 0; $d < 90; $d++) {
         $ue = $d / 90;
         $age = ($u - $ue) * $T / $passages;
@@ -861,7 +922,7 @@ function fx_traineau(array $leds, bool $enr, float $t, float $T, array &$st): ar
         $ap = $C > 1 ? ($xe + 2 * hasard($d, 120) - 1) / ($C - 1) : 0.5;
         $hp = 1 - ($ye / max(1, $R - 1)) - 0.12 * $age;
         $eclat = 1.4 * exp(-$age / 1.0) * (0.6 + 0.4 * sin($age * 13 + $d));
-        halo($px, $leds, false, $hp, $ap, 0.03, 0.03, hasard($d, 121) < 0.3 ? BLANC_CHAUD : DORE, $eclat);
+        halo($px, $leds, false, $hp, $ap, $rh, $ra, hasard($d, 121) < 0.3 ? BLANC_CHAUD : DORE, $eclat);
     }
     foreach ($leds as $i => $l) {
         $sx = (int) floor($l['c'] - $x0);
@@ -884,13 +945,15 @@ function fx_dessin(array $leds, bool $enr, float $t, float $T, array &$st): arra
 {
     $px = vide(count($leds));
     cielEtoile($px, $leds, $t, $T, 0.06);
-    neigeLegere($px, $leds, $t, $T, 10, 0.45);
+    neigeLegere($px, $leds, $t, $T, $st, 10, 0.45);
     $pousse = doux($t / (0.15 * $T));
     $guirl = doux(($t - 0.15 * $T) / (0.15 * $T));
     $fin = 1 - doux(($t - 0.9 * $T) / (0.1 * $T));
     static $BOULES = [[255, 0, 0, 0], [255, 140, 0, 40], [30, 60, 255, 0], [60, 60, 60, 255], [200, 0, 150, 0]];
+    $large = $st['kx'] / $st['ky'];                                    // largeur du rideau, en hauteurs
+    $pied = min(0.42, 0.46 * $large);
     foreach ($leds as $i => $l) {
-        [$X, $Y] = [$l['a'] - 0.5, $l['h']];
+        [$X, $Y] = [($l['a'] - 0.5) * $large, $l['h']];
         if ($Y < 0.05) {
             ajoute($px[$i], BLANC_NEIGE, 0.6 * $fin);                  // tapis de neige
         }
@@ -902,7 +965,7 @@ function fx_dessin(array $leds, bool $enr, float $t, float $T, array &$st): arra
             continue;
         }
         $etage = fract($hRel * 3);
-        $demi = 0.42 * (1 - $hRel) * (0.75 + 0.25 * (1 - $etage)) + 0.02;
+        $demi = $pied * (1 - $hRel) * (0.75 + 0.25 * (1 - $etage)) + 0.02;
         if (abs($X) > $demi) {
             continue;
         }
@@ -925,8 +988,8 @@ function fx_dessin(array $leds, bool $enr, float $t, float $T, array &$st): arra
     $te = $t - 0.33 * $T;
     if ($te > 0) {
         $k = (1.6 * exp(-$te / 0.3) + 0.8 + 0.2 * sin($t * 4)) * $fin;
-        halo($px, $leds, false, 0.92, 0.5, 0.04, 0.035, BLANC_CHAUD, $k * 1.4);
-        halo($px, $leds, false, 0.92, 0.5, 0.08, 0.07, [255, 170, 0, 60], $k * 0.9);
+        halo($px, $leds, false, 0.92, 0.5, 0.035, 0.04 / $large, BLANC_CHAUD, $k * 1.4);
+        halo($px, $leds, false, 0.92, 0.5, 0.06, 0.07 / $large, [255, 170, 0, 60], $k * 0.9);
     }
     return $px;
 }
@@ -945,19 +1008,19 @@ function fx_etoiles(array $leds, bool $enr, float $t, float $T, array &$st): arr
         $p = $u / 0.22;
         [$dx, $dy] = [-0.78, -0.62];                            // vers le bas à gauche
         $x0 = 0.55 + 0.6 * hasard($e, 132 + (int) floor($t / $T * $k + hasard($e, 131)) % 3);
-        $tx = $x0 + $dx * 1.4 * $p;
-        $ty = 1.05 + $dy * 1.4 * $p;
+        $tx = $x0 + $dx * 1.4 * $p / $st['kx'];
+        $ty = 1.05 + $dy * 1.4 * $p / $st['ky'];
         $col = [120, 90, 40, 220];                              // blanc chaud
         foreach ($leds as $i => $l) {
-            $vx = $l['a'] - $tx;
-            $vy = $l['h'] - $ty;
+            $vx = ($l['a'] - $tx) * $st['kx'];
+            $vy = ($l['h'] - $ty) * $st['ky'];
             $long = -($vx * $dx + $vy * $dy);                   // distance derrière la tête
             $perp = abs($vx * $dy - $vy * $dx);
-            if ($long < -0.06 || $long > 0.5) {
+            if ($long < -0.06 || $long > 0.4) {
                 continue;
             }
-            $b = $long < 0 ? exp(-($long / 0.04) ** 2) : (1 - $long / 0.5) ** 1.3;
-            ajoute($px[$i], $long < 0.05 ? [120, 120, 120, 255] : $col, 1.6 * $b * exp(-($perp / 0.05) ** 2) * (1 - doux(($p - 0.8) / 0.2)));
+            $b = $long < 0 ? exp(-($long / 0.04) ** 2) : (1 - $long / 0.4) ** 1.3;
+            ajoute($px[$i], $long < 0.05 ? [120, 120, 120, 255] : $col, 1.6 * $b * exp(-($perp / 0.035) ** 2) * (1 - doux(($p - 0.8) / 0.2)));
         }
     }
     return $px;
@@ -1017,7 +1080,7 @@ function fx_sucre(array $leds, bool $enr, float $t, float $T, array &$st): array
 {
     $px = [];
     foreach ($leds as $i => $l) {
-        $phase = 2.5 * ($l['a'] + $l['h']) - 2 * $t / $T;
+        $phase = 2.5 * ($l['a'] * $st['kx'] + $l['h'] * $st['ky']) - 2 * $t / $T;
         $k = max(-1.0, min(1.0, cos(2 * M_PI * $phase) * 2.5));
         $p = [0.0, 0.0, 0.0, 0.0];
         ajoute($p, [255, 0, 0, 0], (1 + $k) / 2 * 0.9);
@@ -1035,8 +1098,8 @@ function fx_spirale(array $leds, bool $enr, float $t, float $T, array &$st): arr
 {
     $px = [];
     foreach ($leds as $i => $l) {
-        $X = $l['a'] - 0.5;
-        $Y = ($l['h'] - 0.5) * 1.4;
+        $X = ($l['a'] - 0.5) * $st['kx'];
+        $Y = ($l['h'] - 0.5) * $st['ky'];
         $r = sqrt($X * $X + $Y * $Y);
         $th = atan2($Y, $X) / (2 * M_PI);
         $px[$i] = hsv(2 * $th + 2.5 * $r - 2 * $t / $T, 1,
@@ -1058,45 +1121,63 @@ function fx_ondes(array $leds, bool $enr, float $t, float $T, array &$st): array
         $rayon = $age * 1.1;
         $teinte = hasard($s, 158 + $n % 3);
         foreach ($leds as $i => $l) {
-            $X = $l['a'] - $cx;
-            $Y = ($l['h'] - $cy) * 1.4;
+            $X = ($l['a'] - $cx) * $st['kx'];
+            $Y = ($l['h'] - $cy) * $st['ky'];
             $d = sqrt($X * $X + $Y * $Y);
-            $b = exp(-(($d - $rayon) / 0.07) ** 2) * (1 - $age) ** 1.2;
-            $b += exp(-($d / 0.06) ** 2) * exp(-$age * 12 * 1.0);   // impact de la goutte
+            $b = exp(-(($d - $rayon) / 0.05) ** 2) * (1 - $age) ** 1.2;
+            $b += exp(-($d / 0.05) ** 2) * exp(-$age * 12 * 1.0);   // impact de la goutte
             ajoute($px[$i], hsv($teinte + 0.15 * $age), $b);
         }
     }
     return $px;
 }
 
-/** Feu de cheminée (algorithme du « feu de Doom »). */
+/** Feu de cheminée : des langues d'un à deux fils de large, plus hautes au milieu, des braises et des étincelles. */
 function fx_cheminee(array $leds, bool $enr, float $t, float $T, array &$st): array
 {
-    [$C, $R] = [$st['C'], $st['R']];
-    if (!isset($st['feu'])) {
-        $st['feu'] = array_fill(0, $C * $R, 0.0);
-        $st['n'] = 0;
-    }
-    $n = ++$st['n'];
-    $f = &$st['feu'];
-    for ($c = 0; $c < $C; $c++) {                                // braises du bas
-        $f[($R - 1) * $C + $c] = hasard($c, intdiv($n, 3), 1) < 0.75 ? 0.85 + 0.15 * hasard($c, $n, 4) : 0.35;
-    }
-    for ($r = 0; $r < $R - 1; $r++) {
-        for ($c = 0; $c < $C; $c++) {
-            $id = $r * $C + $c;
-            $vent = (int) round(0.6 * sin($n * 0.07 + $r * 0.3));
-            $cc = min($C - 1, max(0, $c + (int) floor(hasard($id, $n, 2) * 3) - 1 + ($r % 3 === 0 ? $vent : 0)));
-            $chute = hasard($id, $n, 3);
-            $f[$r * $C + $cc] = max(0.0, $f[($r + 1) * $C + $c] - $chute * $chute * 4.2 / $R);
-        }
+    [$C, $R, $w] = [$st['C'], $st['R'], 2 * M_PI];
+    $nb = max(3, (int) round($C * 0.5));
+    $langues = [];
+    for ($f = 0; $f < $nb; $f++) {
+        $x = ($f + 0.5) / $nb * $C - 0.5 + hasard($f, 170) - 0.5;
+        $haut = $R * (0.2 + 0.42 * hasard($f, 171)) * (0.5 + 0.5 * sin(M_PI * max(0, min(1, ($x + 0.5) / $C))));
+        $haut *= 1 + 0.22 * sin($w * ((9 + (int) (hasard($f, 172) * 7)) * $t / $T + hasard($f, 173)))
+            + 0.16 * sin($w * ((20 + (int) (hasard($f, 174) * 14)) * $t / $T + hasard($f, 175)));
+        $langues[] = [$x, max(1.5, $haut), 0.7 + 0.5 * hasard($f, 176), 7 + (int) (hasard($f, 177) * 6), hasard($f, 178)];
     }
     static $PAL = [[0, 0, 0, 0], [70, 0, 0, 0], [200, 15, 0, 0], [255, 70, 0, 0], [255, 150, 5, 20], [255, 190, 60, 150]];
     $px = [];
     foreach ($leds as $i => $l) {
-        $v = $f[$l['r'] * $C + $l['c']] * 5;
-        $k = (int) floor(min(4.999, $v));
+        [$y, $v] = [$R - 1 - $l['r'], 0.0];
+        foreach ($langues as [$fx, $haut, $large, $k, $ph]) {
+            $z = $y / $haut;
+            if ($z >= 1) {
+                continue;
+            }
+            $x = $l['c'] - $fx - 0.9 * $z * sin($w * ($k * $t / $T - 0.6 * $z + $ph));   // la pointe ondule
+            $v = max($v, (1 - $z) ** 0.7 * exp(-($x / ($large * (1 - 0.5 * $z))) ** 2));
+        }
+        $v *= 0.85 + 0.15 * hasard($l['i'], (int) floor($t * 10), 179);
+        if ($y < 1) {
+            $v = max($v, 0.4 + 0.25 * hasard($l['c'], (int) floor($t * 4), 180));       // braises
+        }
+        $v *= 5;
+        $k = (int) min(4.999, $v);
         $px[$i] = melange($PAL[$k], $PAL[$k + 1], $v - $k);
+    }
+    for ($e = 0; $e < max(3, intdiv($C, 3)); $e++) {                                     // étincelles
+        $ph = $t / $T * (3 + (int) (hasard($e, 181) * 4)) + hasard($e, 182);
+        $u = fract($ph) / 0.45;
+        if ($u >= 1) {
+            continue;
+        }
+        $x = $C * (0.2 + 0.6 * hasard($e, (int) floor($ph) % 3, 183)) + sin($u * 5 + $e);
+        $y = $R * (0.3 + 0.6 * $u);
+        foreach ($leds as $i => $l) {
+            if (abs($l['c'] - $x) < 0.5 && abs($R - 1 - $l['r'] - $y) < 0.5) {
+                ajoute($px[$i], [255, 90, 0, 10], 1 - $u);
+            }
+        }
     }
     return $px;
 }
@@ -1141,6 +1222,7 @@ function film(string $nom, float $duree, int $fps, bool $prechauffe, array $leds
 {
     $nbImg = max(1, (int) round($duree * $fps));
     $st = $ctx + ['dt' => 1 / $fps, 'C' => 20, 'R' => 20];
+    $st += ($st['type'] ?? 'sapin') === 'rideau' ? proportions($st['C'], $st['R']) : ['kx' => 1.25, 'ky' => 1.0];
     $fn = $nom === 'annees80' ? 'fx_retro' : "fx_$nom";
     $fond = FONDS[$nom] ?? [0, 0, 0, 0];
     $lum *= PLAFONDS[$nom] ?? 1.0;
@@ -1299,7 +1381,7 @@ const RIDEAU = [
     'feu'        => [16.0, 20, false],
     // doux
     'americain'  => [20.0, 15, false],
-    'cheminee'   => [12.0, 15, true],
+    'cheminee'   => [12.0, 15, false],
     'aurore'     => [30.0, 12, false],
     'bougie'     => [12.0, 15, false],
     // waouh multicolore
@@ -1459,11 +1541,75 @@ function proche(array $centres, float $v): int
     return $best;
 }
 
+/** Corrélation entre le rang et la valeur, de -1 à 1. */
+function pente(array $v): float
+{
+    $n = count($v);
+    [$mx, $my] = [($n - 1) / 2, array_sum($v) / $n];
+    $xx = $yy = $xy = 0.0;
+    foreach (array_values($v) as $i => $y) {
+        $xx += ($i - $mx) ** 2;
+        $yy += ($y - $my) ** 2;
+        $xy += ($i - $mx) * ($y - $my);
+    }
+    return $xx * $yy < 1e-12 ? 0.0 : $xy / sqrt($xx * $yy);
+}
+
+/** Relevé irrégulier : retrouve les fils par l'ordre du câblage, puis remet tout d'équerre. */
+function parFils(array &$leds): ?array
+{
+    [$n, $mieux, $R] = [count($leds), 0.55, 0];
+    for ($r = 5; $r <= intdiv($n, 2); $r++) {
+        if ($n % $r) {
+            continue;
+        }
+        $note = 0.0;
+        foreach (array_chunk($leds, $r) as $f) {
+            [$h, $a] = [array_column($f, 'h'), array_column($f, 'a')];
+            $note += (abs(pente($h)) * (max($h) - min($h)) - 0.5 * (max($a) - min($a))) * $r / $n;
+        }
+        if ($note > $mieux) {
+            [$mieux, $R] = [$note, $r];
+        }
+    }
+    if (!$R) {
+        return null;
+    }
+    $C = intdiv($n, $R);
+    $fils = array_chunk($leds, $R);
+    $milieu = array_map(fn ($f) => array_sum(array_column($f, 'a')) / $R, $fils);
+    $s = pente($milieu);
+    if (abs($s) > 0.9) {
+        $ordre = $s > 0 ? range(0, $C - 1) : range($C - 1, 0);
+    } else {
+        asort($milieu);
+        $ordre = array_flip(array_keys($milieu));
+    }
+    foreach ($fils as $k => $f) {
+        $monte = pente(array_column($f, 'h')) > 0;
+        for ($i = 0; $i < $R; $i++) {
+            $r = $monte ? $R - 1 - $i : $i;
+            $leds[$k * $R + $i] = array_merge($leds[$k * $R + $i],
+                ['c' => $ordre[$k], 'r' => $r, 'a' => $ordre[$k] / ($C - 1), 'h' => 1 - $r / ($R - 1)]);
+        }
+    }
+    return [$C, $R];
+}
+
 /** Ajoute à chaque LED sa colonne (c, 0 = gauche) et sa rangée (r, 0 = haut). */
 function grille(array &$leds, bool $miroir): array
 {
     $cols = grappes(array_column($leds, 'a'));
     $rows = grappes(array_column($leds, 'h'));
+    if (count($cols) * count($rows) !== count($leds) && ($g = parFils($leds))) {
+        if ($miroir) {
+            foreach ($leds as &$l) {
+                [$l['c'], $l['a']] = [$g[0] - 1 - $l['c'], 1 - $l['a']];
+            }
+            unset($l);
+        }
+        return $g;
+    }
     if (count($cols) > 60 || count($rows) > 60 || count($cols) < 2 || count($rows) < 2) {
         $C = (int) max(2, round(sqrt(count($leds))));
         $R = (int) max(2, ceil(count($leds) / $C));
@@ -1566,8 +1712,8 @@ function charger(Appareil $app, array $items, float $lum, int $parEffet): array
     foreach ($items as $pos => [$nom, $Timpose]) {
         try {
             [$duree, $fps, $pre] = $app->catalogue()[$nom];
-            if ($nom === 'texte' && $Timpose === null) { // vitesse de lecture confortable : ~6 colonnes/s
-                $duree = max($duree, (strlen(texteNormalise($app->ctx['texte'])) * 12 + $app->ctx['C']) / 6);
+            if ($nom === 'texte' && $Timpose === null) { // vitesse de lecture confortable
+                $duree = max($duree, (largeurTexte(texteNormalise($app->ctx['texte'])) + $app->ctx['C']) / VITESSE_TEXTE);
             }
             $duree = $Timpose ?? $duree;
             $etat = $app->tw->call('GET', 'movies');

@@ -29,6 +29,13 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 - Charger un film coupe l'effet en cours : `precharger` le fait dans les dix minutes avant, puis remet l'effet.
 - À confirmer sur de vraies guirlandes : le film repart-il de sa première image quand une autre était en cours ?
 
+## Rideau
+
+- 400 LED : 20 fils de 20 ; 210 LED : 10 fils de 21. Fils à 15 cm, LED d'un fil à 10 cm (`ecartFils`) : 20 sur 20 n'est pas un carré. Christophe a trouvé les premiers effets trop gros et le texte illisible.
+- Dessiner dans les proportions réelles : `st.kx`, `st.ky`, ou `led.x`, `led.y`. Tailles de points par `st.grain` et `st.visible`, jamais plus petites qu'une LED.
+- Un relevé au téléphone est irrégulier : `parFils` retrouve la grille par l'ordre du câblage.
+- Vérifier un effet en 20×20 et en 10×21.
+
 ## Govee
 
 - Les couleurs passent par `octetsGovee` : une LED n'assombrit pas les teintes moyennes comme un écran. Sans `versLED`, l'orange devient jaune pâle (constaté sur H619A et H618A).

@@ -27,8 +27,8 @@ func (e *effet) film() string {
 // duree de la boucle ; un texte long défile à vitesse de lecture constante.
 func (e *effet) duree(texte string, f forme) float64 {
 	if e.ID == "rideau/texte" {
-		s := tailleTexte(f.R)
-		if d := float64(len(texteNormalise(texte))*6*s+f.C) / float64(3*s); d > e.Duree {
+		s := tailleTexte(f.C, f.R)
+		if d := float64(largeurTexte(texteNormalise(texte))*s+f.C) / (vitesseTexte * float64(s)); d > e.Duree {
 			return d
 		}
 	}
@@ -82,7 +82,7 @@ var effets = []effet{
 	{"rideau", "rideau/neige", "Neige", "Les flocons tiennent en bas, puis fondent", noel, 32, 15, false, "", fxNeige},
 	{"rideau", "rideau/feu", "Feu d'artifice", "Fusées, gerbes et bouquet final", noel, 16, 20, false, "", fxFeu},
 	{"rideau", "rideau/americain", "Blanc chaud", "Respire doucement et scintille", calme, 20, 15, false, "", fxAmericain},
-	{"rideau", "rideau/cheminee", "Cheminée", "Un feu qui crépite", calme, 12, 15, true, "", fxCheminee},
+	{"rideau", "rideau/cheminee", "Cheminée", "Un feu qui crépite", calme, 12, 15, false, "", fxCheminee},
 	{"rideau", "rideau/aurore", "Aurore boréale", "Voiles lents sous un ciel étoilé", calme, 30, 12, false, "", fxAurore},
 	{"rideau", "rideau/bougie", "Bougies", "Chaque ampoule vacille comme une flamme", calme, 12, 15, false, "", fxBougie},
 	{"rideau", "rideau/spirale", "Spirale", "Arc-en-ciel hypnotique", waouh, 10, 20, false, "", fxSpirale},
