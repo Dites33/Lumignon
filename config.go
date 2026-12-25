@@ -47,6 +47,8 @@ type Config struct {
 	ArrierePlan   bool                `json:"arrierePlan"`
 	DemarrageAuto bool                `json:"demarrageAuto"`
 	Applique      map[string]applique `json:"applique"`
+	Telephone     bool                `json:"telephone"` // accès depuis un téléphone du réseau local
+	Telephones    []Telephone         `json:"telephones"`
 }
 
 type Apparence struct {

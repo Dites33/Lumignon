@@ -2233,5 +2233,140 @@
 "The brightness was changed elsewhere.",
 "Die Helligkeit wurde anderswo geändert.",
 "El brillo se ha cambiado desde otro sitio."
+],
+"Téléphone": [
+"Phone",
+"Telefon",
+"Teléfono"
+],
+"Piloter depuis un téléphone": [
+"Control from a phone",
+"Mit dem Telefon steuern",
+"Controlar desde un teléfono"
+],
+"Lancez un effet, éteignez ou réglez la luminosité depuis le Wi-Fi de la maison. Rien ne passe par Internet.": [
+"Start an effect, switch off or set the brightness from your home Wi-Fi. Nothing goes through the Internet.",
+"Starten Sie Effekte, schalten Sie aus oder regeln Sie die Helligkeit im heimischen WLAN. Nichts läuft über das Internet.",
+"Inicie un efecto, apague o ajuste el brillo desde el Wi-Fi de casa. Nada pasa por Internet."
+],
+"Accès depuis un téléphone": [
+"Phone access",
+"Zugriff per Telefon",
+"Acceso desde un teléfono"
+],
+"Windows peut demander une autorisation : acceptez pour les réseaux privés seulement.": [
+"Windows may ask for permission: allow it for private networks only.",
+"Windows fragt eventuell nach einer Erlaubnis: Lassen Sie nur private Netzwerke zu.",
+"Windows puede pedir permiso: acéptelo solo para redes privadas."
+],
+"Adresse à ouvrir sur le téléphone": [
+"Address to open on the phone",
+"Adresse, die Sie am Telefon öffnen",
+"Dirección que debe abrir en el teléfono"
+],
+"Le téléphone doit être sur le même Wi-Fi.": [
+"The phone must be on the same Wi-Fi.",
+"Das Telefon muss im selben WLAN sein.",
+"El teléfono debe estar en el mismo Wi-Fi."
+],
+"Aucun réseau local.": [
+"No local network.",
+"Kein lokales Netzwerk.",
+"Ninguna red local."
+],
+"Code à taper sur le téléphone": [
+"Code to enter on the phone",
+"Code zur Eingabe am Telefon",
+"Código que debe escribir en el teléfono"
+],
+"Associer un téléphone": [
+"Pair a phone",
+"Telefon koppeln",
+"Vincular un teléfono"
+],
+"Valable jusqu’à {0}, une seule fois.": [
+"Valid until {0}, once only.",
+"Gültig bis {0}, nur einmal.",
+"Válido hasta las {0}, una sola vez."
+],
+"Un code s’affiche ici pendant cinq minutes.": [
+"A code appears here for five minutes.",
+"Hier erscheint fünf Minuten lang ein Code.",
+"Aquí aparece un código durante cinco minutos."
+],
+"Téléphones associés": [
+"Paired phones",
+"Gekoppelte Telefone",
+"Teléfonos vinculados"
+],
+"La connexion n’est pas chiffrée : évitez de l’activer sur un Wi-Fi partagé avec des inconnus.": [
+"The connection is not encrypted: avoid turning this on over Wi-Fi shared with strangers.",
+"Die Verbindung ist nicht verschlüsselt: Aktivieren Sie sie nicht in einem WLAN, das Fremde mitnutzen.",
+"La conexión no está cifrada: evite activarla en un Wi-Fi compartido con desconocidos."
+],
+"Associer ce téléphone": [
+"Pair this phone",
+"Dieses Telefon koppeln",
+"Vincular este teléfono"
+],
+"Sur le PC, ouvrez Réglages, Téléphone, puis « Associer un téléphone ». Tapez ici le code affiché.": [
+"On the PC, open Settings, Phone, then “Pair a phone”. Enter the code shown here.",
+"Öffnen Sie am PC Einstellungen, Telefon, dann „Telefon koppeln“. Geben Sie hier den angezeigten Code ein.",
+"En el PC, abra Ajustes, Teléfono y «Vincular un teléfono». Escriba aquí el código que aparece."
+],
+"Code à six chiffres": [
+"Six-digit code",
+"Sechsstelliger Code",
+"Código de seis cifras"
+],
+"Associer": [
+"Pair",
+"Koppeln",
+"Vincular"
+],
+"Chargement…": [
+"Loading…",
+"Wird geladen…",
+"Cargando…"
+],
+"Lancer une playlist partout": [
+"Start a playlist everywhere",
+"Playlist überall starten",
+"Iniciar una lista en todas"
+],
+"Toutes les guirlandes": [
+"All lights",
+"Alle Lichterketten",
+"Todas las guirnaldas"
+],
+"Le port 48632 est déjà pris par un autre programme.": [
+"Port 48632 is already used by another program.",
+"Port 48632 wird bereits von einem anderen Programm verwendet.",
+"El puerto 48632 ya lo usa otro programa."
+],
+"Activez d'abord l'accès depuis un téléphone.": [
+"Turn on phone access first.",
+"Aktivieren Sie zuerst den Zugriff per Telefon.",
+"Active primero el acceso desde un teléfono."
+],
+"Dix téléphones sont déjà associés. Retirez-en un.": [
+"Ten phones are already paired. Remove one.",
+"Es sind bereits zehn Telefone gekoppelt. Entfernen Sie eines.",
+"Ya hay diez teléfonos vinculados. Quite uno."
+],
+"Demandez un nouveau code sur le PC.": [
+"Ask for a new code on the PC.",
+"Fordern Sie am PC einen neuen Code an.",
+"Pida un código nuevo en el PC."
+],
+"Ce code n'est pas le bon.": [
+"This code is not correct.",
+"Dieser Code ist nicht richtig.",
+"Este código no es correcto."
+],
+"Ce téléphone n'est pas associé.": [
+"This phone is not paired.",
+"Dieses Telefon ist nicht gekoppelt.",
+"Este teléfono no está vinculado."
 ]
 }

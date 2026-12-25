@@ -38,7 +38,8 @@ type etatApp struct {
 	Reglages    reglages       `json:"reglages"`
 	Soleil      map[string]any `json:"soleil"`
 	Agenda      []Evenement    `json:"agenda"`
-	Dates       []Evenement    `json:"dates"`     // prochaine fois de chaque date ; absente : terminée
+	Dates       []Evenement    `json:"dates"` // prochaine fois de chaque date ; absente : terminée
+	Telephone   vueTelephone   `json:"telephone"`
 	Illisible   bool           `json:"illisible"` // réglages impossibles à lire : rien n'est enregistré
 	Recherche   bool           `json:"recherche"`
 	ErreurGovee string         `json:"erreurGovee"`
@@ -68,9 +69,10 @@ func etatComplet() etatApp {
 	soleilMu.Lock()
 	es := soleilErreur
 	soleilMu.Unlock()
+	tel := etatTelephone()
 	mu.Lock()
 	defer mu.Unlock()
-	e := etatApp{Appareils: []vueAppareil{}, Playlists: append([]Playlist{}, cfg.Playlists...), Regles: append([]Regle{}, cfg.Regles...),
+	e := etatApp{Telephone: tel, Appareils: []vueAppareil{}, Playlists: append([]Playlist{}, cfg.Playlists...), Regles: append([]Regle{}, cfg.Regles...),
 		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg, Langue: langueActive()}
 	for _, a := range cfg.Appareils {
 		e.Appareils = append(e.Appareils, vue(a))
@@ -325,23 +327,7 @@ func routes() http.Handler {
 		if !lire(&q) {
 			return 400, illisible
 		}
-		var l []cible
-		mu.Lock()
-		for _, id := range q.Appareils {
-			if a := appareilParID(id); a != nil {
-				a.Etape, a.Erreur, a.Code = "En attente", "", ""
-				l = append(l, cible{a: a, contenu: q.Contenu})
-			}
-		}
-		mu.Unlock()
-		if q.Contenu.Type == "couleur" && !couleur.MatchString(q.Contenu.ID) {
-			return 400, "Couleur invalide."
-		}
-		if len(l) == 0 {
-			return 400, "Choisissez au moins une guirlande."
-		}
-		go jouer(l, q.Forcer)
-		return 0, ""
+		return 400, lancerContenu(q.Appareils, q.Contenu, q.Forcer)
 	})
 	post("reperer", func(r *http.Request, lire func(any) bool) (int, string) {
 		var q struct{ ID string }
@@ -376,34 +362,37 @@ func routes() http.Handler {
 			Appareil string
 			Valeur   int
 		}
-		if !lire(&q) || q.Valeur < 1 || q.Valeur > 100 {
+		if !lire(&q) {
 			return 400, illisible
 		}
-		mu.Lock()
-		a := appareilParID(q.Appareil)
-		mu.Unlock()
-		if a == nil {
-			return 404, "Guirlande inconnue."
+		return changerLumiere(q.Appareil, q.Valeur)
+	})
+	post("telephone", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct {
+			Actif    *bool
+			Associer bool
+			Oublier  string
 		}
-		err := func() error {
-			a.op.Lock()
-			defer a.op.Unlock()
-			return a.reglerLumiere(q.Valeur)
-		}()
-		if err != nil {
-			return 502, err.Error()
+		if !lire(&q) {
+			return 400, illisible
 		}
-		a.maj(func() {
-			if a.LumiereARendre > 0 { // pendant un fondu : l'utilisateur reprend la main
-				annulerFondu(a)
-			} else if x, ok := cfg.Applique[a.ID]; ok && x.Cible > 0 {
-				x.Cible = q.Valeur
-				cfg.Applique[a.ID] = x
-				delete(etapesFondu, a.ID)
+		if q.Actif != nil {
+			if err := activerTelephone(*q.Actif); err != nil {
+				return 409, err.Error()
 			}
-			a.Lumiere, a.LumiereARendre = q.Valeur, 0
+			mu.Lock()
+			cfg.Telephone = *q.Actif
 			enregistrer()
-		})
+			mu.Unlock()
+		}
+		if q.Oublier != "" {
+			oublierTelephone(q.Oublier)
+		}
+		if q.Associer {
+			if err := nouveauCode(); err != nil {
+				return 409, err.Error()
+			}
+		}
 		return 0, ""
 	})
 	post("playlists", func(r *http.Request, lire func(any) bool) (int, string) {
@@ -510,6 +499,60 @@ func routes() http.Handler {
 	return gardien(m)
 }
 
+// lancerContenu lance un effet demandé à la main ; renvoie un message en cas de refus.
+func lancerContenu(ids []string, c Contenu, forcer bool) string {
+	if c.Type == "couleur" && !couleur.MatchString(c.ID) {
+		return "Couleur invalide."
+	}
+	var l []cible
+	mu.Lock()
+	for _, id := range ids {
+		if a := appareilParID(id); a != nil {
+			a.Etape, a.Erreur, a.Code = "En attente", "", ""
+			l = append(l, cible{a: a, contenu: c})
+		}
+	}
+	mu.Unlock()
+	if len(l) == 0 {
+		return "Choisissez au moins une guirlande."
+	}
+	go jouer(l, forcer)
+	return ""
+}
+
+// changerLumiere règle la luminosité à la main.
+func changerLumiere(id string, valeur int) (int, string) {
+	if valeur < 1 || valeur > 100 {
+		return 400, "Demande illisible."
+	}
+	mu.Lock()
+	a := appareilParID(id)
+	mu.Unlock()
+	if a == nil {
+		return 404, "Guirlande inconnue."
+	}
+	err := func() error {
+		a.op.Lock()
+		defer a.op.Unlock()
+		return a.reglerLumiere(valeur)
+	}()
+	if err != nil {
+		return 502, err.Error()
+	}
+	a.maj(func() {
+		if a.LumiereARendre > 0 { // pendant un fondu : l'utilisateur reprend la main
+			annulerFondu(a)
+		} else if x, ok := cfg.Applique[a.ID]; ok && x.Cible > 0 {
+			x.Cible = valeur
+			cfg.Applique[a.ID] = x
+			delete(etapesFondu, a.ID)
+		}
+		a.Lumiere, a.LumiereARendre = valeur, 0
+		enregistrer()
+	})
+	return 0, ""
+}
+
 func eteindreListe(ids []string) {
 	mu.Lock()
 	var l []*Appareil
@@ -533,6 +576,9 @@ func eteindreListe(ids []string) {
 // servir démarre tout ce qui vit en arrière-plan.
 func servir() {
 	charger()
+	if cfg.Telephone {
+		activerTelephone(true)
+	}
 	go func() {
 		mu.Lock()
 		rechercheEnCours = true

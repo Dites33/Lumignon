@@ -723,6 +723,8 @@ func TestLangues(t *testing.T) {
 		verifier(p.Nom, "playlist")
 	}
 	js, _ := os.ReadFile("ui/app.js")
+	tel, _ := os.ReadFile("ui/telephone.js")
+	js = append(js, tel...)
 	for _, x := range regexp.MustCompile(`\btr\('((?:[^'\\]|\\.)*)'\)`).FindAllStringSubmatch(string(js), -1) {
 		if x[1] != "texte" { // exemple dans un commentaire
 			verifier(strings.ReplaceAll(x[1], `\'`, "'"), "app.js")

@@ -44,6 +44,7 @@ const I = {
   haut: '<path d="m7 14 5-5 5 5"/>', bas: '<path d="m7 10 5 5 5-5"/>', jouer: '<path d="M8 5.500v13l10.500-6.500z"/>', lieu: '<path d="M12 21c5-5 7-8 7-11a7 7 0 1 0-14 0c0 3 2 6 7 11z"/><circle cx="12" cy="10" r="2.500"/>',
   info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.800h.01"/>',
   langue: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
+  telephone: '<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',
   palette: '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 1.800-1 1.300-2-.8-1.700.2-3 2-3h2c2 0 3.200-1.300 3.200-3.500 0-5-4-8.500-8.500-8.500z"/><path d="M8 11h.01M11 7.500h.01M15.500 8.500h.01"/>',
   reseau: '<path d="M4 10a11.500 11.500 0 0 1 16 0M7 13.500a7 7 0 0 1 10 0"/><path d="M12 17.500h.01"/>', fenetre: '<rect x="3.500" y="5" width="17" height="14" rx="2.500"/><path d="M3.500 9.500h17"/>',
 };
@@ -85,7 +86,7 @@ function relancer() {
     relancer();
   }, vif ? 700 : 4000);
 }
-const structure = () => JSON.stringify([E.appareils.map(a => [a.id, a.nom, a.genre, a.ip, a.code, a.erreur, a.leds]), E.playlists.map(p => p.id), E.regles.map(r => [r.id, r.active]), E.dates.map(d => [d.regle, d.debut]), E.pause, E.soleil.lever, E.reglages]);
+const structure = () => JSON.stringify([E.appareils.map(a => [a.id, a.nom, a.genre, a.ip, a.code, a.erreur, a.leds]), E.playlists.map(p => p.id), E.regles.map(r => [r.id, r.active]), E.dates.map(d => [d.regle, d.debut]), E.pause, E.soleil.lever, E.reglages, E.telephone]);
 
 // --- Petits outils ---
 const proposes = f => C.effets.filter(e => !e.id.endsWith('/decompte') && f(e)); // le compte à rebours ne sert qu'aux dates
@@ -469,12 +470,26 @@ function vueProgramme() {
 }
 
 // --- Réglages ---
-const SECTIONS = [['apparence', 'Apparence', 'palette'], ['langue', 'Langue', 'langue'], ['soleil', 'Lieu et soleil', 'lieu'], ['reseau', 'Réseau', 'reseau'], ['application', 'Application', 'fenetre'], ['apropos', 'À propos', 'info']];
+const SECTIONS = [['apparence', 'Apparence', 'palette'], ['langue', 'Langue', 'langue'], ['soleil', 'Lieu et soleil', 'lieu'], ['reseau', 'Réseau', 'reseau'], ['telephone', 'Téléphone', 'telephone'], ['application', 'Application', 'fenetre'], ['apropos', 'À propos', 'info']];
 const regler = (x, q = '') => faire('reglages' + q, {...copie(E.reglages), ...x});
 function vueReglages() {
   $('#panneau').innerHTML = `<div class="ptete"><h1>${tr('Réglages')}</h1></div><div class="liste">${SECTIONS.map(([k, n, i]) => `<button class="ligne" data-s="${k}" ${section === k ? 'aria-current="true"' : ''}>${ico(i)}<span class="t"><b>${tr(n)}</b></span></button>`).join('')}</div>`;
   $$('[data-s]').forEach(b => b.onclick = () => { section = b.dataset.s; rendre(); });
   const page = $('#page'), R = E.reglages, ap = R.apparence;
+  if (section === 'telephone') {
+    const T = E.telephone;
+    page.innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Piloter depuis un téléphone')}</h2><p>${tr('Lancez un effet, éteignez ou réglez la luminosité depuis le Wi-Fi de la maison. Rien ne passe par Internet.')}</p>
+      <div class="champ"><div>${tr('Accès depuis un téléphone')}<small>${tr('Windows peut demander une autorisation : acceptez pour les réseaux privés seulement.')}</small></div>${inter('t-on', T.actif, tr('Accès depuis un téléphone'))}</div>
+      ${T.erreur ? `<div class="note err">${esc(trs(T.erreur))}</div>` : ''}
+      ${T.actif ? `<div class="champ"><div>${tr('Adresse à ouvrir sur le téléphone')}<small>${tr('Le téléphone doit être sur le même Wi-Fi.')}</small></div><div>${T.adresses.map(a => `<b class="num" style="user-select:text;display:block">${esc(a)}</b>`).join('') || tr('Aucun réseau local.')}</div></div>
+      <div class="champ"><div>${T.code ? tr('Code à taper sur le téléphone') : tr('Associer un téléphone')}<small>${T.code ? tr`Valable jusqu’à ${heure(T.fin)}, une seule fois.` : tr('Un code s’affiche ici pendant cinq minutes.')}</small></div>${T.code ? `<b class="num" style="font-size:30px;letter-spacing:.2em">${esc(T.code)}</b>` : `<button class="btn fort" id="t-as">${tr('Associer un téléphone')}</button>`}</div>` : ''}</div>
+      ${T.telephones.length ? `<div class="carte"><h2>${tr('Téléphones associés')}</h2>${T.telephones.map(t => `<div class="champ"><div>${esc(t.nom)}<small>${jourCourt(t.date)}, ${heure(t.date)}</small></div><button class="btn danger" data-ou="${esc(t.id)}">${tr('Retirer')}</button></div>`).join('')}</div>` : ''}
+      <p class="doux petit">${tr('La connexion n’est pas chiffrée : évitez de l’activer sur un Wi-Fi partagé avec des inconnus.')}</p></div>`;
+    $('#t-on').onchange = e => faire('telephone', {actif: e.target.checked}).then(ok => ok || rendre());
+    if ($('#t-as')) $('#t-as').onclick = () => faire('telephone', {associer: true});
+    $$('[data-ou]').forEach(b => b.onclick = () => faire('telephone', {oublier: b.dataset.ou}));
+    return;
+  }
   if (section === 'langue') {
     page.innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Langue de l’application')}</h2><p>${tr('La langue de l’application change tout de suite.')}</p><div class="seg">${[['', tr('Comme le système')], ...LANGUES].map(([k, n]) => `<button data-lg="${k}" ${k ? `lang="${k}"` : ''} aria-pressed="${R.langue === k}">${n}</button>`).join('')}</div></div></div>`;
     $$('[data-lg]').forEach(b => b.onclick = () => regler({langue: b.dataset.lg}));

@@ -1,0 +1,11 @@
+*{box-sizing:border-box;margin:0}
+body{background:#1d283c;color:#f2f5fc;font:17px/1.45 system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;margin:4px 0 20px}header img{width:42px;height:42px}h1{font-size:24px}h2{font-size:20px;overflow-wrap:anywhere}
+.carte{background:#22304a;border:1px solid #33466b;border-radius:20px;padding:18px;margin-bottom:14px;display:grid;gap:14px}
+.tete{display:flex;justify-content:space-between;align-items:center;gap:12px}.tete>div{min-width:0}.doux{color:#9cadd0;font-size:15px}
+button,select,input[type=text]{font:inherit;color:inherit;min-height:50px;border-radius:14px;border:1px solid #33466b;background:#1a2334;padding:0 16px;width:100%}
+button{font-weight:600;cursor:pointer}button:disabled{opacity:.45}.fort{background:linear-gradient(100deg,#ff8a7d,#ffd180);color:#10131a;border-color:transparent}
+.tete button{width:auto;flex:none}input[type=range]{width:100%;height:34px;accent-color:#ff8a7d}label{display:grid;gap:4px}
+#code{font-size:30px;letter-spacing:.3em;text-align:center;min-height:64px}
+:focus-visible{outline:3px solid #ffd180;outline-offset:2px}
+#avis{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;pointer-events:none}#avis div{background:#f2f5fc;color:#1d283c;border-radius:12px;padding:11px 18px;font-weight:600}
