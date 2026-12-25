@@ -41,10 +41,11 @@ type Couche struct {
 	Force    int      `json:"force"`   // en pour cent
 	Melange  string   `json:"melange"` // avec les couches du dessous
 	Image    string   `json:"image,omitempty"`
+	Texte    string   `json:"texte,omitempty"`
 }
 
 var (
-	motifs   = []string{"uni", "degrade", "bandes", "vague", "comete", "spirale", "anneaux", "scintille", "flamme", "plasma", "pluie", "image"}
+	motifs   = []string{"uni", "degrade", "bandes", "vague", "comete", "spirale", "anneaux", "scintille", "flamme", "plasma", "pluie", "image", "texte"}
 	sens     = []string{"haut", "bas", "droite", "gauche"}
 	melanges = []string{"normal", "ajout", "clair", "filtre"}
 	couleurs = regexp.MustCompile(`^#[0-9a-f]{6}$`)
@@ -75,6 +76,13 @@ func (c *Creation) verifier() error {
 		} else if lireImage(k.Image) == nil {
 			return errors.New("L'image de cet effet est introuvable.")
 		}
+		if k.Texte = strings.TrimSpace(k.Texte); k.Motif != "texte" {
+			k.Texte = ""
+		} else if k.Texte == "" {
+			return errors.New("Écrivez le texte de cet effet.")
+		} else if utf8.RuneCountInString(k.Texte) > 80 {
+			return errors.New("Le texte est limité à 80 caractères.")
+		}
 		k.Vitesse, k.Taille, k.Force = min(max(k.Vitesse, 0), 10), min(max(k.Taille, 1), 10), min(max(k.Force, 5), 100)
 	}
 	return nil
@@ -102,8 +110,26 @@ func publierCreations(l []Creation) {
 
 func (c Creation) effet(genre string) effet {
 	b, _ := json.Marshal([]any{c.Duree, c.Couches})
-	return effet{Genre: genre, ID: genre + "/" + c.ID, Nom: c.Nom, Categorie: mesEffets, Duree: float64(c.Duree), FPS: 15,
+	return effet{Genre: genre, ID: genre + "/" + c.ID, Nom: c.Nom, Categorie: mesEffets, Duree: c.boucle(genre), FPS: 15,
 		recette: fmt.Sprintf("%x", sha1.Sum(b)), fn: c.dessin(genre)}
+}
+
+// boucle : la durée choisie, répétée assez de fois pour lire le plus long des textes.
+func (c Creation) boucle(genre string) float64 {
+	d := float64(c.Duree)
+	n := 1.0
+	for _, k := range c.Couches {
+		if genre == "rideau" && k.Motif == "texte" && k.Vitesse > 0 {
+			trajet := float64(largeurTexte(texteNormalise(k.Texte)) + 20) // un rideau ordinaire a 20 fils
+			n = math.Max(n, math.Ceil(trajet/(k.defilement(trajet)*d)))
+		}
+	}
+	return n * d
+}
+
+// defilement : vitesse du texte, en fils par seconde. 3 est le rythme de l'effet « Texte » ; jamais plus de 75 s.
+func (k Couche) defilement(trajet float64) float64 {
+	return math.Max(vitesseTexte/3*float64(k.Vitesse), trajet/75)
 }
 
 // couche prête pour le calcul.
@@ -113,12 +139,13 @@ type calque struct {
 	teint []px
 	r     float64 // répétitions du motif
 	img   *Image
+	txt   string
 }
 
 func (c Creation) dessin(genre string) fxFunc {
 	l := make([]calque, len(c.Couches))
 	for n, k := range c.Couches {
-		l[n] = calque{Couche: k, n: n, r: float64(11 - k.Taille), img: lireImage(k.Image)}
+		l[n] = calque{Couche: k, n: n, r: float64(11 - k.Taille), img: lireImage(k.Image), txt: texteNormalise(k.Texte)}
 		for _, s := range k.Couleurs {
 			u := lireCouleur(s)
 			l[n].teint = append(l[n].teint, px{float64(u[0]), float64(u[1]), float64(u[2])})
@@ -133,9 +160,18 @@ func (c Creation) dessin(genre string) fxFunc {
 				l[n].r = min(l[n].r, max(1, float64(len(leds)/len(l[n].teint))))
 			}
 		}
+		C, R := 0, 0
+		for _, d := range leds {
+			C, R = max(C, d.c+1), max(R, d.r+1)
+		}
 		for i, d := range leds {
 			for n := range l {
-				teinte, alpha := l[n].point(d, genre, enr, t/T)
+				teinte, alpha := px{}, 0.0
+				if genre == "rideau" && l[n].Motif == "texte" {
+					teinte, alpha = l[n].ecrit(d, C, R, t, T)
+				} else {
+					teinte, alpha = l[n].point(d, genre, enr, t/float64(c.Duree))
+				}
 				p[i] = fondre2(p[i], teinte, alpha*float64(l[n].Force)/100, l[n].Melange)
 			}
 		}
@@ -237,6 +273,8 @@ func (k *calque) point(d led, genre string, enr bool, x float64) (px, float64) {
 		return k.palette(s/6 + 0.5), 1
 	case "image":
 		return k.dessin(d, genre, tour)
+	case "texte": // illisible ailleurs que sur un rideau : il n'en reste que les couleurs
+		return k.palette(u), 0.5 + 0.5*math.Sin(2*math.Pi*(u*2-tour))
 	default: // pluie : une goutte par colonne, chacune à son moment
 		col := int(d.a * 24)
 		if genre == "rideau" {
@@ -251,6 +289,28 @@ func (k *calque) point(d led, genre string, enr bool, x float64) (px, float64) {
 		f := fract(z*math.Ceil(k.r/4) + tour + hasard(col, k.n, 521))
 		return k.teint[int(hasard(col, k.n, 522)*float64(len(k.teint)))], math.Pow(1-f, 2+k.r)
 	}
+}
+
+// ecrit fait défiler le texte sur un rideau, une couleur par lettre, et assombrit le fond juste derrière.
+func (k *calque) ecrit(d led, C, R int, t, T float64) (px, float64) {
+	s := tailleTexte(C, R)
+	largeur := (largeurTexte(k.txt) - 1) * s
+	debut := -max(0, (C-largeur)/2) // immobile : au milieu, ou calé à gauche s'il déborde
+	if k.Vitesse > 0 {
+		trajet := float64(largeur + C + 1)
+		passages := math.Max(1, math.Round(T*k.defilement(trajet)/trajet))
+		debut = int(math.Floor(fract(t/T*passages)*trajet)) - C
+	}
+	x, y := d.c+debut, d.r-(R-7*s)/2
+	if x < -1 || x > largeur || y < -1 || y > 7*s {
+		return px{}, 0
+	}
+	if x >= 0 && y >= 0 && y < 7*s {
+		if i, ok := lettre(k.txt, x/s, y/s); ok {
+			return k.teint[i%len(k.teint)], 1
+		}
+	}
+	return px{}, 0.85
 }
 
 // dessin place l'image : à plat sur un rideau, enroulée sur un sapin, en ligne ailleurs.

@@ -2963,5 +2963,15 @@
 "Show this text",
 "Diesen Text anzeigen",
 "Mostrar este texto"
+],
+"Une couleur par lettre. Le texte se lit sur un rideau ; ailleurs, seules ses couleurs passent.": [
+"One colour per letter. The text is readable on a curtain; elsewhere, only its colours go by.",
+"Eine Farbe pro Buchstabe. Lesbar ist der Text auf einem Vorhang; sonst ziehen nur seine Farben vorbei.",
+"Un color por letra. El texto se lee en una cortina; en las demás luces solo pasan sus colores."
+],
+"Écrivez le texte de cet effet.": [
+"Type the text for this effect.",
+"Geben Sie den Text für diesen Effekt ein.",
+"Escriba el texto de este efecto."
 ]
 }
