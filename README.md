@@ -34,7 +34,7 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 
 ## Ce qu'elle fait
 
-- **Détection** des guirlandes Twinkly et Govee, ou ajout par adresse IP.
+- **Détection** des guirlandes Twinkly et Govee sur le réseau du PC et sur d'autres réseaux ou sous-réseaux privés (huit au plus), ou ajout par adresse IP.
 - **57 effets**, chacun propre à un type : 18 pour un sapin, 23 pour un rideau, 16 pour une guirlande droite ou un ruban.
 - **Accords** : l'effet choisi pour une guirlande peut entraîner celui du même thème sur les autres.
 - **Playlists** : chaque étape associe un effet par type de guirlande ; toutes changent en même temps.
@@ -44,13 +44,21 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 ## À savoir
 
 - Un effet Twinkly est enregistré dans la guirlande : il continue quand l'application est fermée.
-- Une lampe Govee ne mémorise rien : Lumignon l'anime en direct et doit rester ouvert. « Contrôle LAN » doit être activé dans l'appli Govee Home.
+- Une lampe Govee est animée en direct par Lumignon. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation ; fermer la fenêtre ne l'arrête pas, il continue près de l'horloge. « Contrôle LAN » doit être activé dans l'appli Govee Home.
 - Les blancs et les teintes chaudes varient d'un modèle Govee à l'autre : le curseur « Teinte », dans les réglages de la lampe, les corrige en direct.
 - Les horaires ont besoin que Lumignon tourne (icône près de l'horloge) et que le PC soit allumé.
 - Une guirlande Twinkly n'accepte qu'une session à la fois : fermez l'appli Twinkly pendant un chargement.
 - Une guirlande Twinkly garde 16 effets au plus. Lumignon demande avant d'effacer des effets qu'il n'a pas créés.
 
 Les réglages sont dans `%APPDATA%\Lumignon\config.json`.
+
+## Sécurité
+
+- L'interface n'écoute que sur ce PC (`127.0.0.1`) et refuse les demandes venues d'un site web.
+- Lumignon ne contacte que des adresses du réseau local, et ne suit aucune redirection d'une guirlande.
+- Seuls services Internet appelés : Sunrise-Sunset.org ou ipgeolocation.io pour les heures du soleil (votre position leur est transmise), et Open-Meteo pour chercher une ville. Le calcul sur ce PC évite les deux premiers. Aucune statistique d'usage.
+- La clé API du soleil est enregistrée en clair dans `config.json`, dans votre profil Windows ; l'interface ne la réaffiche jamais.
+- Twinkly et Govee n'offrent pas de chiffrement sur le réseau local : quelqu'un déjà connecté à votre réseau peut aussi piloter les guirlandes.
 
 ## Construire
 
@@ -81,6 +89,7 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | `rendu.go` | Outils de calcul, position des LED, films |
 | `appareil.go` | Guirlandes connues, lancement simultané |
 | `twinkly.go`, `govee.go` | Protocoles et détection |
+| `reseau.go` | Réseaux explorés, adresses autorisées |
 | `programmation.go`, `soleil.go` | Horaires, lever et coucher du soleil |
 | `config.go` | Réglages conservés |
 | `main.go` | API locale de l'interface |

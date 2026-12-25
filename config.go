@@ -10,7 +10,10 @@ import (
 	"time"
 )
 
-const version = "2.0.1"
+const version = "2.1.0"
+
+// claudeCode : version de Claude Code qui a servi à écrire cette version.
+const claudeCode = "2.1.358"
 
 // Config est tout ce qui est conservé d'un lancement à l'autre.
 type Config struct {
@@ -116,6 +119,7 @@ func charger() {
 	if c.Applique == nil {
 		c.Applique = map[string]applique{}
 	}
+	c.Reseaux = reseauxValides(c.Reseaux)
 	cfg = c
 }
 

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -140,6 +141,9 @@ func apercu(id, texte string) []byte {
 // gardien refuse les demandes venues d'un site web : seul l'écran de Lumignon pilote les guirlandes.
 func gardien(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
 		hote := r.Host
 		if i := strings.LastIndexByte(hote, ':'); i >= 0 {
 			hote = hote[:i]
@@ -153,6 +157,11 @@ func gardien(h http.Handler) http.Handler {
 				refuser(w, 403, "Accès refusé.")
 				return
 			}
+		}
+		// Une simple image sur un site peut appeler cette adresse : le navigateur dit d'où vient la demande.
+		if s := r.Header.Get("Sec-Fetch-Site"); s != "" && s != "same-origin" && s != "none" {
+			refuser(w, 403, "Accès refusé.")
+			return
 		}
 		if r.Method == "POST" && r.Header.Get("X-Lumignon") == "" {
 			refuser(w, 403, "Accès refusé.")
@@ -181,9 +190,13 @@ func routes() http.Handler {
 		for i := range effets {
 			ac[effets[i].ID] = ligneAccordee(effets[i].ID)
 		}
-		repondre(w, map[string]any{"effets": effets, "genres": genres, "categories": categories, "accords": ac, "version": version})
+		repondre(w, map[string]any{"effets": effets, "genres": genres, "categories": categories, "accords": ac, "version": version, "go": runtime.Version(), "claudeCode": claudeCode})
 	})
 	m.HandleFunc("GET /api/apercu", func(w http.ResponseWriter, r *http.Request) {
+		if len([]rune(r.URL.Query().Get("texte"))) > 80 {
+			refuser(w, 400, "Le texte est limité à 80 caractères.")
+			return
+		}
 		b := apercu(r.URL.Query().Get("id"), r.URL.Query().Get("texte"))
 		if b == nil {
 			refuser(w, 404, "Effet inconnu.")
@@ -191,6 +204,13 @@ func routes() http.Handler {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(b)
+	})
+	m.HandleFunc("GET /api/reseaux", func(w http.ResponseWriter, r *http.Request) {
+		l := []string{}
+		for _, p := range reseauxDuPC() {
+			l = append(l, p.String())
+		}
+		repondre(w, l)
 	})
 	m.HandleFunc("GET /api/lieux", func(w http.ResponseWriter, r *http.Request) {
 		l, err := chercherLieu(r.URL.Query().Get("q"))
@@ -388,7 +408,7 @@ func routes() http.Handler {
 	})
 	post("reglages", func(r *http.Request, lire func(any) bool) (int, string) {
 		mu.Lock()
-		q := reglages{cfg.Apparence, cfg.Position, cfg.SourceSoleil, cleMasquee, cfg.Reseaux, cfg.ArrierePlan, cfg.DemarrageAuto}
+		q := reglages{cfg.Apparence, cfg.Position, cfg.SourceSoleil, cleMasquee, append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto}
 		mu.Unlock()
 		q.Apparence.Themes = nil
 		if !lire(&q) {
@@ -406,10 +426,14 @@ func routes() http.Handler {
 		if q.Position.Lat < -90 || q.Position.Lat > 90 || q.Position.Lon < -180 || q.Position.Lon > 180 {
 			return 400, "Position invalide."
 		}
+		res, err := lireReseaux(q.Reseaux)
+		if err != nil {
+			return 400, err.Error()
+		}
 		mu.Lock()
 		auto := cfg.DemarrageAuto != q.DemarrageAuto
 		cfg.Apparence, cfg.Position, cfg.SourceSoleil = q.Apparence, q.Position, q.SourceSoleil
-		cfg.Reseaux, cfg.ArrierePlan, cfg.DemarrageAuto = q.Reseaux, q.ArrierePlan, q.DemarrageAuto
+		cfg.Reseaux, cfg.ArrierePlan, cfg.DemarrageAuto = res, q.ArrierePlan, q.DemarrageAuto
 		if q.CleSoleil != cleMasquee {
 			cfg.CleSoleil = strings.TrimSpace(q.CleSoleil)
 		}

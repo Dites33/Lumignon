@@ -118,7 +118,7 @@ func udp(ip string, port int, b []byte) error {
 }
 
 // chercherGovee interroge le groupe multicast sur chaque carte réseau, et les adresses connues.
-func chercherGovee(ips []string, attente time.Duration) []*Appareil {
+func chercherGovee(ips, reseaux []string, attente time.Duration) []*Appareil {
 	if ouvrirEcoute() != nil {
 		return nil
 	}
@@ -126,6 +126,12 @@ func chercherGovee(ips []string, attente time.Duration) []*Appareil {
 	defer fin()
 	scan := trameGovee("scan", map[string]string{"account_topic": "reserve"})
 	groupe := &net.UDPAddr{IP: net.IPv4(239, 255, 255, 250), Port: portsGovee[0]}
+	var lointaines []string
+	for _, r := range reseaux {
+		if p, err := lireReseau(r); err == nil {
+			lointaines = append(lointaines, adresses(p)...)
+		}
+	}
 	envoyer := func() {
 		ifs, _ := net.Interfaces()
 		for _, i := range ifs {
@@ -145,6 +151,13 @@ func chercherGovee(ips []string, attente time.Duration) []*Appareil {
 		for _, ip := range ips {
 			udp(ip, portsGovee[0], scan)
 		}
+		// Le multicast ne traverse pas les routeurs : les autres réseaux sont interrogés adresse par adresse.
+		for i, ip := range lointaines {
+			udp(ip, portsGovee[0], scan)
+			if i%32 == 31 {
+				time.Sleep(time.Millisecond)
+			}
+		}
 	}
 	envoyer()
 	vus := map[string]*Appareil{}
@@ -154,11 +167,14 @@ func chercherGovee(ips []string, attente time.Duration) []*Appareil {
 		select {
 		case r := <-ch:
 			d := r.msg.Msg.Data
-			if r.msg.Msg.Cmd != "scan" || d.Device == "" {
+			if r.msg.Msg.Cmd != "scan" || d.Device == "" || len(d.Device) > 64 || len(d.SKU) > 32 {
 				continue
 			}
-			if d.IP == "" {
+			if !adresseLocale(d.IP) {
 				d.IP = r.de
+			}
+			if !adresseLocale(d.IP) {
+				continue
 			}
 			vus[d.Device] = &Appareil{ID: "gv-" + strings.ToLower(d.Device), Marque: "govee", IP: d.IP, Modele: d.SKU,
 				NomUsine: "Govee " + d.SKU, Genre: "guirlande", Films: map[string]string{}}

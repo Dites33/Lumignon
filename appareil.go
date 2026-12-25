@@ -317,7 +317,7 @@ func decouvrir() {
 	ajoute := func(l []*Appareil) { m.Lock(); trouves = append(trouves, l...); m.Unlock() }
 	wg.Add(2)
 	go func() { defer wg.Done(); ajoute(chercherTwinkly(reseaux)) }()
-	go func() { defer wg.Done(); ajoute(chercherGovee(ips, 2500*time.Millisecond)) }()
+	go func() { defer wg.Done(); ajoute(chercherGovee(ips, reseaux, 2500*time.Millisecond)) }()
 	wg.Wait()
 	for _, t := range trouves {
 		inscrire(t)
@@ -346,6 +346,9 @@ func inscrire(t *Appareil) *Appareil {
 	if t.Texte == "" {
 		t.Texte = "JOYEUX NOEL"
 	}
+	if len(cfg.Appareils) >= 200 { // un réseau hostile ne doit pas remplir les réglages
+		return t
+	}
 	cfg.Appareils = append(cfg.Appareils, t)
 	enregistrer()
 	return t
@@ -366,9 +369,12 @@ func rafraichir() {
 // ajouterManuel interroge une adresse saisie par l'utilisateur.
 func ajouterManuel(marque, ip string) (*Appareil, error) {
 	ip = strings.TrimSpace(ip)
+	if !adresseLocale(ip) {
+		return nil, errors.New("Saisissez une adresse du réseau local, par exemple 192.168.1.20.")
+	}
 	var t *Appareil
 	if marque == "govee" {
-		if l := chercherGovee([]string{ip}, 2*time.Second); len(l) > 0 {
+		if l := chercherGovee([]string{ip}, nil, 2*time.Second); len(l) > 0 {
 			for _, x := range l {
 				if x.IP == ip {
 					t = x
