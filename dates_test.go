@@ -301,3 +301,14 @@ func TestCommandesGoveeEspacees(t *testing.T) {
 		t.Error("segments conseillés")
 	}
 }
+
+// Un nouveau fichier de même version doit pouvoir remplacer celui qui tourne.
+func TestEmpreinte(t *testing.T) {
+	preparerTest(t)
+	w := httptest.NewRecorder()
+	r := httptest.NewRequest("GET", "http://127.0.0.1/api/ping", nil)
+	routes().ServeHTTP(w, r)
+	if len(empreinte()) != 16 || !strings.Contains(w.Body.String(), `"empreinte":"`+empreinte()+`"`) {
+		t.Error(w.Body.String())
+	}
+}

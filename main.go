@@ -193,7 +193,7 @@ func routes() http.Handler {
 		fichiers.ServeHTTP(w, r)
 	})
 	m.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
-		repondre(w, map[string]string{"app": "lumignon", "version": version})
+		repondre(w, map[string]string{"app": "lumignon", "version": version, "empreinte": empreinte()})
 	})
 	m.HandleFunc("GET /api/etat", func(w http.ResponseWriter, r *http.Request) { repondre(w, etatComplet()) })
 	m.HandleFunc("GET /api/catalogue", func(w http.ResponseWriter, r *http.Request) {

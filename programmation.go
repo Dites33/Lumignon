@@ -118,7 +118,7 @@ func verifierRegles(l []Regle) error {
 	return nil
 }
 
-// reparerRegle : la version 1.0.0 enregistrait « lever » et « coucher » traduits.
+// reparerRegle : la toute première 1.0.0 enregistrait « lever » et « coucher » traduits.
 func reparerRegle(r *Regle) {
 	for i := range r.Plages {
 		for _, m := range []*Moment{&r.Plages[i].Debut, &r.Plages[i].Fin} {

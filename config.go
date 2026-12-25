@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -12,7 +13,21 @@ import (
 	"time"
 )
 
-const version = "1.1.0"
+const version = "1.0.0"
+
+// empreinte distingue deux fichiers qui portent le même numéro de version.
+var empreinte = sync.OnceValue(func() string {
+	chemin, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	b, err := os.ReadFile(chemin)
+	if err != nil {
+		return ""
+	}
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:8])
+})
 
 // claudeCode : version de Claude Code qui a servi à écrire cette version.
 const claudeCode = "2.1.358"
