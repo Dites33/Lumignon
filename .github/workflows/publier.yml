@@ -1,0 +1,66 @@
+name: Publier une version
+
+# À chaque arrivée sur main, publie la version écrite dans winres/winres.json
+# si elle n'a pas encore de release. Sinon, teste et compile seulement.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publier
+
+jobs:
+  publier:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Lire la version
+        run: |
+          version=$(jq -er '[.. | objects | .ProductVersion? // empty] | first' winres/winres.json)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::ProductVersion doit avoir la forme 2.0.0 (lu : $version)"
+            exit 1
+          fi
+          if ! grep -qxF "const version = \"$version\"" config.go; then
+            echo "::error::La version de config.go diffère de celle de winres.json ($version)"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Tester
+        run: |
+          GOOS=windows go vet .
+          php --version
+          go test ./...
+
+      - name: Compiler pour Windows
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: |
+          go build -trimpath -ldflags "-s -w -H windowsgui" -o Lumignon.exe .
+          sha256sum Lumignon.exe > Lumignon.exe.sha256
+
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          publiees=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$VERSION" <<< "$publiees"; then
+            echo "::notice::La version $VERSION est déjà publiée, rien à faire."
+            exit 0
+          fi
+          gh release create "v$VERSION" Lumignon.exe Lumignon.exe.sha256 \
+            --target "$GITHUB_SHA" \
+            --title "Lumignon $VERSION" \
+            --generate-notes
