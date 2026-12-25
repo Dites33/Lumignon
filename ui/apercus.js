@@ -6,11 +6,7 @@ const Apercus = (() => {
   function charger(id, texte = '') {
     const k = id + '|' + texte;
     if (!donnees.has(k)) donnees.set(k, fetch(`/api/apercu?id=${encodeURIComponent(id)}&texte=${encodeURIComponent(texte)}`)
-      .then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
-        const b = atob(d.images), o = new Uint8Array(b.length);
-        for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i);
-        return {...d, o, nb: o.length / (d.leds * 3), pts: placer(d)};
-      }).catch(() => { donnees.delete(k); return null; }));
+      .then(r => { if (!r.ok) throw 0; return r.json(); }).then(lire).catch(() => { donnees.delete(k); return null; }));
     return donnees.get(k);
   }
   // Coordonnées en unités de hauteur : x centré sur 0, y de 0 (haut) à 1 (bas).
@@ -31,6 +27,10 @@ const Apercus = (() => {
     cv._vue = {cv, id, texte, centre, taille, ctx: cv.getContext('2d'), visible: false};
     vues.add(cv._vue); oeil.unobserve(cv); oeil.observe(cv);
   }
+  // montrer affiche un brouillon déjà calculé ; oublier fait relire un effet modifié.
+  function lire(d) { const b = atob(d.images), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return {...d, o, nb: o.length / (d.leds * 3), pts: placer(d)}; }
+  function montrer(cv, d) { if (!cv._vue) { poser(cv, 'brouillon'); cv._vue.charge = true; } cv._vue.d = lire(d); cv._vue.derniere = -1; }
+  function oublier(fin) { for (const k of donnees.keys()) if (k.split('|')[0].endsWith(fin)) donnees.delete(k); for (const v of vues) if (v.id.endsWith(fin)) { v.charge = false; if (v.visible) amorcer(v); } }
   function retirer(cv) { if (cv._vue) { vues.delete(cv._vue); cv._vue = null; const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); } }
   function dessiner(now) {
     for (const v of vues) {
@@ -58,5 +58,5 @@ const Apercus = (() => {
   }
   requestAnimationFrame(dessiner);
   calme.addEventListener('change', () => vues.forEach(v => v.derniere = -1));
-  return {poser, retirer};
+  return {poser, retirer, montrer, oublier};
 })();

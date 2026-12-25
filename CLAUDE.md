@@ -8,6 +8,8 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 - `php/twinkly-magie.php` est la référence du rendu sapin et rideau, validée sur de vraies guirlandes. Si un effet change en Go, le changer aussi en PHP, ou retirer l'effet de `TestIdentiqueAuPHP`.
 - Quand le calcul d'un effet change, augmenter `versionRendu` dans `twinkly.go`, sinon les guirlandes gardent l'ancien film.
 - Un nouvel effet s'ajoute dans `catalogue.go`, avec une ligne dans `accords`.
+- Un nouveau motif du créateur va dans `motifs` et `calque.point` (`creations.go`), puis dans `MOTIFS` (`ui/createur.js`). Un effet partagé reste une recette : jamais de code.
+- Quand un module entre dans l'exe, ajouter sa licence à `ui/licences.txt` (`TestLicences`).
 - Ne jamais effacer sans accord des effets que Lumignon n'a pas créés (`errMemoire`).
 - Tout texte affiché s'écrit en français et passe par `tr` dans `ui/app.js` ; ajouter ses traductions (anglais, allemand, espagnol) dans `ui/langues.json`. `TestLangues` signale les oublis, y compris pour les messages du moteur.
 - La clé API du soleil ne ressort jamais de l'API locale en clair.
@@ -46,7 +48,7 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 
 ## Idées
 
-- Blanc réglable en kelvins, saturation (étudiés, reportés).
+- « Annuler » après une suppression.
 - Meilleure répartition des confettis et de la disco sur le sapin (remarque de la revue design).
 - Onde dorée quand quelqu'un sonne, par Home Assistant.
 - Version sans PC allumé (Raspberry Pi ou module Home Assistant).

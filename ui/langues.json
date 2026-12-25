@@ -2548,5 +2548,410 @@
 "Windows asks for microphone access to name the outputs. The microphone is not listened to.",
 "Windows fragt nach Mikrofonzugriff, um die Ausgaben zu benennen. Das Mikrofon wird nicht abgehört.",
 "Windows pide acceso al micrófono para mostrar el nombre de las salidas. El micrófono no se escucha."
+],
+"0 : immobile": [
+"0: still",
+"0: steht still",
+"0: inmóvil"
+],
+"1 couche": [
+"1 layer",
+"1 Ebene",
+"1 capa"
+],
+"{0} couches": [
+"{0} layers",
+"{0} Ebenen",
+"{0} capas"
+],
+"Afficher ce blanc": [
+"Show this white",
+"Dieses Weiß anzeigen",
+"Mostrar este blanco"
+],
+"Ajouter une couche": [
+"Add a layer",
+"Ebene hinzufügen",
+"Añadir una capa"
+],
+"Ajouter une couleur": [
+"Add a colour",
+"Farbe hinzufügen",
+"Añadir un color"
+],
+"Anneaux": [
+"Rings",
+"Ringe",
+"Anillos"
+],
+"Arrêter l’essai": [
+"Stop the preview",
+"Vorschau beenden",
+"Detener la prueba"
+],
+"Bandes": [
+"Stripes",
+"Streifen",
+"Franjas"
+],
+"Bibliothèques utilisées": [
+"Libraries used",
+"Verwendete Bibliotheken",
+"Bibliotecas utilizadas"
+],
+"Blanc réglable": [
+"Adjustable white",
+"Einstellbares Weiß",
+"Blanco regulable"
+],
+"Blanc {0} K": [
+"White {0} K",
+"Weiß {0} K",
+"Blanco {0} K"
+],
+"Cadrage": [
+"Framing",
+"Bildausschnitt",
+"Encuadre"
+],
+"Ce fichier n'est pas un effet Lumignon.": [
+"This file is not a Lumignon effect.",
+"Diese Datei ist kein Lumignon-Effekt.",
+"Este archivo no es un efecto de Lumignon."
+],
+"Cet effet est illisible.": [
+"This effect cannot be read.",
+"Dieser Effekt ist nicht lesbar.",
+"Este efecto no se puede leer."
+],
+"Cet effet n'existe plus.": [
+"This effect no longer exists.",
+"Dieser Effekt existiert nicht mehr.",
+"Este efecto ya no existe."
+],
+"Cet effet n’est pas enregistré.": [
+"This effect has not been saved.",
+"Dieser Effekt ist nicht gespeichert.",
+"Este efecto no está guardado."
+],
+"Cette image est illisible.": [
+"This image cannot be read.",
+"Dieses Bild ist nicht lesbar.",
+"Esta imagen no se puede leer."
+],
+"Changer d’image": [
+"Change image",
+"Bild ändern",
+"Cambiar de imagen"
+],
+"Choisir une image ou un GIF": [
+"Choose an image or a GIF",
+"Bild oder GIF wählen",
+"Elegir una imagen o un GIF"
+],
+"Comètes": [
+"Comets",
+"Kometen",
+"Cometas"
+],
+"Conversion…": [
+"Converting…",
+"Umwandlung…",
+"Convirtiendo…"
+],
+"Couche {0}": [
+"Layer {0}",
+"Ebene {0}",
+"Capa {0}"
+],
+"Couleur qui change": [
+"Changing colour",
+"Wechselnde Farbe",
+"Color cambiante"
+],
+"Couleur {0}": [
+"Colour {0}",
+"Farbe {0}",
+"Color {0}"
+],
+"Créer": [
+"Create",
+"Erstellen",
+"Crear"
+],
+"Donnez un nom à l'effet, de 40 caractères au plus.": [
+"Give the effect a name of 40 characters at most.",
+"Geben Sie dem Effekt einen Namen mit höchstens 40 Zeichen.",
+"Ponga un nombre al efecto, de 40 caracteres como máximo."
+],
+"Dupliquer": [
+"Duplicate",
+"Duplizieren",
+"Duplicar"
+],
+"Durée": [
+"Duration",
+"Dauer",
+"Duración"
+],
+"Dégradé": [
+"Gradient",
+"Farbverlauf",
+"Degradado"
+],
+"Effet enregistré.": [
+"Effect saved.",
+"Effekt gespeichert.",
+"Efecto guardado."
+],
+"Effet « {0} » ajouté.": [
+"Effect “{0}” added.",
+"Effekt „{0}“ hinzugefügt.",
+"Efecto «{0}» añadido."
+],
+"Enregistrer et lancer": [
+"Save and play",
+"Speichern und starten",
+"Guardar y reproducir"
+],
+"Enregistrez d’abord vos changements.": [
+"Save your changes first.",
+"Speichern Sie zuerst Ihre Änderungen.",
+"Guarde primero los cambios."
+],
+"Essayer": [
+"Try",
+"Ausprobieren",
+"Probar"
+],
+"Fichier enregistré dans vos téléchargements. Envoyez-le à qui vous voulez : il s’ouvre dans Lumignon, « Mes effets ».": [
+"File saved to your downloads. Send it to anyone you like: it opens in Lumignon, under “My effects”.",
+"Datei in Ihren Downloads gespeichert. Senden Sie sie, an wen Sie möchten: Sie lässt sich in Lumignon unter „Meine Effekte“ öffnen.",
+"Archivo guardado en sus descargas. Envíelo a quien quiera: se abre en Lumignon, en «Mis efectos»."
+],
+"Filtre de couleur": [
+"Colour filter",
+"Farbfilter",
+"Filtro de color"
+],
+"Flammes": [
+"Flames",
+"Flammen",
+"Llamas"
+],
+"Force": [
+"Strength",
+"Stärke",
+"Fuerza"
+],
+"Garder le plus clair": [
+"Keep the brightest",
+"Das Hellere behalten",
+"Conservar lo más claro"
+],
+"Il sera aussi retiré de vos playlists et de vos horaires.": [
+"It will also be removed from your playlists and schedules.",
+"Er wird auch aus Ihren Playlists und Zeitplänen entfernt.",
+"También se quitará de sus playlists y horarios."
+],
+"Image entière": [
+"Whole image",
+"Ganzes Bild",
+"Imagen completa"
+],
+"Image ou GIF": [
+"Image or GIF",
+"Bild oder GIF",
+"Imagen o GIF"
+],
+"Intensité des couleurs": [
+"Colour intensity",
+"Farbintensität",
+"Intensidad de los colores"
+],
+"L'image de cet effet est introuvable.": [
+"The image of this effect cannot be found.",
+"Das Bild dieses Effekts wurde nicht gefunden.",
+"No se encuentra la imagen de este efecto."
+],
+"L'image n'a pas pu être enregistrée.": [
+"The image could not be saved.",
+"Das Bild konnte nicht gespeichert werden.",
+"No se ha podido guardar la imagen."
+],
+"Le rendu est le plus net sur un rideau. Les images simples et contrastées passent le mieux.": [
+"It looks sharpest on a curtain. Simple, high-contrast images work best.",
+"Am schärfsten wirkt es auf einem Vorhang. Einfache, kontrastreiche Bilder eignen sich am besten.",
+"Se ve más nítido en una cortina. Las imágenes sencillas y con contraste son las que mejor quedan."
+],
+"Les effets jouent une minute, sans compte à rebours, puis les guirlandes reprennent.": [
+"The effects play for one minute, without the countdown, then the lights go back to what they were doing.",
+"Die Effekte laufen eine Minute, ohne Countdown, danach machen die Lichterketten weiter wie zuvor.",
+"Los efectos se reproducen un minuto, sin cuenta atrás, y luego las guirnaldas vuelven a lo que hacían."
+],
+"Lire les licences": [
+"Read the licences",
+"Lizenzen lesen",
+"Leer las licencias"
+],
+"Lumignon s’appuie sur des logiciels libres. Merci à leurs auteurs.": [
+"Lumignon relies on free software. Thank you to its authors.",
+"Lumignon nutzt freie Software. Danke an ihre Autoren.",
+"Lumignon se apoya en software libre. Gracias a sus autores."
+],
+"Lumières ajoutées": [
+"Lights added",
+"Licht addieren",
+"Luces sumadas"
+],
+"L’effet en cours est relancé avec ce réglage. L’aperçu ne change pas.": [
+"The current effect restarts with this setting. The preview does not change.",
+"Der laufende Effekt startet mit dieser Einstellung neu. Die Vorschau ändert sich nicht.",
+"El efecto en curso se reinicia con este ajuste. La vista previa no cambia."
+],
+"Mes effets": [
+"My effects",
+"Meine Effekte",
+"Mis efectos"
+],
+"Mon effet": [
+"My effect",
+"Mein Effekt",
+"Mi efecto"
+],
+"Motif": [
+"Pattern",
+"Muster",
+"Motivo"
+],
+"Mélange": [
+"Blending",
+"Mischung",
+"Mezcla"
+],
+"Nom de l’effet": [
+"Effect name",
+"Name des Effekts",
+"Nombre del efecto"
+],
+"Nouvel effet": [
+"New effect",
+"Neuer Effekt",
+"Nuevo efecto"
+],
+"Ouvrir un effet reçu": [
+"Open an effect you received",
+"Erhaltenen Effekt öffnen",
+"Abrir un efecto recibido"
+],
+"Par-dessus": [
+"On top",
+"Darüber",
+"Encima"
+],
+"Partager": [
+"Share",
+"Teilen",
+"Compartir"
+],
+"Pluie": [
+"Rain",
+"Regen",
+"Lluvia"
+],
+"Remplir": [
+"Fill",
+"Ausfüllen",
+"Rellenar"
+],
+"Retirer la couche": [
+"Remove the layer",
+"Ebene entfernen",
+"Quitar la capa"
+],
+"Retirer la couleur {0}": [
+"Remove colour {0}",
+"Farbe {0} entfernen",
+"Quitar el color {0}"
+],
+"Scintillement": [
+"Twinkle",
+"Funkeln",
+"Centelleo"
+],
+"Sens": [
+"Direction",
+"Richtung",
+"Dirección"
+],
+"Surprise": [
+"Surprise",
+"Überraschung",
+"Sorpresa"
+],
+"Taille": [
+"Size",
+"Größe",
+"Tamaño"
+],
+"Un effet a de une à cinq couches.": [
+"An effect has one to five layers.",
+"Ein Effekt hat eine bis fünf Ebenen.",
+"Un efecto tiene de una a cinco capas."
+],
+"Vague": [
+"Wave",
+"Welle",
+"Ola"
+],
+"Vers la droite": [
+"To the right",
+"Nach rechts",
+"Hacia la derecha"
+],
+"Vers la gauche": [
+"To the left",
+"Nach links",
+"Hacia la izquierda"
+],
+"Vers le bas": [
+"Downwards",
+"Nach unten",
+"Hacia abajo"
+],
+"Vers le haut": [
+"Upwards",
+"Nach oben",
+"Hacia arriba"
+],
+"Vitesse": [
+"Speed",
+"Tempo",
+"Velocidad"
+],
+"Vitesse des effets": [
+"Effect speed",
+"Tempo der Effekte",
+"Velocidad de los efectos"
+],
+"Vos effets apparaissent avec les autres, dans « Mes effets » : guirlandes, playlists, horaires, dates et téléphone.": [
+"Your effects appear with the others, under “My effects”: lights, playlists, schedules, dates and phone.",
+"Ihre Effekte erscheinen bei den anderen unter „Meine Effekte“: Lichterketten, Playlists, Zeitpläne, Daten und Telefon.",
+"Sus efectos aparecen con los demás, en «Mis efectos»: guirnaldas, playlists, horarios, fechas y teléfono."
+],
+"Vous avez déjà 60 effets : supprimez-en un d'abord.": [
+"You already have 60 effects: delete one first.",
+"Sie haben bereits 60 Effekte: Löschen Sie zuerst einen.",
+"Ya tiene 60 efectos: elimine uno primero."
+],
+"{0} (copie)": [
+"{0} (copy)",
+"{0} (Kopie)",
+"{0} (copia)"
+],
+"À gauche plus pastel, à droite plus vives.": [
+"Left for softer colours, right for more vivid ones.",
+"Links pastelliger, rechts kräftiger.",
+"A la izquierda más pastel, a la derecha más vivos."
 ]
 }

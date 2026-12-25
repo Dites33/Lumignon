@@ -330,7 +330,7 @@ func routesTelephone() http.Handler {
 			ID, Nom, Genre, Categorie string
 		}
 		l := []e1{}
-		for _, e := range effets {
+		for _, e := range append(append([]effet{}, effets...), effetsPerso()...) {
 			if e.cle() != "decompte" {
 				l = append(l, e1{e.ID, e.Nom, e.Genre, e.Categorie})
 			}

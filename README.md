@@ -30,6 +30,8 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 | ![Rideau qui joue l'effet Cheminée](captures/rideau.jpg) | ![Ruban Govee qui joue l'effet Bougies](captures/govee.jpg) |
 | **Playlists** | **Horaires** |
 | ![Playlists](captures/playlists.jpg) | ![Horaires](captures/horaires.jpg) |
+| **Créateur d'effets** | **Une image sur un rideau** |
+| ![Créateur d'effets](captures/createur.jpg) | ![Image convertie pour un rideau](captures/image.jpg) |
 | **Thèmes** | **Réglage de la teinte** |
 | ![Thèmes](captures/themes.jpg) | ![Réglages d'une lampe Govee](captures/reglages-govee.jpg) |
 
@@ -37,6 +39,10 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 
 - **Détection** des guirlandes Twinkly et Govee sur le réseau du PC et sur d'autres réseaux ou sous-réseaux privés (huit au plus), ou ajout par adresse IP.
 - **57 effets**, chacun propre à un type : 18 pour un sapin, 23 pour un rideau, 16 pour une guirlande droite ou un ruban.
+- **Créateur d'effets** : jusqu'à cinq couches (dégradé, comètes, spirale, scintillement, flammes…), avec couleurs, vitesse, taille, sens et mélange, et un aperçu en direct sur sapin, rideau ou guirlande. L'effet s'utilise ensuite partout, sur Twinkly et Govee.
+- **Images et GIF** : converties en 32 points de côté et 60 dessins au plus. Le rendu est le plus net sur un rideau.
+- **Partage** : un effet s'enregistre dans un petit fichier `.lumignon`, que quelqu'un d'autre ouvre dans « Créer ».
+- **Vitesse des effets et intensité des couleurs**, réglables pour chaque guirlande.
 - **Accords** : l'effet choisi pour une guirlande peut entraîner celui du même thème sur les autres.
 - **Playlists** : chaque étape associe un effet par type de guirlande ; toutes changent en même temps.
 - **Horaires** : jours de la semaine, plusieurs plages par jour (arrêt puis reprise), heure fixe, lever ou coucher du soleil avec décalage.
@@ -44,7 +50,8 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 - **Fondus** : allumage et extinction progressifs, de 5 à 60 minutes, pour un horaire ou une date. Un réglage fait à la main les arrête.
 - **Téléphone** : depuis le Wi-Fi de la maison, lancer un effet ou une playlist, éteindre, régler la luminosité. Désactivé au départ, à activer dans Réglages > Téléphone, puis à associer avec un code à six chiffres.
 - **Musique** (expérimental) : les guirlandes suivent en direct le son que joue le PC (Spotify, Deezer, YouTube, un film…), un dossier de musique lu par Lumignon (MP3, FLAC, WAV, OGG, Opus, M4A, AAC) ou le micro. Un réglage retarde les lumières pour les enceintes Bluetooth.
-- **Couleur unie** au choix, et bouton **Repérer** pour reconnaître une guirlande.
+- **Essayer** un horaire ou une date : les effets jouent une minute, puis les guirlandes reprennent.
+- **Couleur unie** au choix, **blanc réglable** de 2000 à 6500 K, et bouton **Repérer** pour reconnaître une guirlande.
 - **Langues** : français, anglais, allemand et espagnol, au choix dans les réglages ou selon la langue de Windows.
 - **Apparence** : clair, sombre ou comme le système, six thèmes et des thèmes personnels.
 
@@ -68,6 +75,7 @@ Les réglages sont dans `%APPDATA%\Lumignon\config.json`.
 - L'accès depuis un téléphone est désactivé au départ. Activé, il ouvre une page séparée sur le port 48632, réservée aux adresses privées et aux téléphones associés (dix au plus, retirables un par un). Le code sert une seule fois, pendant cinq minutes, avec cinq essais. Un téléphone ne peut ni changer les réglages, ni effacer des effets.
 - Cette page n'est pas chiffrée (HTTP) : sur un Wi-Fi partagé avec des inconnus, laissez-la désactivée. N'ouvrez jamais ce port sur Internet.
 - Le micro ne s'allume que si vous le choisissez comme source, ou un instant pour lister les sorties du son. Le son du PC n'est écouté que tant qu'une guirlande le suit. Tout est analysé sur ce PC, en huit niveaux sonores ; rien n'est enregistré ni envoyé.
+- Un effet reçu dans un fichier `.lumignon` ne contient que des réglages et une petite image, jamais de code. Il est vérifié avant d'être ajouté.
 - Un dossier de musique est lu dans la fenêtre, en lecture seule, après votre accord.
 - Lumignon ne contacte que des adresses du réseau local, et ne suit aucune redirection d'une guirlande.
 - Seuls services Internet appelés : Sunrise-Sunset.org ou ipgeolocation.io pour les heures du soleil (votre position leur est transmise), et Open-Meteo pour chercher une ville. Le calcul sur ce PC évite les deux premiers. Aucune statistique d'usage.
@@ -101,6 +109,9 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | `catalogue.go` | Liste des effets, types de guirlande, accords |
 | `effets_arbre.go`, `effets_rideau.go`, `effets_ligne.go`, `effets_decompte.go` | Calcul des effets |
 | `rendu.go` | Outils de calcul, position des LED, films |
+| `creations.go`, `images.go`, `ui/createur.js` | Effets de l'utilisateur : couches, images, partage |
+| `blancs.go` | Blancs en kelvins, intensité des couleurs |
+| `essai.go` | Essai d'un horaire pendant une minute |
 | `fondu.go` | Allumage et extinction progressifs |
 | `musique.go`, `ui/musique.js` | Musique : analyse du son, dessin en direct, temps réel Twinkly |
 | `son_windows.go` | Écoute du son joué par le PC (WASAPI) |
@@ -116,6 +127,8 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | `app_windows.go` | Icône près de l'horloge, fenêtre WebView2, démarrage avec Windows |
 | `ui/` | Interface (HTML, CSS, JavaScript, sans dépendance) |
 | `php/twinkly-magie.php` | Script d'origine, référence du rendu |
+
+Licences des bibliothèques liées à l'exe : [ui/licences.txt](ui/licences.txt), aussi dans Réglages > À propos.
 
 Données solaires : [Sunrise-Sunset.org](https://sunrise-sunset.org/). Recherche de villes : [Open-Meteo](https://open-meteo.com/).
 

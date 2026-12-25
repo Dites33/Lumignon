@@ -9,11 +9,12 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 )
 
-const version = "1.1.0"
+const version = "1.2.0"
 
 // empreinte distingue deux fichiers qui portent le même numéro de version.
 var empreinte = sync.OnceValue(func() string {
@@ -37,7 +38,8 @@ type Config struct {
 	Appareils     []*Appareil         `json:"appareils"`
 	Playlists     []Playlist          `json:"playlists"`
 	Regles        []Regle             `json:"regles"`
-	Pause         bool                `json:"pause"` // programmation suspendue
+	Creations     []Creation          `json:"creations"` // effets de l'utilisateur
+	Pause         bool                `json:"pause"`     // programmation suspendue
 	Apparence     Apparence           `json:"apparence"`
 	Langue        string              `json:"langue"` // vide : celle du système
 	Position      Position            `json:"position"`
@@ -129,6 +131,7 @@ func charger() {
 	}
 	os.MkdirAll(dossier, 0o755)
 	cfg = configParDefaut()
+	publierCreations(nil)
 	reglagesIllisibles = false
 	b, err := os.ReadFile(fichierConfig())
 	if err != nil {
@@ -145,6 +148,9 @@ func charger() {
 	if c.Applique == nil {
 		c.Applique = map[string]applique{}
 	}
+	c.Creations = slices.DeleteFunc(c.Creations, func(x Creation) bool { return !idPerso.MatchString(x.ID) || x.verifier() != nil })
+	publierCreations(c.Creations)
+	rangerImages(c.Creations)
 	c.Reseaux = reseauxValides(c.Reseaux)
 	c.RetardSon = min(max(c.RetardSon, 0), retardMax)
 	retardSon.Store(int32(c.RetardSon))

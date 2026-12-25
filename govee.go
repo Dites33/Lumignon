@@ -281,6 +281,13 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 	if err := g.envoyerVerifie("turn", map[string]int{"value": 1}); err != nil {
 		return nil, err
 	}
+	if k := kelvins(p.couleur); k > 0 { // la lampe a son propre réglage de blanc
+		c := octets(blanc(k))
+		return func() error {
+			g.arreter()
+			return g.envoyer("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": k})
+		}, nil
+	}
 	if p.couleur != "" {
 		u := lireCouleur(p.couleur)
 		c := octetsGovee(px{float64(u[0]), float64(u[1]), float64(u[2])}, float64(a.Teinte)/100)
@@ -311,13 +318,13 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 		g.mu.Unlock()
 		go func() {
 			defer close(fini)
-			g.animer(p, f, texte, seg, stop)
+			g.animer(a, p, f, texte, seg, stop)
 		}()
 		return nil
 	}, nil
 }
 
-func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct{}) {
+func (g *govee) animer(a *Appareil, p piste, f forme, texte string, seg int, stop chan struct{}) {
 	cadence := 10
 	if seg < 1 {
 		cadence = 4 // une couleur unie à la fois : inutile d'inonder la lampe
@@ -331,7 +338,10 @@ func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct
 	defer tic.Stop()
 	var avant [3]byte
 	for k := 0; ; k = (k + 1) % len(p.effets) {
-		an := nouvelleAnimation(p.effets[k], f, texte, cadence)
+		mu.Lock()
+		vit, sat := a.rendu(p.effets[k])
+		mu.Unlock()
+		an := animationReglee(p.effets[k], f, texte, cadence, vit)
 		gain := 1.0
 		if seg < 1 {
 			gain = gainUni(p.effets[k], f, texte, cadence)
@@ -354,12 +364,12 @@ func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct
 			if seg > 0 {
 				data := []byte{1, byte(len(pix))}
 				for _, q := range pix {
-					c := octetsGovee(couleurGovee(q), teinte)
+					c := octetsGovee(saturer(couleurGovee(q), sat), teinte)
 					data = append(data, c[:]...)
 				}
 				g.image("razer", map[string]string{"pt": trameSegments(0xB0, data)})
 			} else {
-				c := octetsGovee(mul(moyenneGovee(pix), gain), teinte)
+				c := octetsGovee(saturer(mul(moyenneGovee(pix), gain), sat), teinte)
 				if c != avant {
 					avant = c
 					g.image("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": 0})

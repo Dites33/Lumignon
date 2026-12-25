@@ -34,6 +34,8 @@ type etatApp struct {
 	Appareils   []vueAppareil  `json:"appareils"`
 	Playlists   []Playlist     `json:"playlists"`
 	Regles      []Regle        `json:"regles"`
+	Creations   []Creation     `json:"creations"`
+	Essai       bool           `json:"essai"` // un horaire est à l'essai
 	Pause       bool           `json:"pause"`
 	Reglages    reglages       `json:"reglages"`
 	Soleil      map[string]any `json:"soleil"`
@@ -70,10 +72,10 @@ func etatComplet() etatApp {
 	soleilMu.Lock()
 	es := soleilErreur
 	soleilMu.Unlock()
-	tel := etatTelephone()
+	tel, ess := etatTelephone(), essaiEnCours()
 	mu.Lock()
 	defer mu.Unlock()
-	e := etatApp{Telephone: tel, Appareils: []vueAppareil{}, Playlists: append([]Playlist{}, cfg.Playlists...), Regles: append([]Regle{}, cfg.Regles...),
+	e := etatApp{Telephone: tel, Essai: ess, Appareils: []vueAppareil{}, Playlists: append([]Playlist{}, cfg.Playlists...), Regles: append([]Regle{}, cfg.Regles...), Creations: append([]Creation{}, cfg.Creations...),
 		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg, RetardSon: cfg.RetardSon, Langue: langueActive()}
 	for _, a := range cfg.Appareils {
 		e.Appareils = append(e.Appareils, vue(a))
@@ -114,13 +116,24 @@ func apercu(id, texte string) []byte {
 	if id != "rideau/texte" {
 		texte = ""
 	}
-	k := id + "|" + texte
+	k := id + "|" + texte + "|" + e.recette
 	apercuMu.Lock()
 	b, ok := apercuCache[k]
 	apercuMu.Unlock()
 	if ok {
 		return b
 	}
+	b = dessinerApercu(e, texte)
+	apercuMu.Lock()
+	if len(apercuCache) > 120 {
+		apercuCache = map[string][]byte{}
+	}
+	apercuCache[k] = b
+	apercuMu.Unlock()
+	return b
+}
+
+func dessinerApercu(e *effet, texte string) []byte {
 	var f forme
 	switch e.Genre {
 	case "rideau":
@@ -142,13 +155,7 @@ func apercu(id, texte string) []byte {
 	for i, c := range f.coords {
 		pts[i] = [3]float64{c.X, c.Y, c.Z}
 	}
-	b, _ = json.Marshal(map[string]any{"genre": e.Genre, "fps": 12, "leds": len(f.leds), "points": pts, "images": base64.StdEncoding.EncodeToString(img)})
-	apercuMu.Lock()
-	if len(apercuCache) > 120 {
-		apercuCache = map[string][]byte{}
-	}
-	apercuCache[k] = b
-	apercuMu.Unlock()
+	b, _ := json.Marshal(map[string]any{"genre": e.Genre, "fps": 12, "leds": len(f.leds), "points": pts, "images": base64.StdEncoding.EncodeToString(img)})
 	return b
 }
 
@@ -219,6 +226,45 @@ func routes() http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(b)
 	})
+	m.HandleFunc("POST /api/apercu", func(w http.ResponseWriter, r *http.Request) { // recette pas encore enregistrée
+		var q struct {
+			Creation Creation
+			Genre    string
+		}
+		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&q) != nil || rangGenre(q.Genre) < 0 {
+			refuser(w, 400, "Demande illisible.")
+			return
+		}
+		q.Creation.Nom = "Aperçu"
+		if err := q.Creation.verifier(); err != nil {
+			refuser(w, 400, err.Error())
+			return
+		}
+		e := q.Creation.effet(q.Genre)
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(dessinerApercu(&e, ""))
+	})
+	m.HandleFunc("GET /api/exporter", func(w http.ResponseWriter, r *http.Request) {
+		p := exporterCreation(r.URL.Query().Get("id"))
+		if p == nil {
+			refuser(w, 404, "Effet inconnu.")
+			return
+		}
+		repondre(w, p)
+	})
+	m.HandleFunc("POST /api/image", func(w http.ResponseWriter, r *http.Request) {
+		var q Image
+		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&q) != nil {
+			refuser(w, 400, "Cette image est illisible.")
+			return
+		}
+		id, err := garderImage(q)
+		if err != nil {
+			refuser(w, 400, err.Error())
+			return
+		}
+		repondre(w, map[string]string{"id": id})
+	})
 	m.HandleFunc("POST /api/son", func(w http.ResponseWriter, r *http.Request) {
 		var n niveaux
 		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&n) != nil {
@@ -246,7 +292,7 @@ func routes() http.Handler {
 
 	post := func(route string, f func(r *http.Request, lire func(any) bool) (int, string)) {
 		m.HandleFunc("POST /api/"+route, func(w http.ResponseWriter, r *http.Request) {
-			code, msg := f(r, func(v any) bool { return json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(v) == nil })
+			code, msg := f(r, func(v any) bool { return json.NewDecoder(http.MaxBytesReader(w, r.Body, 3<<20)).Decode(v) == nil })
 			if msg != "" {
 				refuser(w, code, msg)
 				return
@@ -285,6 +331,7 @@ func routes() http.Handler {
 			Inverser, Miroir      bool
 			FaireDePlace          bool
 			Segments, Teinte      int
+			Vitesse, Saturation   int
 		}
 		if !lire(&q) || rangGenre(q.Genre) < 0 {
 			return 400, illisible
@@ -301,6 +348,12 @@ func routes() http.Handler {
 		a.Nom, a.Genre, a.Texte = strings.TrimSpace(q.Nom), q.Genre, q.Texte
 		a.Inverser, a.Miroir, a.FaireDePlace, a.Segments = q.Inverser, q.Miroir, q.FaireDePlace, min(max(q.Segments, 0), 60)
 		a.Teinte = min(max(q.Teinte, -100), 100)
+		if q.Vitesse > 0 {
+			a.Vitesse = min(max(q.Vitesse, 50), 200)
+		}
+		if q.Saturation > 0 {
+			a.Saturation = min(max(q.Saturation, 50), 150)
+		}
 		delete(precharges, a.ID)
 		if a.gv != nil {
 			a.gv.teinte.Store(int32(a.Teinte))
@@ -405,6 +458,50 @@ func routes() http.Handler {
 			if err := nouveauCode(); err != nil {
 				return 409, err.Error()
 			}
+		}
+		return 0, ""
+	})
+	post("creation", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q Creation
+		if !lire(&q) {
+			return 400, illisible
+		}
+		if _, err := garderCreation(q); err != nil {
+			return 400, err.Error()
+		}
+		return 0, ""
+	})
+	post("importer", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q partage
+		if !lire(&q) {
+			return 400, "Ce fichier n'est pas un effet Lumignon."
+		}
+		if _, err := importerCreation(q); err != nil {
+			return 400, err.Error()
+		}
+		return 0, ""
+	})
+	post("essayer", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q Regle
+		if !lire(&q) {
+			return 400, illisible
+		}
+		if len(q.Cibles) == 0 { // rien à essayer : arrêter l'essai
+			arreterEssai()
+			return 0, ""
+		}
+		if err := verifierRegles([]Regle{q}); err != nil {
+			return 400, err.Error()
+		}
+		return 400, essayerRegle(q)
+	})
+	post("oublier", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct{ ID string }
+		if !lire(&q) {
+			return 400, illisible
+		}
+		if err := oublierCreation(q.ID); err != nil {
+			return 500, err.Error()
 		}
 		return 0, ""
 	})
@@ -526,7 +623,7 @@ func routes() http.Handler {
 
 // lancerContenu lance un effet demandé à la main ; renvoie un message en cas de refus.
 func lancerContenu(ids []string, c Contenu, forcer bool) string {
-	if c.Type == "couleur" && !couleur.MatchString(c.ID) {
+	if c.Type == "couleur" && !couleurValide(c.ID) {
 		return "Couleur invalide."
 	}
 	var l []cible

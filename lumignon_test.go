@@ -728,7 +728,11 @@ func TestLangues(t *testing.T) {
 	js, _ := os.ReadFile("ui/app.js")
 	tel, _ := os.ReadFile("ui/telephone.js")
 	lec, _ := os.ReadFile("ui/lecteur.js")
-	js = append(append(js, tel...), lec...)
+	cre, _ := os.ReadFile("ui/createur.js")
+	js = append(append(append(js, tel...), lec...), cre...)
+	for _, x := range regexp.MustCompile(`\['[a-z]+', '([A-Z][^']+)'\]`).FindAllStringSubmatch(string(cre), -1) { // noms des motifs
+		verifier(x[1], "createur.js")
+	}
 	for _, x := range regexp.MustCompile(`\btr\('((?:[^'\\]|\\.)*)'\)`).FindAllStringSubmatch(string(js), -1) {
 		if x[1] != "texte" { // exemple dans un commentaire
 			verifier(strings.ReplaceAll(x[1], `\'`, "'"), "app.js")
