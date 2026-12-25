@@ -392,7 +392,7 @@ function fx_aurore(array $leds, bool $enr, float $t, float $T, array &$st): arra
 /** Forêt de bougies : chaque LED vacille comme une flamme. */
 function fx_bougie(array $leds, bool $enr, float $t, float $T, array &$st): array
 {
-    $flamme = [130, 42, 0, 150];
+    $flamme = [235, 72, 0, 40]; // peu de blanc : au-delà, la flamme paraît jaune pâle sur les LED
     $souffle = 0.92 + 0.08 * sin(2 * M_PI * 2 * $t / $T);   // léger courant d'air commun
     $px = [];
     foreach ($leds as $i => $l) {

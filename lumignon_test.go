@@ -445,8 +445,8 @@ func TestTeintesGovee(t *testing.T) {
 	for k := 0; k < an.nb; k++ {
 		pix := an.suivante()
 		for _, q := range append(pix, mul(moyenneGovee(pix), gain)) {
-			c := octets(couleurGovee(q))
-			if r := float64(c[0]); float64(c[1]) > 0.56*r || float64(c[2]) > 0.26*r {
+			c := octetsGovee(couleurGovee(q), 0)
+			if r := float64(c[0]); r > 60 && (float64(c[1]) > 0.25*r || float64(c[1]) < 0.1*r || float64(c[2]) > 0.05*r) {
 				t.Fatalf("flamme trop pâle : %v", c)
 			}
 		}
@@ -455,6 +455,9 @@ func TestTeintesGovee(t *testing.T) {
 	}
 	if haut > 255.5 || bas > 0.9*haut {
 		t.Errorf("la flamme ne vacille plus : %.0f à %.0f", bas, haut)
+	}
+	if c := octetsGovee(px{255, 255, 255}, 0); c != [3]byte{255, 255, 255} {
+		t.Errorf("blanc modifié : %v", c)
 	}
 	if c := octets(teinter(px{0, 0, 255}, 1)); c != [3]byte{0, 0, 255} {
 		t.Errorf("bleu pur modifié : %v", c)
@@ -724,7 +727,12 @@ func TestLangues(t *testing.T) {
 	}
 	js, _ := os.ReadFile("ui/app.js")
 	tel, _ := os.ReadFile("ui/telephone.js")
-	js = append(js, tel...)
+	lec, _ := os.ReadFile("ui/lecteur.js")
+	cre, _ := os.ReadFile("ui/createur.js")
+	js = append(append(append(js, tel...), lec...), cre...)
+	for _, x := range regexp.MustCompile(`\['[a-z]+', '([A-Z][^']+)'\]`).FindAllStringSubmatch(string(cre), -1) { // noms des motifs
+		verifier(x[1], "createur.js")
+	}
 	for _, x := range regexp.MustCompile(`\btr\('((?:[^'\\]|\\.)*)'\)`).FindAllStringSubmatch(string(js), -1) {
 		if x[1] != "texte" { // exemple dans un commentaire
 			verifier(strings.ReplaceAll(x[1], `\'`, "'"), "app.js")

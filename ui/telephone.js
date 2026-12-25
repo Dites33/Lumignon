@@ -31,6 +31,7 @@ function associer() {
 }
 
 const effet = id => F.find(e => e.ID === id);
+const nomEffet = e => e.ID.includes('/perso-') ? e.Nom : tr(e.Nom); // les noms choisis par l'utilisateur ne se traduisent pas
 const nomPl = p => ['noel', 'doux', 'waouh', 'voyage'].includes(p.id) ? tr(p.nom) : p.nom;
 function etat(a) {
   if (a.occupe) return tr('Chargement…');
@@ -38,13 +39,13 @@ function etat(a) {
   if (!a.enLigne) return tr('Hors ligne');
   if (!a.allume) return tr('Éteinte');
   const p = a.joue.type === 'playlist' && E.playlists.find(p => p.id === a.joue.id);
-  return p ? nomPl(p) : a.joue.type === 'couleur' ? tr('Couleur unie') : a.joue.type === 'musique' ? tr('Musique') : effet(a.joue.id)?.Genre === a.genre ? tr(effet(a.joue.id).Nom) : tr('Allumée');
+  return p ? nomPl(p) : a.joue.type === 'couleur' ? (a.joue.id[0] === 'k' ? tr`Blanc ${+a.joue.id.slice(1)} K` : tr('Couleur unie')) : a.joue.type === 'musique' ? tr('Musique') : effet(a.joue.id)?.Genre === a.genre ? nomEffet(effet(a.joue.id)) : tr('Allumée');
 }
 function choix(id, genre) {
   const pl = E.playlists.filter(p => genre ? p.genres.includes(genre) : p.genres.length), l = genre ? F.filter(e => e.Genre === genre) : [];
   return `<select data-choix="${esc(id)}" aria-label="${tr('Choisir un effet')}"><option value="">${genre ? tr('Choisir un effet') : tr('Lancer une playlist partout')}</option>
     <optgroup label="${tr('Playlists')}">${pl.map(p => `<option value="playlist:${esc(p.id)}">${esc(nomPl(p))}</option>`).join('')}</optgroup>
-    ${[...new Set(l.map(e => e.Categorie))].map(c => `<optgroup label="${esc(tr(c))}">${l.filter(e => e.Categorie === c).map(e => `<option value="effet:${esc(e.ID)}">${esc(tr(e.Nom))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+    ${[...new Set(l.map(e => e.Categorie))].map(c => `<optgroup label="${esc(tr(c))}">${l.filter(e => e.Categorie === c).map(e => `<option value="effet:${esc(e.ID)}">${esc(nomEffet(e))}</option>`).join('')}</optgroup>`).join('')}</select>`;
 }
 function dessiner() {
   document.documentElement.lang = langue();

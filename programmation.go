@@ -114,7 +114,7 @@ func verifierRegles(l []Regle) error {
 			}
 		}
 		for _, c := range r.Cibles {
-			if c.Contenu.Type == "couleur" && !couleur.MatchString(c.Contenu.ID) {
+			if c.Contenu.Type == "couleur" && !couleurValide(c.Contenu.ID) {
 				return errors.New("Couleur invalide.")
 			}
 		}

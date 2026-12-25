@@ -2379,11 +2379,6 @@
 "Der Musik folgen",
 "Seguir la música"
 ],
-"Arrêter la musique": [
-"Stop the music mode",
-"Musikmodus beenden",
-"Detener el modo música"
-],
 "Les guirlandes suivent le son capté par le micro du PC. Le son n’est ni enregistré ni envoyé. Laissez cette fenêtre ouverte, même réduite.": [
 "The lights follow the sound picked up by the PC microphone. The sound is neither recorded nor sent. Keep this window open, even minimised.",
 "Die Lichterketten folgen dem Ton des PC-Mikrofons. Der Ton wird weder aufgezeichnet noch gesendet. Lassen Sie dieses Fenster geöffnet, auch minimiert.",
@@ -2393,5 +2388,570 @@
 "The microphone was not found or was refused. Check the Windows permissions.",
 "Das Mikrofon wurde nicht gefunden oder verweigert. Prüfen Sie die Windows-Berechtigungen.",
 "No se encuentra el micrófono o se ha denegado. Compruebe los permisos de Windows."
+],
+"Ne plus suivre la musique": [
+"Stop following the music",
+"Der Musik nicht mehr folgen",
+"Dejar de seguir la música"
+],
+"Les guirlandes suivent ce que joue le PC : Spotify, Deezer, YouTube, un film… Choisissez la sortie du son dans Windows. Si une enceinte lit la musique toute seule, sans passer par le PC, prenez le micro.": [
+"The lights follow whatever the PC is playing: Spotify, Deezer, YouTube, a film… Choose the sound output in Windows. If a speaker plays the music on its own, without going through the PC, use the microphone.",
+"Die Lichterketten folgen dem, was der PC abspielt: Spotify, Deezer, YouTube, ein Film… Wählen Sie die Tonausgabe in Windows. Spielt ein Lautsprecher die Musik selbst ab, ohne den PC, nehmen Sie das Mikrofon.",
+"Las guirnaldas siguen lo que reproduce el PC: Spotify, Deezer, YouTube, una película… Elija la salida de sonido en Windows. Si un altavoz reproduce la música por sí solo, sin pasar por el PC, use el micrófono."
+],
+"Lumignon lit la musique d’un dossier : MP3, FLAC, WAV, OGG, Opus, M4A ou AAC. Laissez cette fenêtre ouverte, même réduite.": [
+"Lumignon plays the music in a folder: MP3, FLAC, WAV, OGG, Opus, M4A or AAC. Keep this window open, even minimised.",
+"Lumignon spielt die Musik eines Ordners ab: MP3, FLAC, WAV, OGG, Opus, M4A oder AAC. Lassen Sie dieses Fenster geöffnet, auch minimiert.",
+"Lumignon reproduce la música de una carpeta: MP3, FLAC, WAV, OGG, Opus, M4A o AAC. Deje esta ventana abierta, aunque esté minimizada."
+],
+"Choisir un dossier": [
+"Choose a folder",
+"Ordner wählen",
+"Elegir una carpeta"
+],
+"Choisir un autre dossier": [
+"Choose another folder",
+"Anderen Ordner wählen",
+"Elegir otra carpeta"
+],
+"Reprendre « {0} »": [
+"Resume “{0}”",
+"„{0}“ fortsetzen",
+"Reanudar «{0}»"
+],
+"Son du PC": [
+"PC sound",
+"PC-Ton",
+"Sonido del PC"
+],
+"Un dossier de musique": [
+"A music folder",
+"Ein Musikordner",
+"Una carpeta de música"
+],
+"Micro": [
+"Microphone",
+"Mikrofon",
+"Micrófono"
+],
+"Retarder les lumières": [
+"Delay the lights",
+"Licht verzögern",
+"Retrasar las luces"
+],
+"Pour une enceinte Bluetooth, qui joue en retard : montez jusqu’à ce que la lumière tombe avec le son.": [
+"For a Bluetooth speaker, which plays late: raise it until the light matches the sound.",
+"Für Bluetooth-Lautsprecher, die verzögert spielen: erhöhen, bis das Licht zum Ton passt.",
+"Para un altavoz Bluetooth, que suena con retraso: súbalo hasta que la luz coincida con el sonido."
+],
+"Aucun fichier de musique dans ce dossier.": [
+"No music files in this folder.",
+"Keine Musikdateien in diesem Ordner.",
+"No hay archivos de música en esta carpeta."
+],
+"Ces fichiers ne peuvent pas être lus.": [
+"These files cannot be played.",
+"Diese Dateien können nicht abgespielt werden.",
+"Estos archivos no se pueden reproducir."
+],
+"Lecture impossible : {0}": [
+"Cannot play: {0}",
+"Wiedergabe nicht möglich: {0}",
+"No se puede reproducir: {0}"
+],
+"Aucune autre sortie trouvée, ou accès refusé.": [
+"No other output found, or access refused.",
+"Keine andere Ausgabe gefunden oder Zugriff verweigert.",
+"No se ha encontrado otra salida o se ha denegado el acceso."
+],
+"Cette sortie n’est plus disponible.": [
+"This output is no longer available.",
+"Diese Ausgabe ist nicht mehr verfügbar.",
+"Esta salida ya no está disponible."
+],
+"Précédent": [
+"Previous",
+"Zurück",
+"Anterior"
+],
+"Suivant": [
+"Next",
+"Weiter",
+"Siguiente"
+],
+"Lire": [
+"Play",
+"Abspielen",
+"Reproducir"
+],
+"Pause": [
+"Pause",
+"Pause",
+"Pausa"
+],
+"Voir la liste": [
+"Show the list",
+"Liste anzeigen",
+"Ver la lista"
+],
+"Position dans le morceau": [
+"Position in the track",
+"Position im Titel",
+"Posición en la pista"
+],
+"Lecture aléatoire": [
+"Shuffle",
+"Zufallswiedergabe",
+"Reproducción aleatoria"
+],
+"Volume": [
+"Volume",
+"Lautstärke",
+"Volumen"
+],
+"Sortie du son": [
+"Sound output",
+"Tonausgabe",
+"Salida de sonido"
+],
+"Sortie de Windows": [
+"Windows output",
+"Windows-Ausgabe",
+"Salida de Windows"
+],
+"Autres sorties…": [
+"Other outputs…",
+"Andere Ausgaben…",
+"Otras salidas…"
+],
+"Fermer le lecteur": [
+"Close the player",
+"Player schließen",
+"Cerrar el reproductor"
+],
+"Fermer": [
+"Close",
+"Schließen",
+"Cerrar"
+],
+"Le son du PC ne peut être suivi que sous Windows.": [
+"PC sound can only be followed on Windows.",
+"Dem PC-Ton kann nur unter Windows gefolgt werden.",
+"El sonido del PC solo se puede seguir en Windows."
+],
+"Le son du PC ne peut pas être écouté. Vérifiez qu'une sortie audio est active dans Windows.": [
+"The PC sound cannot be captured. Check that a sound output is active in Windows.",
+"Der PC-Ton kann nicht erfasst werden. Prüfen Sie, ob in Windows eine Tonausgabe aktiv ist.",
+"No se puede captar el sonido del PC. Compruebe que haya una salida de audio activa en Windows."
+],
+"Windows demande l’accès au micro pour donner le nom des sorties. Le micro n’est pas écouté.": [
+"Windows asks for microphone access to name the outputs. The microphone is not listened to.",
+"Windows fragt nach Mikrofonzugriff, um die Ausgaben zu benennen. Das Mikrofon wird nicht abgehört.",
+"Windows pide acceso al micrófono para mostrar el nombre de las salidas. El micrófono no se escucha."
+],
+"0 : immobile": [
+"0: still",
+"0: steht still",
+"0: inmóvil"
+],
+"1 couche": [
+"1 layer",
+"1 Ebene",
+"1 capa"
+],
+"{0} couches": [
+"{0} layers",
+"{0} Ebenen",
+"{0} capas"
+],
+"Afficher ce blanc": [
+"Show this white",
+"Dieses Weiß anzeigen",
+"Mostrar este blanco"
+],
+"Ajouter une couche": [
+"Add a layer",
+"Ebene hinzufügen",
+"Añadir una capa"
+],
+"Ajouter une couleur": [
+"Add a colour",
+"Farbe hinzufügen",
+"Añadir un color"
+],
+"Anneaux": [
+"Rings",
+"Ringe",
+"Anillos"
+],
+"Arrêter l’essai": [
+"Stop the preview",
+"Vorschau beenden",
+"Detener la prueba"
+],
+"Bandes": [
+"Stripes",
+"Streifen",
+"Franjas"
+],
+"Bibliothèques utilisées": [
+"Libraries used",
+"Verwendete Bibliotheken",
+"Bibliotecas utilizadas"
+],
+"Blanc réglable": [
+"Adjustable white",
+"Einstellbares Weiß",
+"Blanco regulable"
+],
+"Blanc {0} K": [
+"White {0} K",
+"Weiß {0} K",
+"Blanco {0} K"
+],
+"Cadrage": [
+"Framing",
+"Bildausschnitt",
+"Encuadre"
+],
+"Ce fichier n'est pas un effet Lumignon.": [
+"This file is not a Lumignon effect.",
+"Diese Datei ist kein Lumignon-Effekt.",
+"Este archivo no es un efecto de Lumignon."
+],
+"Cet effet est illisible.": [
+"This effect cannot be read.",
+"Dieser Effekt ist nicht lesbar.",
+"Este efecto no se puede leer."
+],
+"Cet effet n'existe plus.": [
+"This effect no longer exists.",
+"Dieser Effekt existiert nicht mehr.",
+"Este efecto ya no existe."
+],
+"Cet effet n’est pas enregistré.": [
+"This effect has not been saved.",
+"Dieser Effekt ist nicht gespeichert.",
+"Este efecto no está guardado."
+],
+"Cette image est illisible.": [
+"This image cannot be read.",
+"Dieses Bild ist nicht lesbar.",
+"Esta imagen no se puede leer."
+],
+"Changer d’image": [
+"Change image",
+"Bild ändern",
+"Cambiar de imagen"
+],
+"Choisir une image ou un GIF": [
+"Choose an image or a GIF",
+"Bild oder GIF wählen",
+"Elegir una imagen o un GIF"
+],
+"Comètes": [
+"Comets",
+"Kometen",
+"Cometas"
+],
+"Conversion…": [
+"Converting…",
+"Umwandlung…",
+"Convirtiendo…"
+],
+"Couche {0}": [
+"Layer {0}",
+"Ebene {0}",
+"Capa {0}"
+],
+"Couleur qui change": [
+"Changing colour",
+"Wechselnde Farbe",
+"Color cambiante"
+],
+"Couleur {0}": [
+"Colour {0}",
+"Farbe {0}",
+"Color {0}"
+],
+"Créer": [
+"Create",
+"Erstellen",
+"Crear"
+],
+"Donnez un nom à l'effet, de 40 caractères au plus.": [
+"Give the effect a name of 40 characters at most.",
+"Geben Sie dem Effekt einen Namen mit höchstens 40 Zeichen.",
+"Ponga un nombre al efecto, de 40 caracteres como máximo."
+],
+"Dupliquer": [
+"Duplicate",
+"Duplizieren",
+"Duplicar"
+],
+"Durée": [
+"Duration",
+"Dauer",
+"Duración"
+],
+"Dégradé": [
+"Gradient",
+"Farbverlauf",
+"Degradado"
+],
+"Effet enregistré.": [
+"Effect saved.",
+"Effekt gespeichert.",
+"Efecto guardado."
+],
+"Effet « {0} » ajouté.": [
+"Effect “{0}” added.",
+"Effekt „{0}“ hinzugefügt.",
+"Efecto «{0}» añadido."
+],
+"Enregistrer et lancer": [
+"Save and play",
+"Speichern und starten",
+"Guardar y reproducir"
+],
+"Enregistrez d’abord vos changements.": [
+"Save your changes first.",
+"Speichern Sie zuerst Ihre Änderungen.",
+"Guarde primero los cambios."
+],
+"Essayer": [
+"Try",
+"Ausprobieren",
+"Probar"
+],
+"Fichier enregistré dans vos téléchargements. Envoyez-le à qui vous voulez : il s’ouvre dans Lumignon, « Mes effets ».": [
+"File saved to your downloads. Send it to anyone you like: it opens in Lumignon, under “My effects”.",
+"Datei in Ihren Downloads gespeichert. Senden Sie sie, an wen Sie möchten: Sie lässt sich in Lumignon unter „Meine Effekte“ öffnen.",
+"Archivo guardado en sus descargas. Envíelo a quien quiera: se abre en Lumignon, en «Mis efectos»."
+],
+"Filtre de couleur": [
+"Colour filter",
+"Farbfilter",
+"Filtro de color"
+],
+"Flammes": [
+"Flames",
+"Flammen",
+"Llamas"
+],
+"Force": [
+"Strength",
+"Stärke",
+"Fuerza"
+],
+"Garder le plus clair": [
+"Keep the brightest",
+"Das Hellere behalten",
+"Conservar lo más claro"
+],
+"Il sera aussi retiré de vos playlists et de vos horaires.": [
+"It will also be removed from your playlists and schedules.",
+"Er wird auch aus Ihren Playlists und Zeitplänen entfernt.",
+"También se quitará de sus playlists y horarios."
+],
+"Image entière": [
+"Whole image",
+"Ganzes Bild",
+"Imagen completa"
+],
+"Image ou GIF": [
+"Image or GIF",
+"Bild oder GIF",
+"Imagen o GIF"
+],
+"Intensité des couleurs": [
+"Colour intensity",
+"Farbintensität",
+"Intensidad de los colores"
+],
+"L'image de cet effet est introuvable.": [
+"The image of this effect cannot be found.",
+"Das Bild dieses Effekts wurde nicht gefunden.",
+"No se encuentra la imagen de este efecto."
+],
+"L'image n'a pas pu être enregistrée.": [
+"The image could not be saved.",
+"Das Bild konnte nicht gespeichert werden.",
+"No se ha podido guardar la imagen."
+],
+"Le rendu est le plus net sur un rideau. Les images simples et contrastées passent le mieux.": [
+"It looks sharpest on a curtain. Simple, high-contrast images work best.",
+"Am schärfsten wirkt es auf einem Vorhang. Einfache, kontrastreiche Bilder eignen sich am besten.",
+"Se ve más nítido en una cortina. Las imágenes sencillas y con contraste son las que mejor quedan."
+],
+"Les effets jouent une minute, sans compte à rebours, puis les guirlandes reprennent.": [
+"The effects play for one minute, without the countdown, then the lights go back to what they were doing.",
+"Die Effekte laufen eine Minute, ohne Countdown, danach machen die Lichterketten weiter wie zuvor.",
+"Los efectos se reproducen un minuto, sin cuenta atrás, y luego las guirnaldas vuelven a lo que hacían."
+],
+"Lire les licences": [
+"Read the licences",
+"Lizenzen lesen",
+"Leer las licencias"
+],
+"Lumignon s’appuie sur des logiciels libres. Merci à leurs auteurs.": [
+"Lumignon relies on free software. Thank you to its authors.",
+"Lumignon nutzt freie Software. Danke an ihre Autoren.",
+"Lumignon se apoya en software libre. Gracias a sus autores."
+],
+"Lumières ajoutées": [
+"Lights added",
+"Licht addieren",
+"Luces sumadas"
+],
+"L’effet en cours est relancé avec ce réglage. L’aperçu ne change pas.": [
+"The current effect restarts with this setting. The preview does not change.",
+"Der laufende Effekt startet mit dieser Einstellung neu. Die Vorschau ändert sich nicht.",
+"El efecto en curso se reinicia con este ajuste. La vista previa no cambia."
+],
+"Mes effets": [
+"My effects",
+"Meine Effekte",
+"Mis efectos"
+],
+"Mon effet": [
+"My effect",
+"Mein Effekt",
+"Mi efecto"
+],
+"Motif": [
+"Pattern",
+"Muster",
+"Motivo"
+],
+"Mélange": [
+"Blending",
+"Mischung",
+"Mezcla"
+],
+"Nom de l’effet": [
+"Effect name",
+"Name des Effekts",
+"Nombre del efecto"
+],
+"Nouvel effet": [
+"New effect",
+"Neuer Effekt",
+"Nuevo efecto"
+],
+"Ouvrir un effet reçu": [
+"Open an effect you received",
+"Erhaltenen Effekt öffnen",
+"Abrir un efecto recibido"
+],
+"Par-dessus": [
+"On top",
+"Darüber",
+"Encima"
+],
+"Partager": [
+"Share",
+"Teilen",
+"Compartir"
+],
+"Pluie": [
+"Rain",
+"Regen",
+"Lluvia"
+],
+"Remplir": [
+"Fill",
+"Ausfüllen",
+"Rellenar"
+],
+"Retirer la couche": [
+"Remove the layer",
+"Ebene entfernen",
+"Quitar la capa"
+],
+"Retirer la couleur {0}": [
+"Remove colour {0}",
+"Farbe {0} entfernen",
+"Quitar el color {0}"
+],
+"Scintillement": [
+"Twinkle",
+"Funkeln",
+"Centelleo"
+],
+"Sens": [
+"Direction",
+"Richtung",
+"Dirección"
+],
+"Surprise": [
+"Surprise",
+"Überraschung",
+"Sorpresa"
+],
+"Taille": [
+"Size",
+"Größe",
+"Tamaño"
+],
+"Un effet a de une à cinq couches.": [
+"An effect has one to five layers.",
+"Ein Effekt hat eine bis fünf Ebenen.",
+"Un efecto tiene de una a cinco capas."
+],
+"Vague": [
+"Wave",
+"Welle",
+"Ola"
+],
+"Vers la droite": [
+"To the right",
+"Nach rechts",
+"Hacia la derecha"
+],
+"Vers la gauche": [
+"To the left",
+"Nach links",
+"Hacia la izquierda"
+],
+"Vers le bas": [
+"Downwards",
+"Nach unten",
+"Hacia abajo"
+],
+"Vers le haut": [
+"Upwards",
+"Nach oben",
+"Hacia arriba"
+],
+"Vitesse": [
+"Speed",
+"Tempo",
+"Velocidad"
+],
+"Vitesse des effets": [
+"Effect speed",
+"Tempo der Effekte",
+"Velocidad de los efectos"
+],
+"Vos effets apparaissent avec les autres, dans « Mes effets » : guirlandes, playlists, horaires, dates et téléphone.": [
+"Your effects appear with the others, under “My effects”: lights, playlists, schedules, dates and phone.",
+"Ihre Effekte erscheinen bei den anderen unter „Meine Effekte“: Lichterketten, Playlists, Zeitpläne, Daten und Telefon.",
+"Sus efectos aparecen con los demás, en «Mis efectos»: guirnaldas, playlists, horarios, fechas y teléfono."
+],
+"Vous avez déjà 60 effets : supprimez-en un d'abord.": [
+"You already have 60 effects: delete one first.",
+"Sie haben bereits 60 Effekte: Löschen Sie zuerst einen.",
+"Ya tiene 60 efectos: elimine uno primero."
+],
+"{0} (copie)": [
+"{0} (copy)",
+"{0} (Kopie)",
+"{0} (copia)"
+],
+"À gauche plus pastel, à droite plus vives.": [
+"Left for softer colours, right for more vivid ones.",
+"Links pastelliger, rechts kräftiger.",
+"A la izquierda más pastel, a la derecha más vivos."
 ]
 }

@@ -27,6 +27,8 @@ type Appareil struct {
 	Texte        string            `json:"texte"`
 	Segments     int               `json:"segments"`     // Govee : 0 = couleur unie
 	Teinte       int               `json:"teinte"`       // Govee : -100 (froide) à 100 (chaude)
+	Vitesse      int               `json:"vitesse"`      // des effets, en pour cent ; 0 : 100
+	Saturation   int               `json:"saturation"`   // des couleurs, en pour cent ; 0 : 100
 	FaireDePlace bool              `json:"faireDePlace"` // Twinkly : effacer sans demander
 	Lumiere      int               `json:"lumiere"`
 	Films        map[string]string `json:"films"` // signature de l'effet -> identifiant dans la guirlande
@@ -55,6 +57,18 @@ type Contenu struct {
 	ID   string `json:"id"`   // pour une couleur : #rrggbb
 }
 
+// vitesse et saturation de l'effet e sur cette guirlande. Un compte à rebours suit l'horloge.
+func (a *Appareil) rendu(e *effet) (vitesse, saturation float64) {
+	vitesse, saturation = 1, 1
+	if a.Vitesse > 0 && e.cle() != "decompte" {
+		vitesse = float64(a.Vitesse) / 100
+	}
+	if a.Saturation > 0 {
+		saturation = float64(a.Saturation) / 100
+	}
+	return
+}
+
 type vueAppareil struct {
 	*Appareil
 	Joue    Contenu `json:"joue"`
@@ -69,7 +83,7 @@ type vueAppareil struct {
 func vue(a *Appareil) vueAppareil {
 	c := &Appareil{ID: a.ID, Marque: a.Marque, IP: a.IP, NomUsine: a.NomUsine, Nom: a.Nom, Modele: a.Modele, Genre: a.Genre,
 		LEDs: a.LEDs, Inverser: a.Inverser, Miroir: a.Miroir, Texte: a.Texte, Segments: a.Segments, Teinte: a.Teinte,
-		FaireDePlace: a.FaireDePlace, Lumiere: a.Lumiere, Dernier: a.Dernier}
+		Vitesse: a.Vitesse, Saturation: a.Saturation, FaireDePlace: a.FaireDePlace, Lumiere: a.Lumiere, Dernier: a.Dernier}
 	if c.Nom == "" {
 		c.Nom = a.NomUsine
 	}
@@ -106,6 +120,7 @@ type piste struct {
 	secondes []int
 	texte    string
 	musique  bool      // suivre le son, en direct
+	source   string    // du son : voir sourceMusique
 	couleur  string    // couleur unie, à la place des effets
 	depart   time.Time // heure exacte du lancement ; vide : tout de suite
 }
@@ -124,9 +139,12 @@ func preparerPiste(a *Appareil, c Contenu) (piste, error) {
 		}
 		return piste{effets: []*effet{e}, secondes: []int{0}}, nil
 	case "musique":
-		return piste{musique: true}, nil
+		if !sourceMusique(c.ID) {
+			return p, errors.New("Rien à jouer.")
+		}
+		return piste{musique: true, source: c.ID}, nil
 	case "couleur":
-		if !couleur.MatchString(c.ID) {
+		if !couleurValide(c.ID) {
 			return p, errors.New("Couleur invalide.")
 		}
 		return piste{couleur: c.ID}, nil

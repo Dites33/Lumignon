@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 )
@@ -37,7 +38,8 @@ type Config struct {
 	Appareils     []*Appareil         `json:"appareils"`
 	Playlists     []Playlist          `json:"playlists"`
 	Regles        []Regle             `json:"regles"`
-	Pause         bool                `json:"pause"` // programmation suspendue
+	Creations     []Creation          `json:"creations"` // effets de l'utilisateur
+	Pause         bool                `json:"pause"`     // programmation suspendue
 	Apparence     Apparence           `json:"apparence"`
 	Langue        string              `json:"langue"` // vide : celle du système
 	Position      Position            `json:"position"`
@@ -47,6 +49,7 @@ type Config struct {
 	ArrierePlan   bool                `json:"arrierePlan"`
 	DemarrageAuto bool                `json:"demarrageAuto"`
 	Applique      map[string]applique `json:"applique"`
+	RetardSon     int                 `json:"retardSon"` // ms, lumières retardées pour tomber avec le son
 	Telephone     bool                `json:"telephone"` // accès depuis un téléphone du réseau local
 	Telephones    []Telephone         `json:"telephones"`
 }
@@ -128,6 +131,7 @@ func charger() {
 	}
 	os.MkdirAll(dossier, 0o755)
 	cfg = configParDefaut()
+	publierCreations(nil)
 	reglagesIllisibles = false
 	b, err := os.ReadFile(fichierConfig())
 	if err != nil {
@@ -144,7 +148,12 @@ func charger() {
 	if c.Applique == nil {
 		c.Applique = map[string]applique{}
 	}
+	c.Creations = slices.DeleteFunc(c.Creations, func(x Creation) bool { return !idPerso.MatchString(x.ID) || x.verifier() != nil })
+	publierCreations(c.Creations)
+	rangerImages(c.Creations)
 	c.Reseaux = reseauxValides(c.Reseaux)
+	c.RetardSon = min(max(c.RetardSon, 0), retardMax)
+	retardSon.Store(int32(c.RetardSon))
 	for i := range c.Regles {
 		reparerRegle(&c.Regles[i])
 	}

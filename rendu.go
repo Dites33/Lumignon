@@ -298,21 +298,26 @@ type animation struct {
 	dur  float64
 	fond px
 	lum  float64
+	vit  float64 // 2 : deux fois plus vite
 }
 
 func nouvelleAnimation(e *effet, f forme, texte string, fps int) *animation {
+	return animationReglee(e, f, texte, fps, 1)
+}
+
+func animationReglee(e *effet, f forme, texte string, fps int, vit float64) *animation {
 	if fps <= 0 {
 		fps = e.FPS
 	}
-	a := &animation{e: e, f: f, fps: fps, dur: e.duree(texte, f), lum: 1, fond: fonds[e.cle()]}
+	a := &animation{e: e, f: f, fps: fps, dur: e.duree(texte, f), lum: 1, vit: vit, fond: fonds[e.cle()]}
 	if v, ok := plafonds[e.cle()]; ok {
 		a.lum = v
 	}
-	a.nb = int(math.Max(1, math.Round(a.dur*float64(fps))))
-	a.st = &state{dt: 1 / float64(fps), rideau: e.Genre == "rideau", C: f.C, R: f.R, texte: texte}
+	a.nb = int(math.Max(1, math.Round(a.dur*float64(fps)/vit)))
+	a.st = &state{dt: vit / float64(fps), rideau: e.Genre == "rideau", C: f.C, R: f.R, texte: texte}
 	if e.prechauffe {
 		for k := 0; k < a.nb; k++ {
-			e.fn(f.leds, f.enr, float64(k)/float64(fps), a.dur, a.st)
+			e.fn(f.leds, f.enr, float64(k)*vit/float64(fps), a.dur, a.st)
 		}
 	}
 	return a
@@ -320,7 +325,7 @@ func nouvelleAnimation(e *effet, f forme, texte string, fps int) *animation {
 
 // suivante renvoie l'image suivante (boucle sans fin).
 func (a *animation) suivante() []px {
-	t := float64(a.i%a.nb) / float64(a.fps)
+	t := float64(a.i%a.nb) * a.vit / float64(a.fps)
 	a.i++
 	p := a.e.fn(a.f.leds, a.f.enr, t, a.dur, a.st)
 	for i := range p {
@@ -335,7 +340,11 @@ func octet(v float64) byte { return byte(math.Min(255, math.Max(0, math.Round(v)
 
 // film calcule toutes les images d'un effet, au format du contrôleur Twinkly.
 func film(e *effet, f forme, texte string, rgbw bool, lum float64, fps int) ([]byte, int) {
-	a := nouvelleAnimation(e, f, texte, fps)
+	return filmRegle(e, f, texte, rgbw, lum, fps, 1, 1)
+}
+
+func filmRegle(e *effet, f forme, texte string, rgbw bool, lum float64, fps int, vit, sat float64) ([]byte, int) {
+	a := animationReglee(e, f, texte, fps, vit)
 	a.lum *= lum
 	per := 3
 	if rgbw {
@@ -344,6 +353,10 @@ func film(e *effet, f forme, texte string, rgbw bool, lum float64, fps int) ([]b
 	out := make([]byte, 0, a.nb*len(f.leds)*per)
 	for k := 0; k < a.nb; k++ {
 		for _, q := range a.suivante() {
+			if e.recette != "" { // couleurs choisies à l'écran ; les effets fournis sont réglés sur de vraies guirlandes
+				q = versLED(q)
+			}
+			q = saturer(q, sat)
 			if rgbw {
 				out = append(out, octet(q[3]), octet(q[0]), octet(q[1]), octet(q[2]))
 			} else {

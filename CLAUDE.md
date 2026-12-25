@@ -4,10 +4,13 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 
 ## Règles
 
+- Le `README.md` présente Lumignon en anglais, puis en français : changer les deux. `SECURITY.md` aussi.
 - Lancer `go test ./...` et `GOOS=windows go vet .` avant de livrer.
 - `php/twinkly-magie.php` est la référence du rendu sapin et rideau, validée sur de vraies guirlandes. Si un effet change en Go, le changer aussi en PHP, ou retirer l'effet de `TestIdentiqueAuPHP`.
 - Quand le calcul d'un effet change, augmenter `versionRendu` dans `twinkly.go`, sinon les guirlandes gardent l'ancien film.
 - Un nouvel effet s'ajoute dans `catalogue.go`, avec une ligne dans `accords`.
+- Un nouveau motif du créateur va dans `motifs` et `calque.point` (`creations.go`), puis dans `MOTIFS` (`ui/createur.js`). Un effet partagé reste une recette : jamais de code.
+- Quand un module entre dans l'exe, ajouter sa licence à `ui/licences.txt` (`TestLicences`).
 - Ne jamais effacer sans accord des effets que Lumignon n'a pas créés (`errMemoire`).
 - Tout texte affiché s'écrit en français et passe par `tr` dans `ui/app.js` ; ajouter ses traductions (anglais, allemand, espagnol) dans `ui/langues.json`. `TestLangues` signale les oublis, y compris pour les messages du moteur.
 - La clé API du soleil ne ressort jamais de l'API locale en clair.
@@ -28,6 +31,7 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 
 ## Govee
 
+- Les couleurs passent par `octetsGovee` : une LED n'assombrit pas les teintes moyennes comme un écran. Sans `versLED`, l'orange devient jaune pâle (constaté sur H619A et H618A).
 - Espacer les commandes de 120 ms, et n'envoyer `B1 01` qu'une fois : le répéter pendant l'animation peut éteindre le ruban (observé par govee-lights-app).
 - API locale officielle : recherche en multicast 239.255.255.250:4001, réponses sur 4002, commandes sur 4003.
 - Couleurs par segment : commande `razer`, non documentée par Govee, donc expérimentale et réglée à 0 par défaut.
@@ -39,9 +43,13 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 - « musique » ne devient jamais `Dernier` : « Reprendre » doit rendre l'effet d'avant.
 - Le micro se lit par un AudioWorklet (`ui/tic.js`), car les minuteries ralentissent quand la fenêtre est réduite.
 
+- Sources : `pc` (WASAPI loopback, dans le moteur), `fichiers` (dans la fenêtre), vide pour le micro. L'analyse existe en double, `musique.go` et `ui/musique.js` : changer les deux.
+- Wine ne connaît pas le mode loopback : le reste de `son_windows.go` s'y vérifie avec une entrée ordinaire (eCapture, sans l'option).
+- Pas de compte Spotify ni Deezer : Spotify interdit aux applications connectées d'analyser sa musique, Deezer n'ouvre plus d'accès aux particuliers (vérifié en décembre 2026).
+
 ## Idées
 
-- Blanc réglable en kelvins, saturation (étudiés, reportés).
+- « Annuler » après une suppression.
 - Meilleure répartition des confettis et de la disco sur le sapin (remarque de la revue design).
 - Onde dorée quand quelqu'un sonne, par Home Assistant.
 - Version sans PC allumé (Raspberry Pi ou module Home Assistant).

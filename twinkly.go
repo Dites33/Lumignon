@@ -293,18 +293,24 @@ func (d *twinkly) signature(a *Appareil, e *effet, texte string, fps int) string
 	} else {
 		texte = ""
 	}
+	regle := "" // vide pour les réglages d'origine : les films déjà chargés restent bons
+	if vit, sat := a.rendu(e); vit != 1 || sat != 1 {
+		regle = fmt.Sprint("|", vit, sat)
+	}
 	c, _ := json.Marshal(d.coords)
-	h := sha1.Sum([]byte(fmt.Sprint(versionRendu, e.ID, fps, a.Genre, a.Inverser, a.Miroir, texte, d.rgbw, d.source, string(c))))
+	h := sha1.Sum([]byte(fmt.Sprint(versionRendu, e.ID, fps, a.Genre, a.Inverser, a.Miroir, texte, d.rgbw, d.source, string(c)) + e.recette + regle))
 	return fmt.Sprintf("%x", h[:8])
 }
 
 // versionRendu : à augmenter quand le calcul d'un effet change.
-const versionRendu = 1
+const versionRendu = 2
 
 func (d *twinkly) envoyerFilm(a *Appareil, v filmVoulu, f forme, fps int) (filmTw, error) {
 	e := v.e
 	d.touche = true
-	bin, nb := film(e, f, v.texte, d.rgbw, 1, fps)
+	vit, sat := a.rendu(e)
+	images := min(30, max(5, int(math.Round(float64(fps)*vit)))) // par seconde : la vitesse ne prend pas plus de mémoire
+	bin, nb := filmRegle(e, f, v.texte, d.rgbw, 1, images, vit, sat)
 	desc := "rgb_raw"
 	if d.rgbw {
 		desc = "rgbw_raw"
@@ -321,7 +327,7 @@ func (d *twinkly) envoyerFilm(a *Appareil, v filmVoulu, f forme, fps int) (filmT
 			continue
 		}
 		if err = d.appel("POST", "movies/new", map[string]any{"name": e.film(), "unique_id": uid, "descriptor_type": desc,
-			"leds_per_frame": len(f.leds), "frames_number": nb, "fps": fps}, nil); err != nil {
+			"leds_per_frame": len(f.leds), "frames_number": nb, "fps": images}, nil); err != nil {
 			continue
 		}
 		if err = d.appelBin("POST", "movies/full", nil, bin, nil); err != nil {
@@ -378,6 +384,9 @@ func voulirFilm(e *effet, texte string) filmVoulu {
 func (d *twinkly) preparer(a *Appareil, p piste, reserve []piste, o prep) (func() error, error) {
 	if p.couleur != "" {
 		c := lireCouleur(p.couleur)
+		if k := kelvins(p.couleur); k > 0 {
+			c = octets(versLED(blanc(k)))
+		}
 		return func() error {
 			if err := d.appel("POST", "led/color", map[string]int{"red": int(c[0]), "green": int(c[1]), "blue": int(c[2])}, nil); err != nil {
 				return err
@@ -390,7 +399,7 @@ func (d *twinkly) preparer(a *Appareil, p piste, reserve []piste, o prep) (func(
 	}
 	f := nouvelleForme(a.Genre, d.coords, d.source, a.Inverser, a.Miroir)
 	if p.musique {
-		return func() error { return d.lancerMusique(a, f) }, nil
+		return func() error { return d.lancerMusique(a, f, p.source) }, nil
 	}
 	m, err := d.films()
 	if err != nil {
