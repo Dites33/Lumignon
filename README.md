@@ -36,7 +36,7 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H wi
 1. Changer le numéro dans `config.go` (`version`) et dans `winres/winres.json` (`ProductVersion`, `FileVersion` et les deux champs `version` sur quatre chiffres), puis relancer `go-winres` comme ci-dessus.
 2. Fusionner dans `main`. GitHub teste, compile et publie `Lumignon.exe` dans les [releases](https://github.com/Dites33/Lumignon/releases).
 
-Si la version a déjà une release, rien n'est publié.
+Si la version a déjà son exe, rien n'est publié. Une release créée à la main sans exe est complétée.
 
 ## Développer
 
