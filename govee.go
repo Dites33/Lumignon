@@ -298,6 +298,9 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 	}
 	texte := p.texte
 	f := nouvelleForme("guirlande", make([]coord, n), "linear", a.Inverser, false)
+	if p.musique {
+		return func() error { g.lancerMusique(a, f, seg); return nil }, nil
+	}
 	return func() error {
 		g.arreter()
 		g.mu.Lock()

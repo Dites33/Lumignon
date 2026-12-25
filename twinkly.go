@@ -37,6 +37,8 @@ type twinkly struct {
 	jeton  string
 	expire time.Time
 
+	direct direct // images envoyées en temps réel
+
 	touche, efface bool // le dernier préchargement a coupé l'effet, ou vidé la mémoire
 }
 
@@ -387,6 +389,9 @@ func (d *twinkly) preparer(a *Appareil, p piste, reserve []piste, o prep) (func(
 		return nil, err
 	}
 	f := nouvelleForme(a.Genre, d.coords, d.source, a.Inverser, a.Miroir)
+	if p.musique {
+		return func() error { return d.lancerMusique(a, f) }, nil
+	}
 	m, err := d.films()
 	if err != nil {
 		return nil, err

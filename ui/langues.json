@@ -2368,5 +2368,30 @@
 "This phone is not paired.",
 "Dieses Telefon ist nicht gekoppelt.",
 "Este teléfono no está vinculado."
+],
+"Musique": [
+"Music",
+"Musik",
+"Música"
+],
+"Suivre la musique": [
+"Follow the music",
+"Der Musik folgen",
+"Seguir la música"
+],
+"Arrêter la musique": [
+"Stop the music mode",
+"Musikmodus beenden",
+"Detener el modo música"
+],
+"Les guirlandes suivent le son capté par le micro du PC. Le son n’est ni enregistré ni envoyé. Laissez cette fenêtre ouverte, même réduite.": [
+"The lights follow the sound picked up by the PC microphone. The sound is neither recorded nor sent. Keep this window open, even minimised.",
+"Die Lichterketten folgen dem Ton des PC-Mikrofons. Der Ton wird weder aufgezeichnet noch gesendet. Lassen Sie dieses Fenster geöffnet, auch minimiert.",
+"Las guirnaldas siguen el sonido que capta el micrófono del PC. El sonido no se graba ni se envía. Deje esta ventana abierta, aunque esté minimizada."
+],
+"Le micro est introuvable ou refusé. Vérifiez les autorisations de Windows.": [
+"The microphone was not found or was refused. Check the Windows permissions.",
+"Das Mikrofon wurde nicht gefunden oder verweigert. Prüfen Sie die Windows-Berechtigungen.",
+"No se encuentra el micrófono o se ha denegado. Compruebe los permisos de Windows."
 ]
 }

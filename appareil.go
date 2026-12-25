@@ -51,7 +51,7 @@ type Appareil struct {
 
 // Contenu : ce qu'une guirlande joue.
 type Contenu struct {
-	Type string `json:"type"` // effet, playlist, couleur, reprendre
+	Type string `json:"type"` // effet, playlist, couleur, musique, reprendre
 	ID   string `json:"id"`   // pour une couleur : #rrggbb
 }
 
@@ -105,6 +105,7 @@ type piste struct {
 	effets   []*effet
 	secondes []int
 	texte    string
+	musique  bool      // suivre le son, en direct
 	couleur  string    // couleur unie, à la place des effets
 	depart   time.Time // heure exacte du lancement ; vide : tout de suite
 }
@@ -122,6 +123,8 @@ func preparerPiste(a *Appareil, c Contenu) (piste, error) {
 			return p, errors.New("Cet effet n'existe pas pour ce type de guirlande.")
 		}
 		return piste{effets: []*effet{e}, secondes: []int{0}}, nil
+	case "musique":
+		return piste{musique: true}, nil
 	case "couleur":
 		if !couleur.MatchString(c.ID) {
 			return p, errors.New("Couleur invalide.")
@@ -228,6 +231,7 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 				if c.a.Marque == "govee" {
 					lancer, err = c.a.gv.preparer(c.a, p)
 				} else {
+					c.a.tw.direct.arreter()
 					lancer, err = c.a.tw.preparer(c.a, p, c.reserve, prep{forcer: forcer, pret: c.pret})
 				}
 			}
@@ -300,7 +304,7 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 					c.a.LumiereARendre = c.normale
 				}
 				c.a.Joue, c.a.texteJoue, c.a.Allume, c.a.EnLigne = c.contenu, c.texte, true, true
-				if !c.date {
+				if !c.date && c.contenu.Type != "musique" {
 					c.a.Dernier = c.contenu
 					delete(precharges, c.a.ID) // la mémoire a pu changer : revérifier avant la prochaine date
 				}
@@ -327,6 +331,7 @@ func (a *Appareil) eteindre() error {
 		a.gv.arreter()
 		err = a.gv.envoyerVerifie("turn", map[string]int{"value": 0})
 	} else {
+		a.tw.direct.arreter()
 		err = a.tw.appel("POST", "led/mode", map[string]string{"mode": "off"}, nil)
 	}
 	rendue := false

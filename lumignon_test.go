@@ -172,7 +172,7 @@ func (f *fausse) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "GET gestalt":
 		out["device_name"], out["number_of_led"], out["led_profile"], out["mac"], out["product_code"] = "Test "+f.source, f.leds, "RGBW", f.source, "TWX"
 	case "POST login":
-		f.jeton = nouvelID()
+		f.jeton = base64.StdEncoding.EncodeToString([]byte(nouvelID()[:8]))
 		out["authentication_token"], out["challenge-response"], out["authentication_token_expires_in"] = f.jeton, "x", 14400
 	case "POST verify":
 		if f.refus > 0 && f.envois > 0 {

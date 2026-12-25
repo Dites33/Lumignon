@@ -150,6 +150,9 @@ func charger() {
 	}
 	for _, a := range c.Appareils {
 		a.pilote()
+		if a.Joue.Type == "musique" { // la musique ne survit pas à l'arrêt : la guirlande a repris son effet
+			a.Joue = a.Dernier
+		}
 	}
 	cfg = c
 }

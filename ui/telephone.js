@@ -38,7 +38,7 @@ function etat(a) {
   if (!a.enLigne) return tr('Hors ligne');
   if (!a.allume) return tr('Éteinte');
   const p = a.joue.type === 'playlist' && E.playlists.find(p => p.id === a.joue.id);
-  return p ? nomPl(p) : a.joue.type === 'couleur' ? tr('Couleur unie') : effet(a.joue.id)?.Genre === a.genre ? tr(effet(a.joue.id).Nom) : tr('Allumée');
+  return p ? nomPl(p) : a.joue.type === 'couleur' ? tr('Couleur unie') : a.joue.type === 'musique' ? tr('Musique') : effet(a.joue.id)?.Genre === a.genre ? tr(effet(a.joue.id).Nom) : tr('Allumée');
 }
 function choix(id, genre) {
   const pl = E.playlists.filter(p => genre ? p.genres.includes(genre) : p.genres.length), l = genre ? F.filter(e => e.Genre === genre) : [];

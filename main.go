@@ -218,6 +218,15 @@ func routes() http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(b)
 	})
+	m.HandleFunc("POST /api/son", func(w http.ResponseWriter, r *http.Request) {
+		var n niveaux
+		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&n) != nil {
+			refuser(w, 400, "Demande illisible.")
+			return
+		}
+		noterSon(n)
+		w.WriteHeader(204)
+	})
 	m.HandleFunc("GET /api/reseaux", func(w http.ResponseWriter, r *http.Request) {
 		l := []string{}
 		for _, p := range reseauxDuPC() {
@@ -309,6 +318,9 @@ func routes() http.Handler {
 			if a.ID == q.ID {
 				if a.gv != nil {
 					go a.gv.arreter()
+				}
+				if a.tw != nil {
+					go a.tw.direct.arreter()
 				}
 				cfg.Appareils = append(cfg.Appareils[:i:i], cfg.Appareils[i+1:]...)
 				delete(cfg.Applique, q.ID)

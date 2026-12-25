@@ -100,8 +100,9 @@ function effetsDe(contenu, a) { // ce que joue réellement cette guirlande
   return (E.playlists.find(p => p.id === contenu.id)?.etapes || []).map(e => e[a.genre]).filter(Boolean);
 }
 function nomContenu(c, a) {
-  if (!c?.id) return '';
+  if (!c?.id && c?.type !== 'musique') return '';
   if (c.type === 'couleur') return tr('Couleur unie');
+  if (c.type === 'musique') return tr('Musique');
   if (c.type === 'playlist') { const p = E.playlists.find(p => p.id === c.id); return p ? nomPl(p) : tr('Playlist supprimée'); }
   return effet(a ? effetsDe(c, a)[0] : c.id)?.nom || '';
 }
@@ -159,7 +160,9 @@ function barre() {
   const cherche = vue === 'guirlandes' && choixApp && onglet === 'effets';
   $('#barre').innerHTML = `<div class="fil">${fil[0]}${fil[1] ? ` / <b>${esc(fil[1])}</b>` : ''}</div>` +
     (p ? `<button class="pastille" id="vers">${ico('horloge')}${esc(p)}</button>` : '') +
+    (Musique.actif() ? `<button class="pastille" id="m-non">${ico('jouer')}${tr('Arrêter la musique')}</button>` : '') +
     (cherche ? `<label class="recherche">${ico('loupe')}<input type="search" id="q" placeholder="${tr('Rechercher un effet')}" aria-label="${tr('Rechercher un effet')}" value="${esc(filtre)}"></label>` : '');
+  if ($('#m-non')) $('#m-non').onclick = arreterMusique;
   if ($('#vers')) $('#vers').onclick = () => aller('programme');
   if (cherche) $('#q').oninput = e => { filtre = e.target.value; contenuOnglet(app(choixApp)); animer(); vivant(); };
 }
@@ -212,7 +215,7 @@ function vueGuirlandes() {
 const demande = {}; // dernier contenu demandé, pour le relancer après accord
 function jouer(contenu, ids) {
   ids = ids || [choixApp, ...[...avec].filter(i => i !== choixApp && app(i))];
-  const ok = ids.filter(i => contenu.type === 'couleur' || effetsDe(contenu, app(i)).length);
+  const ok = ids.filter(i => ['couleur', 'musique'].includes(contenu.type) || effetsDe(contenu, app(i)).length);
   if (!ok.length) return avis(tr('Aucun effet prévu pour ces guirlandes.'));
   if (ok.length < ids.length) avis(tr('Une guirlande n’a pas d’effet prévu ici : elle ne change pas.'));
   ok.forEach(i => demande[i] = contenu);
@@ -224,6 +227,8 @@ function contenuOnglet(a) {
     const f = sans(filtre), l = proposes(e => e.genre === a.genre && (!f || sans(e.nom + ' ' + e.description).includes(f)));
     z.innerHTML = C.categories.map(c => { const m = l.filter(e => e.categorie === c); return !m.length ? '' : `<h2 class="cat">${esc(c)}</h2><div class="tuiles">${m.map(e => tuile(e, a)).join('')}</div>`; }).join('') || `<div class="rien">${tr('Aucun effet ne correspond.')}</div>`;
     if (!f) z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Couleur unie')}</h2><div class="rang"><input type="color" id="c-uni" value="${esc(memo.lire('couleur', '#ff9632'))}" aria-label="${tr('Couleur unie')}"><button class="btn" id="c-ok">${ico('jouer')}${tr('Afficher cette couleur')}</button></div>`);
+    if (!f) z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Musique')}</h2><p class="doux" style="max-width:70ch;margin-bottom:14px">${tr('Les guirlandes suivent le son capté par le micro du PC. Le son n’est ni enregistré ni envoyé. Laissez cette fenêtre ouverte, même réduite.')}</p><button class="btn" id="m-ok">${ico('jouer')}${tr('Suivre la musique')}</button>`);
+    if ($('#m-ok')) $('#m-ok').onclick = suivreMusique;
     if ($('#c-ok')) $('#c-ok').onclick = () => { const id = $('#c-uni').value; memo.ecrire('couleur', id); jouer({type: 'couleur', id}); };
     $$('[data-e]', z).forEach(b => b.onclick = () => jouer({type: 'effet', id: b.dataset.e}));
   } else if (onglet === 'playlists') {
@@ -232,6 +237,16 @@ function contenuOnglet(a) {
       return `<button class="tuile" data-p="${esc(p.id)}"><div class="duo">${ef.slice(0, 2).map(i => canvas(i, a.texte)).join('')}</div><span><b>${esc(nomPl(p))}</b><small>${ef.length > 1 ? tr`${ef.length} effets, ${p.secondes} s chacun` : tr`1 effet, ${p.secondes} s`}</small></span></button>`; }).join('')}</div>` : `<div class="rien">${tr('Aucune playlist ne contient d’effet pour ce type de guirlande.')}</div>`;
     $$('[data-p]', z).forEach(b => b.onclick = () => jouer({type: 'playlist', id: b.dataset.p}));
   } else reglagesAppareil(z, a);
+}
+async function suivreMusique() {
+  try { await Musique.demarrer(); } catch { return avis(tr('Le micro est introuvable ou refusé. Vérifiez les autorisations de Windows.')); }
+  jouer({type: 'musique', id: ''}); barre();
+}
+function arreterMusique() {
+  Musique.arreter(); const l = E.appareils.filter(a => a.joue.type === 'musique' && a.allume), re = l.filter(a => a.dernier.id), non = l.filter(a => !a.dernier.id);
+  if (re.length) faire('jouer', {appareils: re.map(a => a.id), contenu: {type: 'reprendre', id: ''}}, {tout: false});
+  if (non.length) faire('eteindre', {appareils: non.map(a => a.id)}, {tout: false});
+  barre();
 }
 const tuile = (e, a) => `<button class="tuile" data-e="${e.id}">${canvas(e.id, a ? a.texte : '')}<span><b>${esc(e.nom)}</b><small>${esc(e.description)}</small></span></button>`;
 
@@ -274,6 +289,7 @@ function ajouter() {
 function vivant() {
   if (!E) return;
   $('#cher')?.classList.toggle('tourne', E.recherche);
+  if (Musique.actif() && Musique.age() > 15000 && !E.appareils.some(a => a.etape || a.allume && a.joue.type === 'musique')) { Musique.arreter(); barre(); } // plus personne n'écoute : le micro s'éteint
   const poser = (r, a) => {
     $$('[data-etat]', r).forEach(x => x.textContent = etatTexte(a)); $$('[data-pt]', r).forEach(x => x.className = 'pt ' + classePt(a));
     const l = a.allume || a.etape ? effetsDe(a.joue, a) : [], id = l.length ? l[Math.floor(Date.now() / 12000) % l.length] : '';
