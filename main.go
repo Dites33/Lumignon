@@ -346,6 +346,7 @@ func routes() http.Handler {
 			return 400, "Le texte est limité à 80 caractères."
 		}
 		a.Nom, a.Genre, a.Texte = strings.TrimSpace(q.Nom), q.Genre, q.Texte
+		a.SegmentsChoisis = a.SegmentsChoisis || a.Segments != min(max(q.Segments, 0), 60)
 		a.Inverser, a.Miroir, a.FaireDePlace, a.Segments = q.Inverser, q.Miroir, q.FaireDePlace, min(max(q.Segments, 0), 60)
 		a.Teinte = min(max(q.Teinte, -100), 100)
 		if q.Vitesse > 0 {

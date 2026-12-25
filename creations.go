@@ -126,6 +126,13 @@ func (c Creation) dessin(genre string) fxFunc {
 	}
 	return func(leds []led, enr bool, t, T float64, _ *state) []px {
 		p := make([]px, len(leds))
+		l := l
+		if genre == "guirlande" && len(leds) < 40 { // peu de segments : un motif trop serré clignoterait au lieu d'avancer
+			l = slices.Clone(l)
+			for n := range l {
+				l[n].r = min(l[n].r, max(1, float64(len(leds)/len(l[n].teint))))
+			}
+		}
 		for i, d := range leds {
 			for n := range l {
 				teinte, alpha := l[n].point(d, genre, enr, t/T)

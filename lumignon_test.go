@@ -402,9 +402,10 @@ func TestGovee(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if a.Modele != "H619A" || a.Lumiere != 70 || !a.EnLigne {
+	if a.Modele != "H619A" || a.Segments != 10 || a.Lumiere != 70 || !a.EnLigne {
 		t.Fatalf("%+v", vue(a))
 	}
+	a.Segments = 0
 	if err := jouer([]cible{{a: a, contenu: Contenu{"effet", "arbre/arcenciel"}}}, false)[a.ID]; err != nil {
 		t.Fatal(err)
 	}
@@ -416,7 +417,15 @@ func TestGovee(t *testing.T) {
 	mu.Unlock()
 	a.Segments = 10
 	jouer([]cible{{a: a, contenu: Contenu{"playlist", "waouh"}}}, false)
-	time.Sleep(500 * time.Millisecond)
+	time.Sleep(1100 * time.Millisecond)
+	a.maj(func() { a.Modele = "H618A" }) // sans « razer » : commandes par masque
+	jouer([]cible{{a: a, contenu: Contenu{"effet", "guirlande/sucreligne"}}}, false)
+	time.Sleep(700 * time.Millisecond)
+	mu.Lock()
+	if recus["ptReal"] < 2 {
+		t.Errorf("segments par masque : %v", recus)
+	}
+	mu.Unlock()
 	if err := a.eteindre(); err != nil {
 		t.Fatal(err)
 	}

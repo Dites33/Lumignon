@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const version = "1.0.0"
+const version = "1.0.1"
 
 // empreinte distingue deux fichiers qui portent le même numéro de version.
 var empreinte = sync.OnceValue(func() string {
@@ -158,6 +158,7 @@ func charger() {
 		reparerRegle(&c.Regles[i])
 	}
 	for _, a := range c.Appareils {
+		a.segmentsAuto()
 		a.pilote()
 		if a.Joue.Type == "musique" { // la musique ne survit pas à l'arrêt : la guirlande a repris son effet
 			a.Joue = a.Dernier

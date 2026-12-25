@@ -14,25 +14,26 @@ import (
 // Appareil est une guirlande du réseau local.
 type Appareil struct {
 	// Conservé
-	ID           string            `json:"id"` // adresse matérielle : survit à un changement d'IP
-	Marque       string            `json:"marque"`
-	IP           string            `json:"ip"`
-	NomUsine     string            `json:"nomUsine"`
-	Nom          string            `json:"nom"`
-	Modele       string            `json:"modele"`
-	Genre        string            `json:"genre"`
-	LEDs         int               `json:"leds"`
-	Inverser     bool              `json:"inverser"`
-	Miroir       bool              `json:"miroir"`
-	Texte        string            `json:"texte"`
-	Segments     int               `json:"segments"`     // Govee : 0 = couleur unie
-	Teinte       int               `json:"teinte"`       // Govee : -100 (froide) à 100 (chaude)
-	Vitesse      int               `json:"vitesse"`      // des effets, en pour cent ; 0 : 100
-	Saturation   int               `json:"saturation"`   // des couleurs, en pour cent ; 0 : 100
-	FaireDePlace bool              `json:"faireDePlace"` // Twinkly : effacer sans demander
-	Lumiere      int               `json:"lumiere"`
-	Films        map[string]string `json:"films"` // signature de l'effet -> identifiant dans la guirlande
-	Dernier      Contenu           `json:"dernier"`
+	ID              string            `json:"id"` // adresse matérielle : survit à un changement d'IP
+	Marque          string            `json:"marque"`
+	IP              string            `json:"ip"`
+	NomUsine        string            `json:"nomUsine"`
+	Nom             string            `json:"nom"`
+	Modele          string            `json:"modele"`
+	Genre           string            `json:"genre"`
+	LEDs            int               `json:"leds"`
+	Inverser        bool              `json:"inverser"`
+	Miroir          bool              `json:"miroir"`
+	Texte           string            `json:"texte"`
+	Segments        int               `json:"segments"`                  // Govee : 0 = couleur unie
+	SegmentsChoisis bool              `json:"segmentsChoisis,omitempty"` // nombre réglé à la main
+	Teinte          int               `json:"teinte"`                    // Govee : -100 (froide) à 100 (chaude)
+	Vitesse         int               `json:"vitesse"`                   // des effets, en pour cent ; 0 : 100
+	Saturation      int               `json:"saturation"`                // des couleurs, en pour cent ; 0 : 100
+	FaireDePlace    bool              `json:"faireDePlace"`              // Twinkly : effacer sans demander
+	Lumiere         int               `json:"lumiere"`
+	Films           map[string]string `json:"films"` // signature de l'effet -> identifiant dans la guirlande
+	Dernier         Contenu           `json:"dernier"`
 
 	LumiereARendre int `json:"lumiereARendre,omitempty"` // un fondu a baissé la lumière : valeur normale à remettre
 
@@ -450,6 +451,9 @@ func (a *Appareil) rejoindre() {
 	if a.Marque == "govee" {
 		a.gv.ip = a.IP
 		s, ok := a.gv.etat()
+		if !ok && a.gv.arme.Load() { // certaines lampes se taisent pendant une animation
+			return
+		}
 		a.maj(func() {
 			a.EnLigne = ok
 			if ok {
@@ -496,6 +500,7 @@ func inscrire(t *Appareil) *Appareil {
 	defer mu.Unlock()
 	if a := appareilParID(t.ID); a != nil {
 		a.IP, a.NomUsine, a.Modele, a.LEDs = t.IP, t.NomUsine, t.Modele, t.LEDs
+		a.segmentsAuto()
 		enregistrer()
 		return a
 	}
@@ -511,6 +516,7 @@ func inscrire(t *Appareil) *Appareil {
 	if t.Texte == "" {
 		t.Texte = traduire(langueActive(), "JOYEUX NOEL")
 	}
+	t.segmentsAuto()
 	t.pilote()
 	if len(cfg.Appareils) >= 200 { // un réseau hostile ne doit pas remplir les réglages
 		return t
