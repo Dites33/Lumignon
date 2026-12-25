@@ -54,6 +54,7 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 
 - A Twinkly effect is stored in the lights: it keeps playing when the app is closed.
 - A Govee light is animated live by Lumignon. If you quit, it stays on with its last colour, without animation. Closing the window does not quit: Lumignon keeps running next to the clock.
+- On Govee strips, effects move from segment to segment. This is automatic for 10 models (H16C0, H6056, H608B, H610A, H612B, H616D, H618A, H619A, H61D3, H7038). For others, set the number of segments in the light's settings, otherwise the whole strip changes colour at once. This mode is not documented by Govee, so it stays experimental.
 - Lumignon corrects colours for Govee LEDs. Whites and warm tones still vary between models: the "Tint" slider in the light's settings corrects them live.
 - Schedules and dates need Lumignon running and the PC on, not asleep.
 - In the ten minutes before a date, Lumignon loads the effects into the Twinkly lights: the current effect may stop for a moment. Create the date at least ten minutes ahead.
@@ -91,7 +92,7 @@ go test ./...
 
 The code and comments are in French. The file guide and release steps are in the [French section](#développer).
 
-Thanks to [govee-lights-app](https://github.com/SaarthurR/govee-lights-app), [twinklyjs](https://github.com/twinklyjs/twinklyjs), [twinkly-web](https://github.com/twinklyjs/twinkly-web) and [xled-docs](https://github.com/xled/xled-docs), all MIT licensed, for ideas and observations. No code was copied.
+Thanks to [govee-lights-app](https://github.com/SaarthurR/govee-lights-app), [govee-toolkit](https://github.com/damient/govee-toolkit), [govee-local-api](https://github.com/Galorhallen/govee-local-api), [twinklyjs](https://github.com/twinklyjs/twinklyjs), [twinkly-web](https://github.com/twinklyjs/twinkly-web) and [xled-docs](https://github.com/xled/xled-docs), for ideas and observations. No code was copied.
 
 ---
 
@@ -158,6 +159,7 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 
 - Un effet Twinkly est enregistré dans la guirlande : il continue quand l'application est fermée.
 - Une lampe Govee est animée en direct par Lumignon. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation ; fermer la fenêtre ne l'arrête pas, il continue près de l'horloge. « Contrôle LAN » doit être activé dans l'appli Govee Home.
+- Sur un ruban Govee, les effets avancent d'un segment à l'autre. C'est automatique pour 10 modèles (H16C0, H6056, H608B, H610A, H612B, H616D, H618A, H619A, H61D3, H7038). Pour les autres, indiquez le nombre de segments dans les réglages de la lampe, sinon le ruban change de couleur en entier. Govee ne documente pas ce mode : il reste expérimental.
 - Lumignon corrige les couleurs pour les LED Govee. Les blancs et les teintes chaudes varient quand même d'un modèle à l'autre : le curseur « Teinte », dans les réglages de la lampe, les corrige en direct.
 - Les horaires et les dates ont besoin que Lumignon tourne (icône près de l'horloge) et que le PC soit allumé, sans mise en veille.
 - Dans les dix minutes avant une date, Lumignon met les effets dans les guirlandes Twinkly : l'effet en cours peut se couper un moment, puis il reprend. Créez la date au moins dix minutes avant l'heure.
@@ -226,6 +228,7 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | `telephone.go`, `ui/telephone.*` | Page de pilotage pour le téléphone, association par code |
 | `appareil.go` | Guirlandes connues, lancement simultané |
 | `twinkly.go`, `govee.go` | Protocoles et détection |
+| `segments_govee.go` | Couleurs par segment des rubans Govee |
 | `langues.go`, `ui/langues.json` | Traductions : le texte français sert de clé |
 | `reseau.go` | Réseaux explorés, adresses autorisées |
 | `programmation.go`, `soleil.go` | Horaires, lever et coucher du soleil |
@@ -241,4 +244,4 @@ Données solaires : [Sunrise-Sunset.org](https://sunrise-sunset.org/). Recherche
 
 ## Merci
 
-Idées et observations reprises de [govee-lights-app](https://github.com/SaarthurR/govee-lights-app) (nombres de segments, espacement des commandes, repérage), [twinklyjs](https://github.com/twinklyjs/twinklyjs), [twinkly-web](https://github.com/twinklyjs/twinkly-web) et [xled-docs](https://github.com/xled/xled-docs), tous sous licence MIT. Aucun code n'en est copié.
+Idées et observations reprises de [govee-lights-app](https://github.com/SaarthurR/govee-lights-app) (nombres de segments, espacement des commandes, repérage), [govee-toolkit](https://github.com/damient/govee-toolkit) et [govee-local-api](https://github.com/Galorhallen/govee-local-api) (couleurs par segment), [twinklyjs](https://github.com/twinklyjs/twinklyjs), [twinkly-web](https://github.com/twinklyjs/twinkly-web) et [xled-docs](https://github.com/xled/xled-docs). Aucun code n'en est copié.

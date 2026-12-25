@@ -4,7 +4,6 @@ package main
 // Contrairement à Twinkly, la lampe ne garde pas l'effet : Lumignon l'anime en direct.
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,13 +23,11 @@ type govee struct {
 
 	teinte atomic.Int32 // réglage de l'appareil, suivi en direct
 
+	arme atomic.Bool // flux par segments ouvert : la lampe peut alors taire son état
+
 	tour     sync.Mutex // espace les commandes
 	derniere time.Time
 }
-
-// segmentsGovee : nombres vus sur de vraies lampes par le projet govee-lights-app (licence MIT, Saarthur R).
-// Ils sont proposés, jamais appliqués seuls.
-var segmentsGovee = map[string]int{"H16C0": 7, "H6056": 12, "H608B": 15, "H610A": 24, "H612B": 10, "H616D": 15, "H61D3": 7, "H7038": 30}
 
 type etatGovee struct {
 	Allume  bool
@@ -266,18 +263,12 @@ func (g *govee) arreter() {
 	}
 }
 
-// trameSegments : protocole non officiel (celui de Razer Chroma), une couleur par segment.
-func trameSegments(cmd byte, data []byte) string {
-	b := append([]byte{0xBB, 0x00, byte(len(data)), cmd}, data...)
-	var x byte
-	for _, v := range b {
-		x ^= v
-	}
-	return base64.StdEncoding.EncodeToString(append(b, x))
-}
-
 func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
-	avant, _ := g.etat()
+	avant, ok := g.etat()
+	if !ok && g.arme.Load() {
+		g.arreter()
+		avant, _ = g.etat()
+	}
 	if err := g.envoyerVerifie("turn", map[string]int{"value": 1}); err != nil {
 		return nil, err
 	}
@@ -301,11 +292,11 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 	}
 	g.teinte.Store(int32(a.Teinte))
 	seg := a.Segments
+	texte := p.texte
 	n := seg
 	if n < 1 {
-		n = 12 // calculé finement puis moyenné en une seule couleur
+		n = pointsUni
 	}
-	texte := p.texte
 	f := nouvelleForme("guirlande", make([]coord, n), "linear", a.Inverser, false)
 	if p.musique {
 		return func() error { return g.lancerMusique(a, f, seg, p.source) }, nil
@@ -324,15 +315,17 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 	}, nil
 }
 
+// pointsUni : LED calculées puis moyennées, pour une lampe qui n'a qu'une couleur à la fois.
+// Avec trop peu de points, les motifs serrés donnaient une moyenne qui saute : la lampe semblait scintiller.
+const pointsUni = 64
+
 func (g *govee) animer(a *Appareil, p piste, f forme, texte string, seg int, stop chan struct{}) {
-	cadence := 10
-	if seg < 1 {
-		cadence = 4 // une couleur unie à la fois : inutile d'inonder la lampe
-	}
-	activer := func(on byte) { g.envoyer("razer", map[string]string{"pt": trameSegments(0xB1, []byte{on})}) }
+	cadence := 4 // une couleur unie à la fois : inutile d'inonder la lampe
+	var montrer func([][3]byte)
 	if seg > 0 {
-		activer(1) // une seule fois : le répéter pendant l'animation peut éteindre le ruban
-		defer activer(0)
+		var fermer func()
+		cadence, montrer, fermer = g.ouvrirSegments(a)
+		defer fermer()
 	}
 	tic := time.NewTicker(time.Second / time.Duration(cadence))
 	defer tic.Stop()
@@ -341,6 +334,10 @@ func (g *govee) animer(a *Appareil, p piste, f forme, texte string, seg int, sto
 		mu.Lock()
 		vit, sat := a.rendu(p.effets[k])
 		mu.Unlock()
+		groupe := 1
+		if seg > 0 {
+			f, groupe = formeSegments(p.effets[k], seg, a.Inverser)
+		}
 		an := animationReglee(p.effets[k], f, texte, cadence, vit)
 		gain := 1.0
 		if seg < 1 {
@@ -362,12 +359,11 @@ func (g *govee) animer(a *Appareil, p piste, f forme, texte string, seg int, sto
 			}
 			pix, teinte := an.suivante(), float64(g.teinte.Load())/100
 			if seg > 0 {
-				data := []byte{1, byte(len(pix))}
-				for _, q := range pix {
-					c := octetsGovee(saturer(couleurGovee(q), sat), teinte)
-					data = append(data, c[:]...)
+				var c [][3]byte
+				for _, q := range regrouper(pix, groupe) {
+					c = append(c, octetsGovee(saturer(couleurGovee(q), sat), teinte))
 				}
-				g.image("razer", map[string]string{"pt": trameSegments(0xB0, data)})
+				montrer(c)
 			} else {
 				c := octetsGovee(saturer(mul(moyenneGovee(pix), gain), sat), teinte)
 				if c != avant {

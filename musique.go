@@ -412,22 +412,21 @@ func (g *govee) lancerMusique(a *Appareil, f forme, seg int, source string) erro
 	go func() {
 		defer close(fini)
 		defer fermerSource(source)
-		cadence := 10
-		if seg < 1 {
-			cadence = 5
-		} else {
-			g.envoyer("razer", map[string]string{"pt": trameSegments(0xB1, []byte{1})})
-			defer g.envoyer("razer", map[string]string{"pt": trameSegments(0xB1, []byte{0})})
+		cadence := 5
+		var peindre func([][3]byte)
+		if seg > 0 {
+			var fermer func()
+			cadence, peindre, fermer = g.ouvrirSegments(a)
+			defer fermer()
 		}
 		if suivreMusique(source, "guirlande", f, cadence, stop, func(p []px) bool {
 			teinte := float64(g.teinte.Load()) / 100
 			if seg > 0 {
-				data := []byte{1, byte(len(p))}
+				var c [][3]byte
 				for _, q := range p {
-					c := octetsGovee(couleurGovee(q), teinte)
-					data = append(data, c[:]...)
+					c = append(c, octetsGovee(couleurGovee(q), teinte))
 				}
-				g.image("razer", map[string]string{"pt": trameSegments(0xB0, data)})
+				peindre(c)
 				return true
 			}
 			c := octetsGovee(mul(moyenneGovee(p), 1.8), teinte)

@@ -297,7 +297,7 @@ func TestCommandesGoveeEspacees(t *testing.T) {
 	if d := time.Since(debut); d < 2*ecartGovee {
 		t.Errorf("trop rapprochées : %v", d)
 	}
-	if slices.Contains([]int{segmentsGovee["H619A"]}, 12) || segmentsGovee["H6056"] != 12 {
+	if segmentsGovee["H619A"] != 10 || segmentsGovee["H6056"] != 12 {
 		t.Error("segments conseillés")
 	}
 }

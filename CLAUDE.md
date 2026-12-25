@@ -34,7 +34,10 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 - Les couleurs passent par `octetsGovee` : une LED n'assombrit pas les teintes moyennes comme un écran. Sans `versLED`, l'orange devient jaune pâle (constaté sur H619A et H618A).
 - Espacer les commandes de 120 ms, et n'envoyer `B1 01` qu'une fois : le répéter pendant l'animation peut éteindre le ruban (observé par govee-lights-app).
 - API locale officielle : recherche en multicast 239.255.255.250:4001, réponses sur 4002, commandes sur 4003.
-- Couleurs par segment : commande `razer`, non documentée par Govee, donc expérimentale et réglée à 0 par défaut.
+- Couleurs par segment (`segments_govee.go`), non documentées par Govee : flux `razer`, ou `ptReal` avec un masque pour les modèles déclarés sans `razer` (`sansRazer`, H618A). Activées d'office pour les modèles de `segmentsGovee`, sauf si l'utilisateur a choisi (`SegmentsChoisis`).
+- Trop de segments demandés peut éteindre le ruban ; trop peu l'étire seulement. Dans le doute, prendre le plus petit nombre. H619A (10) et H618A (15) : à confirmer sur les vrais rubans.
+- Après `B1 01`, attendre avant d'envoyer des couleurs. Pendant le flux, une lampe peut ne pas répondre à `devStatus`.
+- Un ruban a 10 à 20 segments : un motif de moins de 4 segments clignote au lieu d'avancer, un point plus fin qu'un segment aussi (`fins`).
 
 ## Téléphone et musique
 

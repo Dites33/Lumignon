@@ -64,8 +64,10 @@ func fxVagueOr(leds []led, enr bool, t, T float64, st *state) []px {
 // Sucre d'orge : segments rouges et blancs qui défilent.
 func fxSucreLigne(leds []led, enr bool, t, T float64, st *state) []px {
 	p := vide(len(leds), px{})
+	// Quatre LED au moins par motif : sur un ruban de dix segments, huit motifs clignoteraient au lieu d'avancer.
+	motifs := float64(min(8, max(1, len(leds)/4)))
 	for i, l := range leds {
-		k := math.Max(-1, math.Min(1, math.Cos(2*math.Pi*(8*l.h-4*t/T))*3))
+		k := math.Max(-1, math.Min(1, math.Cos(2*math.Pi*(motifs*l.h-4*t/T))*3))
 		ajoute(&p[i], px{255, 0, 0, 0}, (1+k)/2)
 		ajoute(&p[i], px{0, 0, 0, 240}, (1-k)/2)
 	}

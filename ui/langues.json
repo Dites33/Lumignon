@@ -269,11 +269,6 @@
 "Anzahl der Segmente (experimentell)",
 "Número de segmentos (experimental)"
 ],
-"Une couleur par segment, avec un mode que Govee ne documente pas. Laissez 0 si la lampe réagit mal : elle change alors de couleur en entier.": [
-"One colour per segment, using a mode Govee does not document. Leave 0 if the light misbehaves: it then changes colour as a whole.",
-"Eine Farbe pro Segment, über einen von Govee nicht dokumentierten Modus. Lassen Sie 0, falls die Lampe falsch reagiert: Sie wechselt dann als Ganzes die Farbe.",
-"Un color por segmento, con un modo que Govee no documenta. Deje 0 si la lámpara reacciona mal: entonces cambia de color entera."
-],
 "Nombre de segments": [
 "Number of segments",
 "Anzahl der Segmente",
@@ -2109,11 +2104,6 @@
 "Finden",
 "Localizar"
 ],
-"Valeur observée sur ce modèle : {0}.": [
-"Value seen on this model: {0}.",
-"Bei diesem Modell beobachteter Wert: {0}.",
-"Valor observado en este modelo: {0}."
-],
 "Le fichier des réglages existe mais Windows refuse sa lecture. Rien ne sera enregistré. Quittez Lumignon puis relancez-le.": [
 "The settings file exists but Windows refuses to read it. Nothing will be saved. Quit Lumignon, then start it again.",
 "Die Einstellungsdatei ist vorhanden, aber Windows verweigert das Lesen. Es wird nichts gespeichert. Beenden Sie Lumignon und starten Sie es neu.",
@@ -2953,5 +2943,15 @@
 "Left for softer colours, right for more vivid ones.",
 "Links pastelliger, rechts kräftiger.",
 "A la izquierda más pastel, a la derecha más vivos."
+],
+"Une couleur par segment, avec un mode que Govee ne documente pas. Mettez 0 si la lampe réagit mal : elle change alors de couleur en entier, et les effets ne défilent plus.": [
+"One colour per segment, using a mode that Govee does not document. Set 0 if the light misbehaves: the whole light then changes colour at once, and effects no longer move along it.",
+"Eine Farbe pro Segment, über einen Modus, den Govee nicht dokumentiert. Stellen Sie 0 ein, wenn die Lampe schlecht reagiert: Dann wechselt sie im Ganzen die Farbe, und die Effekte laufen nicht mehr.",
+"Un color por segmento, con un modo que Govee no documenta. Ponga 0 si la lámpara reacciona mal: entonces cambia de color entera y los efectos ya no se desplazan."
+],
+"Valeur conseillée pour ce modèle : {0}.": [
+"Suggested value for this model: {0}.",
+"Empfohlener Wert für dieses Modell: {0}.",
+"Valor recomendado para este modelo: {0}."
 ]
 }
