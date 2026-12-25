@@ -32,6 +32,8 @@ type Appareil struct {
 	Films        map[string]string `json:"films"` // signature de l'effet -> identifiant dans la guirlande
 	Dernier      Contenu           `json:"dernier"`
 
+	LumiereARendre int `json:"lumiereARendre,omitempty"` // un fondu a baissé la lumière : valeur normale à remettre
+
 	// En cours
 	Joue    Contenu `json:"-"`
 	Allume  bool    `json:"-"`
@@ -40,6 +42,8 @@ type Appareil struct {
 	Erreur  string  `json:"-"`
 	Code    string  `json:"-"` // "memoire" : il faut l'accord de l'utilisateur
 
+	texteJoue string // texte de l'effet en cours, s'il vient d'une date
+
 	op sync.Mutex // une opération à la fois
 	tw *twinkly
 	gv *govee
@@ -47,8 +51,8 @@ type Appareil struct {
 
 // Contenu : ce qu'une guirlande joue.
 type Contenu struct {
-	Type string `json:"type"` // effet, playlist
-	ID   string `json:"id"`
+	Type string `json:"type"` // effet, playlist, couleur, musique, reprendre
+	ID   string `json:"id"`   // pour une couleur : #rrggbb
 }
 
 type vueAppareil struct {
@@ -100,7 +104,13 @@ func (e errMemoire) Error() string {
 type piste struct {
 	effets   []*effet
 	secondes []int
+	texte    string
+	musique  bool      // suivre le son, en direct
+	couleur  string    // couleur unie, à la place des effets
+	depart   time.Time // heure exacte du lancement ; vide : tout de suite
 }
+
+var errPasPret = errors.New("L'effet n'est pas encore dans la guirlande.")
 
 // preparerPiste traduit un contenu pour le genre de l'appareil ; mu doit être tenu.
 func preparerPiste(a *Appareil, c Contenu) (piste, error) {
@@ -112,7 +122,14 @@ func preparerPiste(a *Appareil, c Contenu) (piste, error) {
 		if e == nil {
 			return p, errors.New("Cet effet n'existe pas pour ce type de guirlande.")
 		}
-		return piste{[]*effet{e}, []int{0}}, nil
+		return piste{effets: []*effet{e}, secondes: []int{0}}, nil
+	case "musique":
+		return piste{musique: true}, nil
+	case "couleur":
+		if !couleur.MatchString(c.ID) {
+			return p, errors.New("Couleur invalide.")
+		}
+		return piste{couleur: c.ID}, nil
 	case "reprendre":
 		if a.Dernier.Type == "" || a.Dernier.Type == "reprendre" {
 			return p, errors.New("Aucun effet n'a encore été joué sur cette guirlande.")
@@ -162,6 +179,25 @@ type cible struct {
 	a       *Appareil
 	contenu Contenu
 	lumiere int // 0 : inchangée
+
+	// Lancements programmés
+	programme bool      // lancé par un horaire, pas à la main
+	normale   int       // luminosité normale, autour d'un fondu
+	texte     string    // remplace le texte de la guirlande
+	date      bool      // effet d'une date : « Reprendre » garde l'effet d'avant
+	depart    time.Time // lancer à cette heure précise
+	pret      bool      // refuser plutôt que charger un film au dernier moment
+	reserve   []piste   // films à garder prêts pour une date proche
+}
+
+// horloge est remplacée dans les tests.
+var horloge = time.Now
+
+// attendre dort jusqu'à l'heure t, 15 secondes au plus : l'heure du PC peut changer entre-temps.
+func attendre(t time.Time) {
+	if d := t.Sub(horloge()); !t.IsZero() && d > 0 {
+		time.Sleep(min(d, 15*time.Second))
+	}
 }
 
 // jouer charge chaque guirlande en parallèle puis les lance toutes ensemble.
@@ -185,13 +221,18 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 			c.a.maj(func() { c.a.Erreur, c.a.Code, c.a.Etape = "", "", "Préparation" })
 			mu.Lock()
 			p, err := preparerPiste(c.a, c.contenu)
+			p.texte, p.depart = c.a.Texte, c.depart
+			if c.texte != "" {
+				p.texte = c.texte
+			}
 			mu.Unlock()
 			var lancer func() error
 			if err == nil {
 				if c.a.Marque == "govee" {
 					lancer, err = c.a.gv.preparer(c.a, p)
 				} else {
-					lancer, err = c.a.tw.preparer(c.a, p, forcer)
+					c.a.tw.direct.arreter()
+					lancer, err = c.a.tw.preparer(c.a, p, c.reserve, prep{forcer: forcer, pret: c.pret})
 				}
 			}
 			m.Lock()
@@ -211,19 +252,34 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 			m.Lock()
 			err, lancer := res[c.a.ID], lancers[c.a]
 			m.Unlock()
-			if err == nil {
-				err = lancer()
-			}
-			if err == nil && c.lumiere > 0 {
-				if err = c.a.reglerLumiere(c.lumiere); err == nil {
-					c.a.maj(func() { c.a.Lumiere = c.lumiere })
+			var lum int
+			c.a.maj(func() {
+				if lum = c.lumiere; lum == 0 {
+					lum = c.a.LumiereARendre
 				}
+			})
+			if err == nil && lum > 0 && c.depart.IsZero() { // avant le lancement : pas d'éclat au début d'un fondu
+				err = c.a.reglerLumiere(lum)
+			}
+			if err == nil {
+				attendre(c.depart)
+				if c.contenu == contenuDecompte && c.a.Marque == "twinkly" && horloge().After(c.depart.Add(retardRebours)) {
+					err = errPasPret // la guirlande était occupée : le compte serait faux
+				} else {
+					err = lancer()
+				}
+			}
+			if err == nil && lum > 0 && !c.depart.IsZero() {
+				err = c.a.reglerLumiere(lum)
 			}
 			m.Lock()
 			res[c.a.ID] = err
 			m.Unlock()
 			c.a.maj(func() {
 				c.a.Etape = ""
+				if err == errPasPret {
+					return // l'appelant décide de la suite
+				}
 				if err != nil {
 					c.a.Erreur = err.Error()
 					var em errMemoire
@@ -235,7 +291,23 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 				if c.contenu.Type == "reprendre" {
 					c.contenu = c.a.Dernier
 				}
-				c.a.Joue, c.a.Dernier, c.a.Allume, c.a.EnLigne = c.contenu, c.contenu, true, true
+				if lum > 0 {
+					c.a.Lumiere = lum
+				}
+				if !c.programme && c.a.LumiereARendre > 0 {
+					annulerFondu(c.a)
+				}
+				if delete(etapesFondu, c.a.ID); c.normale > 0 {
+					etapesFondu[c.a.ID] = [2]int{lum, lum}
+				}
+				if c.a.LumiereARendre = 0; lum < c.normale {
+					c.a.LumiereARendre = c.normale
+				}
+				c.a.Joue, c.a.texteJoue, c.a.Allume, c.a.EnLigne = c.contenu, c.texte, true, true
+				if !c.date && c.contenu.Type != "musique" {
+					c.a.Dernier = c.contenu
+					delete(precharges, c.a.ID) // la mémoire a pu changer : revérifier avant la prochaine date
+				}
 				enregistrer()
 			})
 		}()
@@ -259,9 +331,20 @@ func (a *Appareil) eteindre() error {
 		a.gv.arreter()
 		err = a.gv.envoyerVerifie("turn", map[string]int{"value": 0})
 	} else {
+		a.tw.direct.arreter()
 		err = a.tw.appel("POST", "led/mode", map[string]string{"mode": "off"}, nil)
 	}
+	rendue := false
+	var rendre int
+	a.maj(func() { rendre = a.LumiereARendre })
+	if err == nil && rendre > 0 && a.Marque == "twinkly" { // une Govee se rallumerait : elle attend le prochain lancement
+		rendue = a.reglerLumiere(rendre) == nil
+	}
 	a.maj(func() {
+		annulerFondu(a)
+		if rendue {
+			a.Lumiere, a.LumiereARendre = rendre, 0
+		}
 		a.Erreur, a.Code = "", ""
 		if err != nil {
 			a.Erreur = err.Error()
@@ -272,14 +355,81 @@ func (a *Appareil) eteindre() error {
 	return err
 }
 
-// rejoindre donne un pilote à l'appareil et lit son état.
+// pilote donne à l'appareil de quoi lui parler, avant même la première recherche.
+func (a *Appareil) pilote() {
+	if a.Marque == "govee" && a.gv == nil {
+		a.gv = &govee{ip: a.IP}
+	} else if a.Marque != "govee" && a.tw == nil {
+		a.tw = &twinkly{ip: a.IP}
+	}
+}
+
+// reperer fait respirer la lumière trois fois, puis remet tout comme avant.
+func (a *Appareil) reperer() error {
+	a.op.Lock()
+	defer a.op.Unlock()
+	var regler func(int) error
+	var finir func()
+	if a.Marque == "govee" {
+		s, ok := a.gv.etat()
+		if !ok {
+			return errors.New("La lampe Govee ne répond pas.")
+		}
+		if !s.Allume {
+			a.gv.envoyer("turn", map[string]int{"value": 1})
+		}
+		regler = a.reglerLumiere
+		finir = func() {
+			if s.Lumiere > 0 {
+				a.reglerLumiere(s.Lumiere)
+			}
+			if !s.Allume {
+				a.gv.envoyer("turn", map[string]int{"value": 0})
+			}
+		}
+	} else {
+		var b struct {
+			Valeur int    `json:"value"`
+			Mode   string `json:"mode"`
+		}
+		var m struct {
+			Mode string `json:"mode"`
+		}
+		if err := a.tw.appel("GET", "led/out/brightness", nil, &b); err != nil {
+			return err
+		}
+		if err := a.tw.appel("GET", "led/mode", nil, &m); err != nil {
+			return err
+		}
+		if m.Mode == "off" {
+			a.tw.appel("POST", "led/mode", map[string]string{"mode": "color"}, nil)
+		}
+		regler = a.reglerLumiere
+		finir = func() {
+			if m.Mode == "off" {
+				a.tw.appel("POST", "led/mode", map[string]string{"mode": "off"}, nil)
+			}
+			a.tw.appel("POST", "led/out/brightness", map[string]any{"mode": b.Mode, "type": "A", "value": b.Valeur}, nil)
+		}
+	}
+	defer finir()
+	for range 3 {
+		for _, v := range []int{5, 100} {
+			if err := regler(v); err != nil {
+				return err
+			}
+			time.Sleep(pause / 2)
+		}
+	}
+	return nil
+}
+
+// rejoindre lit l'état de l'appareil.
 func (a *Appareil) rejoindre() {
 	a.op.Lock()
 	defer a.op.Unlock()
+	a.pilote()
 	if a.Marque == "govee" {
-		if a.gv == nil {
-			a.gv = &govee{}
-		}
 		a.gv.ip = a.IP
 		s, ok := a.gv.etat()
 		a.maj(func() {
@@ -292,9 +442,6 @@ func (a *Appareil) rejoindre() {
 			}
 		})
 		return
-	}
-	if a.tw == nil {
-		a.tw = &twinkly{}
 	}
 	a.tw.ip = a.IP
 	a.tw.lire(a)
@@ -346,6 +493,7 @@ func inscrire(t *Appareil) *Appareil {
 	if t.Texte == "" {
 		t.Texte = traduire(langueActive(), "JOYEUX NOEL")
 	}
+	t.pilote()
 	if len(cfg.Appareils) >= 200 { // un réseau hostile ne doit pas remplir les réglages
 		return t
 	}

@@ -50,6 +50,7 @@ const (
 
 var categories = []string{noel, calme, waouh, voyage}
 
+// Les effets « decompte » ne servent qu'aux dates : l'interface ne les propose pas ailleurs.
 var effets = []effet{
 	{"arbre", "arbre/scanner", "Scanner doré", "Un anneau d'or monte, l'étoile éclate en paillettes", noel, 10, 20, false, fxScanner},
 	{"arbre", "arbre/neige", "Neige", "Les flocons tiennent au pied, puis fondent", noel, 32, 15, false, fxNeige},
@@ -107,6 +108,9 @@ var effets = []effet{
 	{"guirlande", "guirlande/scintille", "Lucioles", "Des points de toutes les couleurs", waouh, 16, 15, false, fxScintille},
 	{"guirlande", "guirlande/chenillard", "Chenillard", "Groupes de couleurs qui avancent", waouh, 12, 20, false, fxChenillard},
 	{"guirlande", "guirlande/confettisligne", "Confettis", "Bouffées de couleurs", waouh, 12, 20, false, fxConfettisLigne},
+	{"arbre", "arbre/decompte", "Compte à rebours", "Dix secondes, puis le bouquet", noel, dureeDecompte, 12, false, fxDecompteArbre},
+	{"rideau", "rideau/decompte", "Compte à rebours", "Dix secondes, puis le bouquet", noel, dureeDecompte, 12, false, fxDecompteRideau},
+	{"guirlande", "guirlande/decompte", "Compte à rebours", "Dix secondes, puis le bouquet", noel, dureeDecompte, 12, false, fxDecompteLigne},
 	{"guirlande", "guirlande/annees70", "Années 70", "Grosses ampoules en verre coloré", voyage, 20, 15, false, fxAnnees70},
 	{"guirlande", "guirlande/annees80", "Années 80", "Le boîtier 8 fonctions", voyage, 49.2, 12, true, fxRetro},
 	{"guirlande", "guirlande/glace", "Années 2000", "Bleu et blanc froid, éclats", voyage, 12, 15, false, fxGlace},
@@ -148,6 +152,7 @@ var accords = [][3]string{
 	{"americain", "americain", "respiration"},
 	{"bougie", "bougie", "bougie"},
 	{"arcenciel", "plasma", "arcligne"},
+	{"decompte", "decompte", "decompte"},
 }
 
 func rangGenre(g string) int {

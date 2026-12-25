@@ -2,8 +2,11 @@ package main
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sync"
@@ -11,6 +14,20 @@ import (
 )
 
 const version = "1.0.0"
+
+// empreinte distingue deux fichiers qui portent le même numéro de version.
+var empreinte = sync.OnceValue(func() string {
+	chemin, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	b, err := os.ReadFile(chemin)
+	if err != nil {
+		return ""
+	}
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:8])
+})
 
 // claudeCode : version de Claude Code qui a servi à écrire cette version.
 const claudeCode = "2.1.358"
@@ -30,6 +47,8 @@ type Config struct {
 	ArrierePlan   bool                `json:"arrierePlan"`
 	DemarrageAuto bool                `json:"demarrageAuto"`
 	Applique      map[string]applique `json:"applique"`
+	Telephone     bool                `json:"telephone"` // accès depuis un téléphone du réseau local
+	Telephones    []Telephone         `json:"telephones"`
 }
 
 type Apparence struct {
@@ -65,6 +84,8 @@ var (
 	mu      sync.Mutex // protège cfg et l'état des appareils
 	cfg     Config
 	dossier string
+
+	reglagesIllisibles bool // le fichier existe mais n'a pas pu être lu : rien n'est enregistré
 )
 
 func nouvelID() string {
@@ -107,8 +128,11 @@ func charger() {
 	}
 	os.MkdirAll(dossier, 0o755)
 	cfg = configParDefaut()
+	reglagesIllisibles = false
 	b, err := os.ReadFile(fichierConfig())
 	if err != nil {
+		// Un antivirus peut bloquer la lecture : dans ce cas, ne surtout pas écraser les réglages.
+		reglagesIllisibles = !errors.Is(err, fs.ErrNotExist)
 		return
 	}
 	var c Config
@@ -121,11 +145,23 @@ func charger() {
 		c.Applique = map[string]applique{}
 	}
 	c.Reseaux = reseauxValides(c.Reseaux)
+	for i := range c.Regles {
+		reparerRegle(&c.Regles[i])
+	}
+	for _, a := range c.Appareils {
+		a.pilote()
+		if a.Joue.Type == "musique" { // la musique ne survit pas à l'arrêt : la guirlande a repris son effet
+			a.Joue = a.Dernier
+		}
+	}
 	cfg = c
 }
 
 // enregistrer écrit la configuration ; mu doit être tenu.
 func enregistrer() error {
+	if reglagesIllisibles {
+		return errors.New("Le fichier des réglages est illisible.")
+	}
 	b, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
 		return err

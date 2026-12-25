@@ -779,11 +779,6 @@
 "Speichern",
 "Guardar"
 ],
-"Lumignon doit rester ouvert, même réduit près de l’horloge, et le PC allumé. Si deux horaires se croisent, le premier de la liste l’emporte.": [
-"Lumignon must keep running, even just near the clock, and the PC must stay on. If two schedules overlap, the first in the list wins.",
-"Lumignon muss laufen, auch wenn nur neben der Uhr, und der PC eingeschaltet sein. Überschneiden sich zwei Zeitpläne, gilt der erste in der Liste.",
-"Lumignon debe seguir abierto, aunque solo sea junto al reloj, y el PC encendido. Si dos horarios se solapan, prevalece el primero de la lista."
-],
 "Choisissez au moins un jour.": [
 "Choose at least one day.",
 "Wählen Sie mindestens einen Tag.",
@@ -2058,5 +2053,345 @@
 "Tree",
 "Baum",
 "Árbol"
+],
+"Compte à rebours": [
+"Countdown",
+"Countdown",
+"Cuenta atrás"
+],
+"Dix secondes, puis le bouquet": [
+"Ten seconds, then the finale",
+"Zehn Sekunden, dann das Finale",
+"Diez segundos y el gran final"
+],
+"L'effet n'est pas encore dans la guirlande.": [
+"The effect is not in the lights yet.",
+"Der Effekt ist noch nicht in der Lichterkette.",
+"El efecto aún no está en la guirnalda."
+],
+"Le fichier des réglages est illisible.": [
+"The settings file cannot be read.",
+"Die Einstellungsdatei ist nicht lesbar.",
+"El archivo de ajustes no se puede leer."
+],
+"Date invalide.": [
+"Invalid date.",
+"Ungültiges Datum.",
+"Fecha no válida."
+],
+"Heure invalide.": [
+"Invalid time.",
+"Ungültige Uhrzeit.",
+"Hora no válida."
+],
+"Couleur unie": [
+"Solid colour",
+"Einzelne Farbe",
+"Color único"
+],
+"Afficher cette couleur": [
+"Show this colour",
+"Diese Farbe anzeigen",
+"Mostrar este color"
+],
+"Repérer cette guirlande": [
+"Find these lights",
+"Diese Lichterkette finden",
+"Localizar esta guirnalda"
+],
+"Sa lumière baisse et remonte trois fois.": [
+"The light dims and comes back three times.",
+"Das Licht wird dreimal dunkler und wieder heller.",
+"Su luz baja y vuelve a subir tres veces."
+],
+"Repérer": [
+"Find",
+"Finden",
+"Localizar"
+],
+"Valeur observée sur ce modèle : {0}.": [
+"Value seen on this model: {0}.",
+"Bei diesem Modell beobachteter Wert: {0}.",
+"Valor observado en este modelo: {0}."
+],
+"Le fichier des réglages existe mais Windows refuse sa lecture. Rien ne sera enregistré. Quittez Lumignon puis relancez-le.": [
+"The settings file exists but Windows refuses to read it. Nothing will be saved. Quit Lumignon, then start it again.",
+"Die Einstellungsdatei ist vorhanden, aber Windows verweigert das Lesen. Es wird nichts gespeichert. Beenden Sie Lumignon und starten Sie es neu.",
+"El archivo de ajustes existe, pero Windows impide leerlo. No se guardará nada. Cierre Lumignon y vuelva a abrirlo."
+],
+"Terminé": [
+"Finished",
+"Beendet",
+"Terminado"
+],
+"BONNE ANNEE": [
+"HAPPY NEW YEAR",
+"FROHES NEUES JAHR",
+"FELIZ AÑO NUEVO"
+],
+"JOYEUX ANNIVERSAIRE": [
+"HAPPY BIRTHDAY",
+"ALLES GUTE ZUM GEBURTSTAG",
+"FELIZ CUMPLEAÑOS"
+],
+"Nouvel An": [
+"New Year",
+"Neujahr",
+"Año Nuevo"
+],
+"Noël": [
+"Christmas",
+"Weihnachten",
+"Navidad"
+],
+"Anniversaire": [
+"Birthday",
+"Geburtstag",
+"Cumpleaños"
+],
+"À venir": [
+"Coming up",
+"Demnächst",
+"Próximamente"
+],
+"Dates": [
+"Dates",
+"Termine",
+"Fechas"
+],
+"Chaque semaine": [
+"Every week",
+"Jede Woche",
+"Cada semana"
+],
+"Jours": [
+"Days",
+"Tage",
+"Días"
+],
+"Date": [
+"Date",
+"Datum",
+"Fecha"
+],
+"Chaque année": [
+"Every year",
+"Jedes Jahr",
+"Cada año"
+],
+"Il commence dix secondes avant l’heure de début, sur toutes les guirlandes choisies, et finit par un bouquet.": [
+"It starts ten seconds before the start time, on all the chosen lights, and ends with a finale.",
+"Er beginnt zehn Sekunden vor der Startzeit auf allen gewählten Lichterketten und endet mit einem Finale.",
+"Empieza diez segundos antes de la hora de inicio, en todas las guirnaldas elegidas, y acaba con un gran final."
+],
+"Pour cette date seulement, avec l’effet « Texte ».": [
+"For this date only, with the “Text” effect.",
+"Nur für dieses Datum, mit dem Effekt „Text“.",
+"Solo para esta fecha, con el efecto «Texto»."
+],
+"Première fois :": [
+"First time:",
+"Erstes Mal:",
+"Primera vez:"
+],
+"Cette date est passée.": [
+"This date is in the past.",
+"Dieses Datum ist vorbei.",
+"Esta fecha ya ha pasado."
+],
+"Lumignon doit rester ouvert, même réduit près de l’horloge, et le PC allumé, sans mise en veille. Une date passe avant les jours de la semaine. Entre deux dates, la dernière commencée l’emporte ; entre deux horaires, le premier de la liste.": [
+"Lumignon must stay open, even minimised near the clock, and the PC must stay on and awake. A date takes priority over days of the week. Between two dates, the last one to start wins; between two schedules, the first in the list.",
+"Lumignon muss geöffnet bleiben, auch minimiert neben der Uhr, und der PC muss an und wach sein. Ein Datum hat Vorrang vor Wochentagen. Bei zwei Daten gilt das zuletzt begonnene, bei zwei Zeitplänen der erste der Liste.",
+"Lumignon debe seguir abierto, aunque esté junto al reloj, y el PC encendido y sin suspenderse. Una fecha tiene prioridad sobre los días de la semana. Entre dos fechas gana la última en empezar; entre dos horarios, el primero de la lista."
+],
+"Allumage progressif": [
+"Gradual switch-on",
+"Langsam einschalten",
+"Encendido gradual"
+],
+"Extinction progressive": [
+"Gradual switch-off",
+"Langsam ausschalten",
+"Apagado gradual"
+],
+"La lumière monte doucement au début.": [
+"The light rises gently at the start.",
+"Das Licht wird am Anfang langsam heller.",
+"La luz sube suavemente al principio."
+],
+"La lumière baisse doucement avant la fin.": [
+"The light fades gently before the end.",
+"Das Licht wird vor dem Ende langsam dunkler.",
+"La luz baja suavemente antes del final."
+],
+"Non": [
+"No",
+"Nein",
+"No"
+],
+"La luminosité a été changée ailleurs.": [
+"The brightness was changed elsewhere.",
+"Die Helligkeit wurde anderswo geändert.",
+"El brillo se ha cambiado desde otro sitio."
+],
+"Téléphone": [
+"Phone",
+"Telefon",
+"Teléfono"
+],
+"Piloter depuis un téléphone": [
+"Control from a phone",
+"Mit dem Telefon steuern",
+"Controlar desde un teléfono"
+],
+"Lancez un effet, éteignez ou réglez la luminosité depuis le Wi-Fi de la maison. Rien ne passe par Internet.": [
+"Start an effect, switch off or set the brightness from your home Wi-Fi. Nothing goes through the Internet.",
+"Starten Sie Effekte, schalten Sie aus oder regeln Sie die Helligkeit im heimischen WLAN. Nichts läuft über das Internet.",
+"Inicie un efecto, apague o ajuste el brillo desde el Wi-Fi de casa. Nada pasa por Internet."
+],
+"Accès depuis un téléphone": [
+"Phone access",
+"Zugriff per Telefon",
+"Acceso desde un teléfono"
+],
+"Windows peut demander une autorisation : acceptez pour les réseaux privés seulement.": [
+"Windows may ask for permission: allow it for private networks only.",
+"Windows fragt eventuell nach einer Erlaubnis: Lassen Sie nur private Netzwerke zu.",
+"Windows puede pedir permiso: acéptelo solo para redes privadas."
+],
+"Adresse à ouvrir sur le téléphone": [
+"Address to open on the phone",
+"Adresse, die Sie am Telefon öffnen",
+"Dirección que debe abrir en el teléfono"
+],
+"Le téléphone doit être sur le même Wi-Fi.": [
+"The phone must be on the same Wi-Fi.",
+"Das Telefon muss im selben WLAN sein.",
+"El teléfono debe estar en el mismo Wi-Fi."
+],
+"Aucun réseau local.": [
+"No local network.",
+"Kein lokales Netzwerk.",
+"Ninguna red local."
+],
+"Code à taper sur le téléphone": [
+"Code to enter on the phone",
+"Code zur Eingabe am Telefon",
+"Código que debe escribir en el teléfono"
+],
+"Associer un téléphone": [
+"Pair a phone",
+"Telefon koppeln",
+"Vincular un teléfono"
+],
+"Valable jusqu’à {0}, une seule fois.": [
+"Valid until {0}, once only.",
+"Gültig bis {0}, nur einmal.",
+"Válido hasta las {0}, una sola vez."
+],
+"Un code s’affiche ici pendant cinq minutes.": [
+"A code appears here for five minutes.",
+"Hier erscheint fünf Minuten lang ein Code.",
+"Aquí aparece un código durante cinco minutos."
+],
+"Téléphones associés": [
+"Paired phones",
+"Gekoppelte Telefone",
+"Teléfonos vinculados"
+],
+"La connexion n’est pas chiffrée : évitez de l’activer sur un Wi-Fi partagé avec des inconnus.": [
+"The connection is not encrypted: avoid turning this on over Wi-Fi shared with strangers.",
+"Die Verbindung ist nicht verschlüsselt: Aktivieren Sie sie nicht in einem WLAN, das Fremde mitnutzen.",
+"La conexión no está cifrada: evite activarla en un Wi-Fi compartido con desconocidos."
+],
+"Associer ce téléphone": [
+"Pair this phone",
+"Dieses Telefon koppeln",
+"Vincular este teléfono"
+],
+"Sur le PC, ouvrez Réglages, Téléphone, puis « Associer un téléphone ». Tapez ici le code affiché.": [
+"On the PC, open Settings, Phone, then “Pair a phone”. Enter the code shown here.",
+"Öffnen Sie am PC Einstellungen, Telefon, dann „Telefon koppeln“. Geben Sie hier den angezeigten Code ein.",
+"En el PC, abra Ajustes, Teléfono y «Vincular un teléfono». Escriba aquí el código que aparece."
+],
+"Code à six chiffres": [
+"Six-digit code",
+"Sechsstelliger Code",
+"Código de seis cifras"
+],
+"Associer": [
+"Pair",
+"Koppeln",
+"Vincular"
+],
+"Chargement…": [
+"Loading…",
+"Wird geladen…",
+"Cargando…"
+],
+"Lancer une playlist partout": [
+"Start a playlist everywhere",
+"Playlist überall starten",
+"Iniciar una lista en todas"
+],
+"Toutes les guirlandes": [
+"All lights",
+"Alle Lichterketten",
+"Todas las guirnaldas"
+],
+"Le port 48632 est déjà pris par un autre programme.": [
+"Port 48632 is already used by another program.",
+"Port 48632 wird bereits von einem anderen Programm verwendet.",
+"El puerto 48632 ya lo usa otro programa."
+],
+"Activez d'abord l'accès depuis un téléphone.": [
+"Turn on phone access first.",
+"Aktivieren Sie zuerst den Zugriff per Telefon.",
+"Active primero el acceso desde un teléfono."
+],
+"Dix téléphones sont déjà associés. Retirez-en un.": [
+"Ten phones are already paired. Remove one.",
+"Es sind bereits zehn Telefone gekoppelt. Entfernen Sie eines.",
+"Ya hay diez teléfonos vinculados. Quite uno."
+],
+"Demandez un nouveau code sur le PC.": [
+"Ask for a new code on the PC.",
+"Fordern Sie am PC einen neuen Code an.",
+"Pida un código nuevo en el PC."
+],
+"Ce code n'est pas le bon.": [
+"This code is not correct.",
+"Dieser Code ist nicht richtig.",
+"Este código no es correcto."
+],
+"Ce téléphone n'est pas associé.": [
+"This phone is not paired.",
+"Dieses Telefon ist nicht gekoppelt.",
+"Este teléfono no está vinculado."
+],
+"Musique": [
+"Music",
+"Musik",
+"Música"
+],
+"Suivre la musique": [
+"Follow the music",
+"Der Musik folgen",
+"Seguir la música"
+],
+"Arrêter la musique": [
+"Stop the music mode",
+"Musikmodus beenden",
+"Detener el modo música"
+],
+"Les guirlandes suivent le son capté par le micro du PC. Le son n’est ni enregistré ni envoyé. Laissez cette fenêtre ouverte, même réduite.": [
+"The lights follow the sound picked up by the PC microphone. The sound is neither recorded nor sent. Keep this window open, even minimised.",
+"Die Lichterketten folgen dem Ton des PC-Mikrofons. Der Ton wird weder aufgezeichnet noch gesendet. Lassen Sie dieses Fenster geöffnet, auch minimiert.",
+"Las guirnaldas siguen el sonido que capta el micrófono del PC. El sonido no se graba ni se envía. Deje esta ventana abierta, aunque esté minimizada."
+],
+"Le micro est introuvable ou refusé. Vérifiez les autorisations de Windows.": [
+"The microphone was not found or was refused. Check the Windows permissions.",
+"Das Mikrofon wurde nicht gefunden oder verweigert. Prüfen Sie die Windows-Berechtigungen.",
+"No se encuentra el micrófono o se ha denegado. Compruebe los permisos de Windows."
 ]
 }

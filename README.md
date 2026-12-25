@@ -14,7 +14,8 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 | Windows 10, 64 bits, version 1709 ou plus récente | Oui |
 | Windows 11 sur processeur ARM | Devrait fonctionner grâce à l'émulation x64, non testé |
 | Windows 32 bits, Windows 7, 8 et 8.1 | Non |
-| macOS, Linux, Android, iOS | Non |
+| macOS, Linux | Non |
+| Android, iPhone | Pas d'application, mais une page de pilotage dans le navigateur du téléphone, tant que le PC tourne |
 
 - **Affichage** : Lumignon utilise Microsoft Edge WebView2, déjà présent sur Windows 11 et la plupart des Windows 10. S'il manque, l'interface s'ouvre dans le navigateur.
 - **Réseau** : le PC et les guirlandes doivent être sur le même réseau local. Autorisez Lumignon sur le réseau privé si Windows le demande.
@@ -39,6 +40,11 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 - **Accords** : l'effet choisi pour une guirlande peut entraîner celui du même thème sur les autres.
 - **Playlists** : chaque étape associe un effet par type de guirlande ; toutes changent en même temps.
 - **Horaires** : jours de la semaine, plusieurs plages par jour (arrêt puis reprise), heure fixe, lever ou coucher du soleil avec décalage.
+- **Dates** : lancer un effet à une date et une heure précises, une fois ou chaque année (Nouvel An, Noël, anniversaire), avec un texte propre à la date et, au choix, un compte à rebours de dix secondes. Une date passe avant les jours de la semaine.
+- **Fondus** : allumage et extinction progressifs, de 5 à 60 minutes, pour un horaire ou une date. Un réglage fait à la main les arrête.
+- **Téléphone** : depuis le Wi-Fi de la maison, lancer un effet ou une playlist, éteindre, régler la luminosité. Désactivé au départ, à activer dans Réglages > Téléphone, puis à associer avec un code à six chiffres.
+- **Musique** (expérimental) : les guirlandes suivent en direct le son capté par le micro du PC.
+- **Couleur unie** au choix, et bouton **Repérer** pour reconnaître une guirlande.
 - **Langues** : français, anglais, allemand et espagnol, au choix dans les réglages ou selon la langue de Windows.
 - **Apparence** : clair, sombre ou comme le système, six thèmes et des thèmes personnels.
 
@@ -47,7 +53,10 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 - Un effet Twinkly est enregistré dans la guirlande : il continue quand l'application est fermée.
 - Une lampe Govee est animée en direct par Lumignon. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation ; fermer la fenêtre ne l'arrête pas, il continue près de l'horloge. « Contrôle LAN » doit être activé dans l'appli Govee Home.
 - Les blancs et les teintes chaudes varient d'un modèle Govee à l'autre : le curseur « Teinte », dans les réglages de la lampe, les corrige en direct.
-- Les horaires ont besoin que Lumignon tourne (icône près de l'horloge) et que le PC soit allumé.
+- Les horaires et les dates ont besoin que Lumignon tourne (icône près de l'horloge) et que le PC soit allumé, sans mise en veille.
+- Dans les dix minutes avant une date, Lumignon met les effets dans les guirlandes Twinkly : l'effet en cours peut se couper un moment, puis il reprend. Créez la date au moins dix minutes avant l'heure.
+- La musique demande une guirlande Twinkly au firmware 2.4.14 ou plus récent. La fenêtre de Lumignon doit rester ouverte, même réduite. À l'arrêt, l'effet d'avant revient. Les lumières varient vite : à éviter en présence d'une personne photosensible.
+- L'heure est celle de Windows.
 - Une guirlande Twinkly n'accepte qu'une session à la fois : fermez l'appli Twinkly pendant un chargement.
 - Une guirlande Twinkly garde 16 effets au plus. Lumignon demande avant d'effacer des effets qu'il n'a pas créés.
 
@@ -56,6 +65,9 @@ Les réglages sont dans `%APPDATA%\Lumignon\config.json`.
 ## Sécurité
 
 - L'interface n'écoute que sur ce PC (`127.0.0.1`) et refuse les demandes venues d'un site web.
+- L'accès depuis un téléphone est désactivé au départ. Activé, il ouvre une page séparée sur le port 48632, réservée aux adresses privées et aux téléphones associés (dix au plus, retirables un par un). Le code sert une seule fois, pendant cinq minutes, avec cinq essais. Un téléphone ne peut ni changer les réglages, ni effacer des effets.
+- Cette page n'est pas chiffrée (HTTP) : sur un Wi-Fi partagé avec des inconnus, laissez-la désactivée. N'ouvrez jamais ce port sur Internet.
+- Le micro ne s'allume que si vous cliquez sur « Suivre la musique ». Le son est analysé dans la fenêtre ; seuls huit niveaux sonores passent au moteur, sur ce PC. Rien n'est enregistré.
 - Lumignon ne contacte que des adresses du réseau local, et ne suit aucune redirection d'une guirlande.
 - Seuls services Internet appelés : Sunrise-Sunset.org ou ipgeolocation.io pour les heures du soleil (votre position leur est transmise), et Open-Meteo pour chercher une ville. Le calcul sur ce PC évite les deux premiers. Aucune statistique d'usage.
 - La clé API du soleil est enregistrée en clair dans `config.json`, dans votre profil Windows ; l'interface ne la réaffiche jamais.
@@ -86,8 +98,11 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | Fichier | Rôle |
 |---|---|
 | `catalogue.go` | Liste des effets, types de guirlande, accords |
-| `effets_arbre.go`, `effets_rideau.go`, `effets_ligne.go` | Calcul des effets |
+| `effets_arbre.go`, `effets_rideau.go`, `effets_ligne.go`, `effets_decompte.go` | Calcul des effets |
 | `rendu.go` | Outils de calcul, position des LED, films |
+| `fondu.go` | Allumage et extinction progressifs |
+| `musique.go`, `ui/musique.js` | Musique : écoute du micro, dessin en direct, temps réel Twinkly |
+| `telephone.go`, `ui/telephone.*` | Page de pilotage pour le téléphone, association par code |
 | `appareil.go` | Guirlandes connues, lancement simultané |
 | `twinkly.go`, `govee.go` | Protocoles et détection |
 | `langues.go`, `ui/langues.json` | Traductions : le texte français sert de clé |
@@ -100,3 +115,7 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | `php/twinkly-magie.php` | Script d'origine, référence du rendu |
 
 Données solaires : [Sunrise-Sunset.org](https://sunrise-sunset.org/). Recherche de villes : [Open-Meteo](https://open-meteo.com/).
+
+## Merci
+
+Idées et observations reprises de [govee-lights-app](https://github.com/SaarthurR/govee-lights-app) (nombres de segments, espacement des commandes, repérage), [twinklyjs](https://github.com/twinklyjs/twinklyjs), [twinkly-web](https://github.com/twinklyjs/twinkly-web) et [xled-docs](https://github.com/xled/xled-docs), tous sous licence MIT. Aucun code n'en est copié.

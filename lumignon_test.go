@@ -25,6 +25,7 @@ import (
 func preparerTest(t *testing.T) {
 	dossier = t.TempDir()
 	pause = time.Millisecond
+	portsGovee = [3]int{14001, 14002, 14003} // une seule écoute pour tous les tests
 	adresseLocale = func(string) bool { return true }
 	charger()
 	prochainEssai = map[string]time.Time{}
@@ -88,7 +89,7 @@ func TestIdentiqueAuPHP(t *testing.T) {
 		}
 		for i := range effets {
 			e := &effets[i]
-			if e.Genre != g.go_ {
+			if e.Genre != g.go_ || e.cle() == "decompte" { // propre à Lumignon
 				continue
 			}
 			d := t.TempDir()
@@ -134,6 +135,9 @@ type fausse struct {
 	courant   float64
 	luminance float64
 	envois    int
+	teinte    map[string]any
+	panne     bool     // refuse tout nouveau film
+	journal   []string // demandes qui changent quelque chose, dans l'ordre
 }
 
 func (f *fausse) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -153,11 +157,22 @@ func (f *fausse) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var in map[string]any
 	json.Unmarshal(body, &in)
 	out := map[string]any{"code": 1000}
+	if r.Method != "GET" && p != "login" && p != "verify" {
+		x := p
+		if p == "led/mode" {
+			x = "mode " + in["mode"].(string)
+		}
+		f.journal = append(f.journal, x)
+	}
 	switch r.Method + " " + p {
+	case "GET movies/current":
+		out["id"] = f.courant
+	case "POST led/color":
+		f.teinte = in
 	case "GET gestalt":
 		out["device_name"], out["number_of_led"], out["led_profile"], out["mac"], out["product_code"] = "Test "+f.source, f.leds, "RGBW", f.source, "TWX"
 	case "POST login":
-		f.jeton = nouvelID()
+		f.jeton = base64.StdEncoding.EncodeToString([]byte(nouvelID()[:8]))
 		out["authentication_token"], out["challenge-response"], out["authentication_token_expires_in"] = f.jeton, "x", 14400
 	case "POST verify":
 		if f.refus > 0 && f.envois > 0 {
@@ -176,11 +191,18 @@ func (f *fausse) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		out["source"], out["coordinates"] = f.source, l
 	case "GET led/out/brightness":
 		out["value"], out["mode"] = 100, "enabled"
+		if f.luminance > 0 {
+			out["value"] = f.luminance
+		}
 	case "POST led/out/brightness":
 		f.luminance = in["value"].(float64)
 	case "GET movies":
 		out["movies"], out["available_frames"] = f.films, f.reste()
 	case "POST movies/new":
+		if f.panne {
+			out["code"] = 1104
+			break
+		}
 		if strings.ToLower(in["unique_id"].(string)) != in["unique_id"] {
 			out["code"] = 1111
 			break
@@ -333,7 +355,6 @@ func TestSansBlocage(t *testing.T) {
 
 func TestGovee(t *testing.T) {
 	preparerTest(t)
-	portsGovee = [3]int{14001, 14002, 14003}
 	var mu sync.Mutex
 	recus := map[string]int{}
 	var pt string
@@ -702,6 +723,8 @@ func TestLangues(t *testing.T) {
 		verifier(p.Nom, "playlist")
 	}
 	js, _ := os.ReadFile("ui/app.js")
+	tel, _ := os.ReadFile("ui/telephone.js")
+	js = append(js, tel...)
 	for _, x := range regexp.MustCompile(`\btr\('((?:[^'\\]|\\.)*)'\)`).FindAllStringSubmatch(string(js), -1) {
 		if x[1] != "texte" { // exemple dans un commentaire
 			verifier(strings.ReplaceAll(x[1], `\'`, "'"), "app.js")

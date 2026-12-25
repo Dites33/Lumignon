@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"strings"
 	"sync"
@@ -21,7 +22,14 @@ type govee struct {
 	fini chan struct{}
 
 	teinte atomic.Int32 // réglage de l'appareil, suivi en direct
+
+	tour     sync.Mutex // espace les commandes
+	derniere time.Time
 }
+
+// segmentsGovee : nombres vus sur de vraies lampes par le projet govee-lights-app (licence MIT, Saarthur R).
+// Ils sont proposés, jamais appliqués seuls.
+var segmentsGovee = map[string]int{"H16C0": 7, "H6056": 12, "H608B": 15, "H610A": 24, "H612B": 10, "H616D": 15, "H61D3": 7, "H7038": 30}
 
 type etatGovee struct {
 	Allume  bool
@@ -190,7 +198,21 @@ func chercherGovee(ips, reseaux []string, attente time.Duration) []*Appareil {
 	}
 }
 
+// ecartGovee : une lampe perd les commandes qui se suivent de trop près.
+const ecartGovee = 120 * time.Millisecond
+
+// envoyer espace les commandes ; les images d'une animation passent par « image ».
 func (g *govee) envoyer(cmd string, data any) error {
+	g.tour.Lock()
+	defer g.tour.Unlock()
+	if d := ecartGovee - time.Since(g.derniere); d > 0 {
+		time.Sleep(d)
+	}
+	defer func() { g.derniere = time.Now() }()
+	return g.image(cmd, data)
+}
+
+func (g *govee) image(cmd string, data any) error {
 	if udp(g.ip, portsGovee[2], trameGovee(cmd, data)) != nil {
 		return errors.New("La lampe Govee ne répond pas.")
 	}
@@ -254,8 +276,19 @@ func trameSegments(cmd byte, data []byte) string {
 }
 
 func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
+	avant, _ := g.etat()
 	if err := g.envoyerVerifie("turn", map[string]int{"value": 1}); err != nil {
 		return nil, err
+	}
+	if p.couleur != "" {
+		c := lireCouleur(p.couleur)
+		return func() error {
+			g.arreter()
+			return g.envoyer("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": 0})
+		}, nil
+	}
+	if !avant.Allume && a.Segments > 0 {
+		time.Sleep(1500 * time.Millisecond) // le mode par segments est ignoré juste après l'allumage
 	}
 	g.teinte.Store(int32(a.Teinte))
 	seg := a.Segments
@@ -263,8 +296,11 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 	if n < 1 {
 		n = 12 // calculé finement puis moyenné en une seule couleur
 	}
-	texte := a.Texte
+	texte := p.texte
 	f := nouvelleForme("guirlande", make([]coord, n), "linear", a.Inverser, false)
+	if p.musique {
+		return func() error { g.lancerMusique(a, f, seg); return nil }, nil
+	}
 	return func() error {
 		g.arreter()
 		g.mu.Lock()
@@ -286,12 +322,11 @@ func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct
 	}
 	activer := func(on byte) { g.envoyer("razer", map[string]string{"pt": trameSegments(0xB1, []byte{on})}) }
 	if seg > 0 {
-		activer(1)
+		activer(1) // une seule fois : le répéter pendant l'animation peut éteindre le ruban
 		defer activer(0)
 	}
 	tic := time.NewTicker(time.Second / time.Duration(cadence))
 	defer tic.Stop()
-	garde := time.Now()
 	var avant [3]byte
 	for k := 0; ; k = (k + 1) % len(p.effets) {
 		an := nouvelleAnimation(p.effets[k], f, texte, cadence)
@@ -300,29 +335,32 @@ func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct
 			gain = gainUni(p.effets[k], f, texte, cadence)
 		}
 		debut := time.Now()
+		depart := p.depart
+		if depart.IsZero() {
+			depart = horloge()
+		}
 		for {
 			select {
 			case <-stop:
 				return
 			case <-tic.C:
 			}
+			if p.effets[k].cle() == "decompte" { // calé sur l'horloge : une image perdue ne décale pas minuit
+				an.i = min(max(int(horloge().Sub(depart).Seconds()*float64(cadence)), 0), an.nb-1)
+			}
 			pix, teinte := an.suivante(), float64(g.teinte.Load())/100
 			if seg > 0 {
-				if time.Since(garde) > 20*time.Second { // le mode par segments s'éteint sans rappel
-					activer(1)
-					garde = time.Now()
-				}
 				data := []byte{1, byte(len(pix))}
 				for _, q := range pix {
 					c := octets(teinter(couleurGovee(q), teinte))
 					data = append(data, c[:]...)
 				}
-				g.envoyer("razer", map[string]string{"pt": trameSegments(0xB0, data)})
+				g.image("razer", map[string]string{"pt": trameSegments(0xB0, data)})
 			} else {
 				c := octets(teinter(mul(moyenneGovee(pix), gain), teinte))
 				if c != avant {
 					avant = c
-					g.envoyer("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": 0})
+					g.image("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": 0})
 				}
 			}
 			if len(p.effets) > 1 && time.Since(debut) >= time.Duration(p.secondes[k])*time.Second {
@@ -377,4 +415,10 @@ func teinter(q px, t float64) px {
 func octets(q px) [3]byte {
 	q = mul(q, min(1, 255/max(q[0], q[1], q[2], 1)))
 	return [3]byte{octet(q[0]), octet(q[1]), octet(q[2])}
+}
+
+// lireCouleur lit #rrggbb, déjà vérifié.
+func lireCouleur(s string) (c [3]byte) {
+	fmt.Sscanf(s, "#%02x%02x%02x", &c[0], &c[1], &c[2])
+	return
 }

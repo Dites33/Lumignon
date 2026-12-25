@@ -34,7 +34,7 @@ func main() {
 	fond := len(os.Args) > 1 && os.Args[1] == "--fond"
 	fPort := filepath.Join(dossier, "adresse")
 	if b, err := os.ReadFile(fPort); err == nil {
-		if v := versionActive(string(b)); v == version {
+		if v, e := versionActive(string(b)); v == version && e == empreinte() {
 			if !fond {
 				ouvrirFenetre(string(b))
 			}
@@ -101,22 +101,22 @@ func main() {
 	})
 }
 
-// versionActive renvoie la version du Lumignon déjà lancé, ou rien.
-func versionActive(adresse string) string {
+// versionActive renvoie la version et l'empreinte du Lumignon déjà lancé, ou rien.
+func versionActive(adresse string) (string, string) {
 	if !strings.HasPrefix(adresse, "http://127.0.0.1:") {
-		return ""
+		return "", ""
 	}
 	c := http.Client{Timeout: time.Second}
 	res, err := c.Get(adresse + "api/ping")
 	if err != nil {
-		return ""
+		return "", ""
 	}
 	defer res.Body.Close()
-	var r struct{ App, Version string }
+	var r struct{ App, Version, Empreinte string }
 	if json.NewDecoder(res.Body).Decode(&r) != nil || r.App != "lumignon" {
-		return ""
+		return "", ""
 	}
-	return r.Version
+	return r.Version, r.Empreinte
 }
 
 // remplacer demande à l'autre version de se fermer et attend qu'elle ait fini.
@@ -136,7 +136,7 @@ func remplacer(adresse string) bool {
 	}
 	for range 50 {
 		time.Sleep(100 * time.Millisecond)
-		if versionActive(adresse) == "" {
+		if v, _ := versionActive(adresse); v == "" {
 			time.Sleep(300 * time.Millisecond) // elle efface son fichier d'adresse en partant
 			return true
 		}
