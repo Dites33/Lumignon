@@ -20,14 +20,21 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 - Pendant un chargement, la guirlande est en mode `color` : si on s'arrête avant le lancement, elle reste figée sur une couleur.
 - En RGBW, l'ordre des octets est blanc, rouge, vert, bleu.
 
+## Dates et compte à rebours
+
+- Un film Twinkly boucle : minuit est dans le film (`decompte`, 22 s), lancé à T-10 s, puis remplacé à T+11 s.
+- Charger un film coupe l'effet en cours : `precharger` le fait dans les dix minutes avant, puis remet l'effet.
+- À confirmer sur de vraies guirlandes : le film repart-il de sa première image quand une autre était en cours ?
+
 ## Govee
 
+- Espacer les commandes de 120 ms, et n'envoyer `B1 01` qu'une fois : le répéter pendant l'animation peut éteindre le ruban (observé par govee-lights-app).
 - API locale officielle : recherche en multicast 239.255.255.250:4001, réponses sur 4002, commandes sur 4003.
 - Couleurs par segment : commande `razer`, non documentée par Govee, donc expérimentale et réglée à 0 par défaut.
 
 ## Idées
 
+- Fondus lents, blanc réglable en kelvins, saturation, temps réel et musique, accès depuis le téléphone avec jeton (étudiés, reportés).
 - Meilleure répartition des confettis et de la disco sur le sapin (remarque de la revue design).
-- Compte à rebours du 31 décembre.
 - Onde dorée quand quelqu'un sonne, par Home Assistant.
 - Version sans PC allumé (Raspberry Pi ou module Home Assistant).

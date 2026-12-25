@@ -25,9 +25,14 @@ var (
 	soleilCache  = map[string]Jour{}
 	soleilErreur string
 	soleilRepos  time.Time // après un échec, on attend avant de redemander
-	webc         = &http.Client{Timeout: 10 * time.Second}
-	urlLibre     = "https://api.sunrise-sunset.org/v2"
-	urlCle       = "https://api.ipgeolocation.io/v3/astronomy"
+	webc         = &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(r *http.Request, via []*http.Request) error {
+		if via[0].URL.Query().Has("apiKey") || len(via) > 5 { // la clé ne doit partir nulle part ailleurs
+			return http.ErrUseLastResponse
+		}
+		return nil
+	}}
+	urlLibre = "https://api.sunrise-sunset.org/v2"
+	urlCle   = "https://api.ipgeolocation.io/v3/astronomy"
 )
 
 func cleJour(p Position, src, cle string, d time.Time) string {

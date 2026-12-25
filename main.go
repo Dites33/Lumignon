@@ -38,6 +38,8 @@ type etatApp struct {
 	Reglages    reglages       `json:"reglages"`
 	Soleil      map[string]any `json:"soleil"`
 	Agenda      []Evenement    `json:"agenda"`
+	Dates       []Evenement    `json:"dates"`     // prochaine fois de chaque date ; absente : terminée
+	Illisible   bool           `json:"illisible"` // réglages impossibles à lire : rien n'est enregistré
 	Recherche   bool           `json:"recherche"`
 	ErreurGovee string         `json:"erreurGovee"`
 	Langue      string         `json:"langue"` // langue affichée
@@ -85,6 +87,12 @@ func etatComplet() etatApp {
 	}
 	minuit := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 	e.Agenda = agenda(cfg.Regles, minuit, minuit.AddDate(0, 0, 7), s)
+	e.Dates, e.Illisible = []Evenement{}, reglagesIllisibles
+	for _, r := range cfg.Regles {
+		if x, ok := r.prochaine(now, s); r.Date != "" && ok {
+			e.Dates = append(e.Dates, x)
+		}
+	}
 	return e
 }
 
@@ -193,7 +201,7 @@ func routes() http.Handler {
 		for i := range effets {
 			ac[effets[i].ID] = ligneAccordee(effets[i].ID)
 		}
-		repondre(w, map[string]any{"effets": effets, "genres": genres, "categories": categories, "accords": ac, "version": version, "go": runtime.Version(), "claudeCode": claudeCode})
+		repondre(w, map[string]any{"effets": effets, "genres": genres, "categories": categories, "accords": ac, "segments": segmentsGovee, "version": version, "go": runtime.Version(), "claudeCode": claudeCode})
 	})
 	m.HandleFunc("GET /api/apercu", func(w http.ResponseWriter, r *http.Request) {
 		if len([]rune(r.URL.Query().Get("texte"))) > 80 {
@@ -281,6 +289,7 @@ func routes() http.Handler {
 		a.Nom, a.Genre, a.Texte = strings.TrimSpace(q.Nom), q.Genre, q.Texte
 		a.Inverser, a.Miroir, a.FaireDePlace, a.Segments = q.Inverser, q.Miroir, q.FaireDePlace, min(max(q.Segments, 0), 60)
 		a.Teinte = min(max(q.Teinte, -100), 100)
+		delete(precharges, a.ID)
 		if a.gv != nil {
 			a.gv.teinte.Store(int32(a.Teinte))
 		}
@@ -325,10 +334,29 @@ func routes() http.Handler {
 			}
 		}
 		mu.Unlock()
+		if q.Contenu.Type == "couleur" && !couleur.MatchString(q.Contenu.ID) {
+			return 400, "Couleur invalide."
+		}
 		if len(l) == 0 {
 			return 400, "Choisissez au moins une guirlande."
 		}
 		go jouer(l, q.Forcer)
+		return 0, ""
+	})
+	post("reperer", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct{ ID string }
+		if !lire(&q) {
+			return 400, illisible
+		}
+		mu.Lock()
+		a := appareilParID(q.ID)
+		mu.Unlock()
+		if a == nil {
+			return 404, "Guirlande inconnue."
+		}
+		if err := a.reperer(); err != nil {
+			return 502, err.Error()
+		}
 		return 0, ""
 	})
 	post("quitter", func(r *http.Request, lire func(any) bool) (int, string) {
@@ -357,9 +385,11 @@ func routes() http.Handler {
 		if a == nil {
 			return 404, "Guirlande inconnue."
 		}
-		a.op.Lock()
-		err := a.reglerLumiere(q.Valeur)
-		a.op.Unlock()
+		err := func() error {
+			a.op.Lock()
+			defer a.op.Unlock()
+			return a.reglerLumiere(q.Valeur)
+		}()
 		if err != nil {
 			return 502, err.Error()
 		}
@@ -401,16 +431,18 @@ func routes() http.Handler {
 		if !lire(&q) {
 			return 400, illisible
 		}
-		for i := range q.Regles {
-			if q.Regles[i].ID == "" {
-				q.Regles[i].ID = nouvelID()
-			}
-			q.Regles[i].Lumiere = min(max(q.Regles[i].Lumiere, 0), 100)
+		if err := verifierRegles(q.Regles); err != nil {
+			return 400, err.Error()
 		}
 		mu.Lock()
+		clear(precharges)
 		cfg.Regles, cfg.Pause = q.Regles, q.Pause
 		enregistrer()
 		mu.Unlock()
+		select {
+		case reveil <- struct{}{}:
+		default:
+		}
 		return 0, ""
 	})
 	post("reglages", func(r *http.Request, lire func(any) bool) (int, string) {

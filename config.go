@@ -4,13 +4,15 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sync"
 	"time"
 )
 
-const version = "1.0.0"
+const version = "1.1.0"
 
 // claudeCode : version de Claude Code qui a servi à écrire cette version.
 const claudeCode = "2.1.358"
@@ -65,6 +67,8 @@ var (
 	mu      sync.Mutex // protège cfg et l'état des appareils
 	cfg     Config
 	dossier string
+
+	reglagesIllisibles bool // le fichier existe mais n'a pas pu être lu : rien n'est enregistré
 )
 
 func nouvelID() string {
@@ -107,8 +111,11 @@ func charger() {
 	}
 	os.MkdirAll(dossier, 0o755)
 	cfg = configParDefaut()
+	reglagesIllisibles = false
 	b, err := os.ReadFile(fichierConfig())
 	if err != nil {
+		// Un antivirus peut bloquer la lecture : dans ce cas, ne surtout pas écraser les réglages.
+		reglagesIllisibles = !errors.Is(err, fs.ErrNotExist)
 		return
 	}
 	var c Config
@@ -121,11 +128,20 @@ func charger() {
 		c.Applique = map[string]applique{}
 	}
 	c.Reseaux = reseauxValides(c.Reseaux)
+	for i := range c.Regles {
+		reparerRegle(&c.Regles[i])
+	}
+	for _, a := range c.Appareils {
+		a.pilote()
+	}
 	cfg = c
 }
 
 // enregistrer écrit la configuration ; mu doit être tenu.
 func enregistrer() error {
+	if reglagesIllisibles {
+		return errors.New("Le fichier des réglages est illisible.")
+	}
 	b, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
 		return err

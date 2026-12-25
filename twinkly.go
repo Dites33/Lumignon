@@ -12,12 +12,17 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 )
 
-var httpc = &http.Client{Timeout: 60 * time.Second, CheckRedirect: sansRedirection}
+// Une guirlande débranchée est abandonnée après 3 secondes ; un envoi peut durer une minute.
+var (
+	transport = &http.Transport{DialContext: (&net.Dialer{Timeout: 3 * time.Second}).DialContext, IdleConnTimeout: 30 * time.Second}
+	httpc     = &http.Client{Timeout: 60 * time.Second, CheckRedirect: sansRedirection, Transport: transport}
+)
 
 // pause est raccourcie dans les tests.
 var pause = time.Second
@@ -31,11 +36,15 @@ type twinkly struct {
 	pret   bool // disposition des LED déjà lue
 	jeton  string
 	expire time.Time
+
+	touche, efface bool // le dernier préchargement a coupé l'effet, ou vidé la mémoire
 }
 
 var (
 	errSession = errors.New("Une autre application a pris la main sur la guirlande. Fermez l'appli Twinkly, puis réessayez.")
 	errAbsente = errors.New("La guirlande ne répond pas.")
+
+	errTropPetite = errors.New("La mémoire de la guirlande est trop petite pour tous ces effets.")
 )
 
 func (d *twinkly) url(p string) string { return "http://" + d.ip + "/xled/v1/" + p }
@@ -149,7 +158,7 @@ func sonder(ip string) *Appareil {
 		MAC    string `json:"mac"`
 		UUID   string `json:"uuid"`
 	}
-	c := &http.Client{Timeout: 2500 * time.Millisecond, CheckRedirect: sansRedirection}
+	c := &http.Client{Timeout: 2500 * time.Millisecond, CheckRedirect: sansRedirection, Transport: transport}
 	res, err := c.Get(d.url("gestalt"))
 	if err != nil {
 		return nil
@@ -276,10 +285,11 @@ func uuid4() string {
 }
 
 // signature change dès que le rendu de l'effet changerait.
-func (d *twinkly) signature(a *Appareil, e *effet, fps int) string {
-	texte := ""
+func (d *twinkly) signature(a *Appareil, e *effet, texte string, fps int) string {
 	if e.ID == "rideau/texte" {
-		texte = texteNormalise(a.Texte)
+		texte = texteNormalise(texte)
+	} else {
+		texte = ""
 	}
 	c, _ := json.Marshal(d.coords)
 	h := sha1.Sum([]byte(fmt.Sprint(versionRendu, e.ID, fps, a.Genre, a.Inverser, a.Miroir, texte, d.rgbw, d.source, string(c))))
@@ -289,8 +299,10 @@ func (d *twinkly) signature(a *Appareil, e *effet, fps int) string {
 // versionRendu : à augmenter quand le calcul d'un effet change.
 const versionRendu = 1
 
-func (d *twinkly) envoyerFilm(a *Appareil, e *effet, f forme, fps int) (filmTw, error) {
-	bin, nb := film(e, f, a.Texte, d.rgbw, 1, fps)
+func (d *twinkly) envoyerFilm(a *Appareil, v filmVoulu, f forme, fps int) (filmTw, error) {
+	e := v.e
+	d.touche = true
+	bin, nb := film(e, f, v.texte, d.rgbw, 1, fps)
 	desc := "rgb_raw"
 	if d.rgbw {
 		desc = "rgbw_raw"
@@ -327,8 +339,50 @@ func (d *twinkly) envoyerFilm(a *Appareil, e *effet, f forme, fps int) (filmTw, 
 	return filmTw{}, err
 }
 
+// prep : comment remplir la mémoire de la guirlande.
+type prep struct {
+	forcer bool // l'utilisateur accepte d'effacer les effets des autres
+	pret   bool // ne rien envoyer : refuser s'il manque un film
+	avance bool // la réserve compte autant que l'effet en cours
+}
+
+// filmVoulu : un effet, avec son texte s'il en affiche un.
+type filmVoulu struct {
+	e     *effet
+	texte string
+}
+
+func filmsVoulus(l ...piste) []filmVoulu {
+	var out []filmVoulu
+	for _, p := range l {
+		for _, e := range p.effets {
+			if v := voulirFilm(e, p.texte); !slices.Contains(out, v) {
+				out = append(out, v)
+			}
+		}
+	}
+	return out
+}
+
+func voulirFilm(e *effet, texte string) filmVoulu {
+	if e.ID != "rideau/texte" {
+		texte = ""
+	}
+	return filmVoulu{e, texte}
+}
+
 // preparer met les effets dans la guirlande et renvoie la fonction qui les lance.
-func (d *twinkly) preparer(a *Appareil, p piste, forcer bool) (func() error, error) {
+// La réserve est chargée sans être lancée, pour qu'une date puisse démarrer à la seconde.
+func (d *twinkly) preparer(a *Appareil, p piste, reserve []piste, o prep) (func() error, error) {
+	if p.couleur != "" {
+		c := lireCouleur(p.couleur)
+		return func() error {
+			if err := d.appel("POST", "led/color", map[string]int{"red": int(c[0]), "green": int(c[1]), "blue": int(c[2])}, nil); err != nil {
+				return err
+			}
+			return d.appel("POST", "led/mode", map[string]string{"mode": "color"}, nil)
+		}, nil
+	}
 	if err := d.lireDisposition(a); err != nil {
 		return nil, err
 	}
@@ -349,71 +403,90 @@ func (d *twinkly) preparer(a *Appareil, p piste, forcer bool) (func() error, err
 			a.maj(func() { delete(a.Films, sig) })
 		}
 	}
-	choisis := map[*effet]filmTw{}
-	var manquants []*effet
-	besoin := 0
-	trier := func() {
-		manquants, besoin = nil, 0
-		vus := map[*effet]bool{}
-		for _, e := range p.effets {
-			if vus[e] {
-				continue
-			}
-			vus[e] = true
+	choisis := map[filmVoulu]filmTw{}
+	// trier retrouve les films déjà présents ; il renvoie les autres et le nombre d'images à envoyer.
+	trier := func(l []filmVoulu) (manquants []filmVoulu, besoin int) {
+		for _, v := range l {
 			trouve := false
-			for fps := e.FPS; fps >= 6 && !trouve; fps-- {
-				if uid, ok := a.Films[d.signature(a, e, fps)]; ok {
-					choisis[e], trouve = presents[normeID(uid)], true
+			for fps := v.e.FPS; fps >= 6 && !trouve; fps-- {
+				if uid, ok := a.Films[d.signature(a, v.e, v.texte, fps)]; ok {
+					choisis[v], trouve = presents[normeID(uid)], true
 				}
 			}
 			if !trouve {
-				manquants = append(manquants, e)
-				besoin += int(math.Round(e.duree(a.Texte, f) * float64(e.FPS)))
+				manquants = append(manquants, v)
+				besoin += int(math.Round(v.e.duree(v.texte, f) * float64(v.e.FPS)))
 			}
 		}
+		return
 	}
-	trier()
+	voulus, apres := filmsVoulus(p), filmsVoulus(reserve...)
+	if o.avance {
+		voulus, apres = filmsVoulus(append([]piste{p}, reserve...)...), nil
+	}
+	manquants, besoin := trier(voulus)
+	if o.pret && len(manquants) > 0 {
+		return nil, errPasPret
+	}
 	if len(manquants) > 0 && (len(m.Films)+len(manquants) > 16 || besoin > m.Libre) && len(m.Films) > 0 {
 		autres := len(m.Films) - len(connus)
-		if autres > 0 && !forcer && !a.FaireDePlace {
+		if autres > 0 && !o.forcer && !a.FaireDePlace {
 			return nil, errMemoire{autres, len(m.Films)}
 		}
 		a.etape("Libération de la mémoire")
 		if err := d.appel("POST", "led/mode", map[string]string{"mode": "color"}, nil); err != nil {
 			return nil, err
 		}
+		d.touche, d.efface = true, true
 		d.appel("DELETE", "playlist", nil, nil)
 		if err := d.appel("DELETE", "movies", nil, nil); err != nil {
 			return nil, err
 		}
 		a.maj(func() { a.Films = map[string]string{} })
-		choisis = map[*effet]filmTw{}
-		trier()
+		choisis, presents = map[filmVoulu]filmTw{}, map[string]filmTw{}
 		if m, err = d.films(); err != nil {
 			return nil, err
 		}
+		manquants, besoin = trier(voulus)
+		// Trop peu de place pour tout : l'effet en cours et le début de la réserve passent d'abord.
+		for o.avance && len(voulus) > len(p.effets)+1 && (len(voulus) > 16 || 2*m.Libre < besoin) {
+			voulus = voulus[:len(voulus)-1]
+			manquants, besoin = trier(voulus)
+		}
+	}
+	envoyer := func(l []filmVoulu, facteur float64) (dernier error) {
+		for i, v := range l {
+			fps := int(math.Floor(float64(v.e.FPS)*facteur + 1e-9))
+			if fps < 6 {
+				dernier = errTropPetite
+				continue
+			}
+			a.etape(fmt.Sprintf("%s (%d/%d)", v.e.Nom, i+1, len(l)))
+			x, err := d.envoyerFilm(a, v, f, fps)
+			if err != nil {
+				dernier = err
+				if err == errAbsente {
+					break
+				}
+				continue // un effet raté n'empêche pas les autres
+			}
+			choisis[v] = x
+			sig := d.signature(a, v.e, v.texte, fps)
+			a.maj(func() { a.Films[sig] = x.UniqueID; enregistrer() })
+		}
+		return
 	}
 	// S'il manque de la mémoire, tous les effets perdent un peu de fluidité plutôt qu'un seul.
-	facteur := math.Min(1, float64(m.Libre)/math.Max(1, float64(besoin)))
-	var dernier error
-	for i, e := range manquants {
-		fps := int(math.Floor(float64(e.FPS)*facteur + 1e-9))
-		if fps < 6 {
-			dernier = errors.New("La mémoire de la guirlande est trop petite pour tous ces effets.")
-			continue
-		}
-		a.etape(fmt.Sprintf("%s (%d/%d)", e.Nom, i+1, len(manquants)))
-		x, err := d.envoyerFilm(a, e, f, fps)
-		if err != nil {
-			dernier = err
-			if err == errAbsente {
-				break
+	dernier := envoyer(manquants, math.Min(1, float64(m.Libre)/math.Max(1, float64(besoin))))
+	if len(apres) > 0 && dernier == nil { // la réserve n'est chargée ici que si elle tient sans rien effacer
+		if reste, images := trier(apres); len(reste) > 0 {
+			if m, err := d.films(); err == nil && len(m.Films)+len(reste) <= 16 && images <= m.Libre {
+				envoyer(reste, 1)
 			}
-			continue // un effet raté n'empêche pas les autres
 		}
-		choisis[e] = x
-		sig := d.signature(a, e, fps)
-		a.maj(func() { a.Films[sig] = x.UniqueID; enregistrer() })
+	}
+	if len(p.effets) == 0 { // préchargement sans effet en cours
+		return nil, dernier
 	}
 	type entree struct {
 		UniqueID string `json:"unique_id"`
@@ -422,7 +495,7 @@ func (d *twinkly) preparer(a *Appareil, p piste, forcer bool) (func() error, err
 	var entrees []entree
 	var premier filmTw
 	for i, e := range p.effets {
-		x, ok := choisis[e]
+		x, ok := choisis[voulirFilm(e, p.texte)]
 		if !ok {
 			if len(entrees) > 0 { // on garde la synchronisation avec les autres guirlandes
 				entrees[len(entrees)-1].Duree += p.secondes[i]
@@ -441,6 +514,9 @@ func (d *twinkly) preparer(a *Appareil, p piste, forcer bool) (func() error, err
 		return nil, dernier
 	}
 	a.etape("Prêt")
+	if !o.avance {
+		dernier = nil // une playlist joue ce qui a pu être chargé
+	}
 	return func() error {
 		if len(entrees) == 1 {
 			if err := d.appel("POST", "movies/current", map[string]int{"id": premier.ID}, nil); err != nil {
@@ -453,7 +529,60 @@ func (d *twinkly) preparer(a *Appareil, p piste, forcer bool) (func() error, err
 			return err
 		}
 		return d.appel("POST", "led/mode", map[string]string{"mode": "playlist"}, nil)
-	}, nil
+	}, dernier
+}
+
+// precharger met les films d'une date dans la guirlande, puis remet ce qu'elle faisait.
+// Le chargement coupe l'effet en cours : il a donc lieu bien avant l'heure.
+func (d *twinkly) precharger(a *Appareil, reserve []piste) error {
+	a.op.Lock()
+	defer a.op.Unlock()
+	defer a.etape("")
+	var avant, film struct {
+		Mode string `json:"mode"`
+		ID   int    `json:"id"`
+	}
+	if err := d.appel("GET", "led/mode", nil, &avant); err != nil {
+		return err
+	}
+	connu := avant.Mode == "movie" && d.appel("GET", "movies/current", nil, &film) == nil
+	var p piste
+	mu.Lock()
+	if (avant.Mode == "movie" || avant.Mode == "playlist") && a.Joue.Type != "" {
+		p, _ = preparerPiste(a, a.Joue)
+		if p.texte = a.texteJoue; p.texte == "" {
+			p.texte = a.Texte
+		}
+	}
+	mu.Unlock()
+	d.touche, d.efface = false, false
+	lancer, err := d.preparer(a, p, reserve, prep{avance: true})
+	if !d.touche {
+		var em errMemoire
+		if errors.As(err, &em) {
+			a.maj(func() { a.Erreur, a.Code = err.Error(), "memoire" })
+		}
+		return err
+	}
+	if d.efface && lancer == nil && (avant.Mode == "movie" || avant.Mode == "playlist") && len(reserve) > 0 {
+		// L'effet en cours est introuvable, sa playlist a pu être supprimée : jouer déjà celui de la date.
+		lancer, _ = d.preparer(a, reserve[len(reserve)-1], nil, prep{pret: true})
+		if lancer == nil {
+			avant.Mode = "off"
+		}
+	}
+	switch {
+	case d.efface && lancer != nil:
+		lancer()
+	case connu && !d.efface:
+		d.appel("POST", "movies/current", map[string]int{"id": film.ID}, nil)
+		fallthrough
+	default:
+		if avant.Mode != "" {
+			d.appel("POST", "led/mode", map[string]string{"mode": avant.Mode}, nil)
+		}
+	}
+	return err
 }
 
 // --- Détection ---

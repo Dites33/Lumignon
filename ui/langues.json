@@ -779,11 +779,6 @@
 "Speichern",
 "Guardar"
 ],
-"Lumignon doit rester ouvert, même réduit près de l’horloge, et le PC allumé. Si deux horaires se croisent, le premier de la liste l’emporte.": [
-"Lumignon must keep running, even just near the clock, and the PC must stay on. If two schedules overlap, the first in the list wins.",
-"Lumignon muss laufen, auch wenn nur neben der Uhr, und der PC eingeschaltet sein. Überschneiden sich zwei Zeitpläne, gilt der erste in der Liste.",
-"Lumignon debe seguir abierto, aunque solo sea junto al reloj, y el PC encendido. Si dos horarios se solapan, prevalece el primero de la lista."
-],
 "Choisissez au moins un jour.": [
 "Choose at least one day.",
 "Wählen Sie mindestens einen Tag.",
@@ -2058,5 +2053,155 @@
 "Tree",
 "Baum",
 "Árbol"
+],
+"Compte à rebours": [
+"Countdown",
+"Countdown",
+"Cuenta atrás"
+],
+"Dix secondes, puis le bouquet": [
+"Ten seconds, then the finale",
+"Zehn Sekunden, dann das Finale",
+"Diez segundos y el gran final"
+],
+"L'effet n'est pas encore dans la guirlande.": [
+"The effect is not in the lights yet.",
+"Der Effekt ist noch nicht in der Lichterkette.",
+"El efecto aún no está en la guirnalda."
+],
+"Le fichier des réglages est illisible.": [
+"The settings file cannot be read.",
+"Die Einstellungsdatei ist nicht lesbar.",
+"El archivo de ajustes no se puede leer."
+],
+"Date invalide.": [
+"Invalid date.",
+"Ungültiges Datum.",
+"Fecha no válida."
+],
+"Heure invalide.": [
+"Invalid time.",
+"Ungültige Uhrzeit.",
+"Hora no válida."
+],
+"Couleur unie": [
+"Solid colour",
+"Einzelne Farbe",
+"Color único"
+],
+"Afficher cette couleur": [
+"Show this colour",
+"Diese Farbe anzeigen",
+"Mostrar este color"
+],
+"Repérer cette guirlande": [
+"Find these lights",
+"Diese Lichterkette finden",
+"Localizar esta guirnalda"
+],
+"Sa lumière baisse et remonte trois fois.": [
+"The light dims and comes back three times.",
+"Das Licht wird dreimal dunkler und wieder heller.",
+"Su luz baja y vuelve a subir tres veces."
+],
+"Repérer": [
+"Find",
+"Finden",
+"Localizar"
+],
+"Valeur observée sur ce modèle : {0}.": [
+"Value seen on this model: {0}.",
+"Bei diesem Modell beobachteter Wert: {0}.",
+"Valor observado en este modelo: {0}."
+],
+"Le fichier des réglages existe mais Windows refuse sa lecture. Rien ne sera enregistré. Quittez Lumignon puis relancez-le.": [
+"The settings file exists but Windows refuses to read it. Nothing will be saved. Quit Lumignon, then start it again.",
+"Die Einstellungsdatei ist vorhanden, aber Windows verweigert das Lesen. Es wird nichts gespeichert. Beenden Sie Lumignon und starten Sie es neu.",
+"El archivo de ajustes existe, pero Windows impide leerlo. No se guardará nada. Cierre Lumignon y vuelva a abrirlo."
+],
+"Terminé": [
+"Finished",
+"Beendet",
+"Terminado"
+],
+"BONNE ANNEE": [
+"HAPPY NEW YEAR",
+"FROHES NEUES JAHR",
+"FELIZ AÑO NUEVO"
+],
+"JOYEUX ANNIVERSAIRE": [
+"HAPPY BIRTHDAY",
+"ALLES GUTE ZUM GEBURTSTAG",
+"FELIZ CUMPLEAÑOS"
+],
+"Nouvel An": [
+"New Year",
+"Neujahr",
+"Año Nuevo"
+],
+"Noël": [
+"Christmas",
+"Weihnachten",
+"Navidad"
+],
+"Anniversaire": [
+"Birthday",
+"Geburtstag",
+"Cumpleaños"
+],
+"À venir": [
+"Coming up",
+"Demnächst",
+"Próximamente"
+],
+"Dates": [
+"Dates",
+"Termine",
+"Fechas"
+],
+"Chaque semaine": [
+"Every week",
+"Jede Woche",
+"Cada semana"
+],
+"Jours": [
+"Days",
+"Tage",
+"Días"
+],
+"Date": [
+"Date",
+"Datum",
+"Fecha"
+],
+"Chaque année": [
+"Every year",
+"Jedes Jahr",
+"Cada año"
+],
+"Il commence dix secondes avant l’heure de début, sur toutes les guirlandes choisies, et finit par un bouquet.": [
+"It starts ten seconds before the start time, on all the chosen lights, and ends with a finale.",
+"Er beginnt zehn Sekunden vor der Startzeit auf allen gewählten Lichterketten und endet mit einem Finale.",
+"Empieza diez segundos antes de la hora de inicio, en todas las guirnaldas elegidas, y acaba con un gran final."
+],
+"Pour cette date seulement, avec l’effet « Texte ».": [
+"For this date only, with the “Text” effect.",
+"Nur für dieses Datum, mit dem Effekt „Text“.",
+"Solo para esta fecha, con el efecto «Texto»."
+],
+"Première fois :": [
+"First time:",
+"Erstes Mal:",
+"Primera vez:"
+],
+"Cette date est passée.": [
+"This date is in the past.",
+"Dieses Datum ist vorbei.",
+"Esta fecha ya ha pasado."
+],
+"Lumignon doit rester ouvert, même réduit près de l’horloge, et le PC allumé, sans mise en veille. Une date passe avant les jours de la semaine. Entre deux dates, la dernière commencée l’emporte ; entre deux horaires, le premier de la liste.": [
+"Lumignon must stay open, even minimised near the clock, and the PC must stay on and awake. A date takes priority over days of the week. Between two dates, the last one to start wins; between two schedules, the first in the list.",
+"Lumignon muss geöffnet bleiben, auch minimiert neben der Uhr, und der PC muss an und wach sein. Ein Datum hat Vorrang vor Wochentagen. Bei zwei Daten gilt das zuletzt begonnene, bei zwei Zeitplänen der erste der Liste.",
+"Lumignon debe seguir abierto, aunque esté junto al reloj, y el PC encendido y sin suspenderse. Una fecha tiene prioridad sobre los días de la semana. Entre dos fechas gana la última en empezar; entre dos horarios, el primero de la lista."
 ]
 }

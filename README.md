@@ -39,6 +39,8 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 - **Accords** : l'effet choisi pour une guirlande peut entraîner celui du même thème sur les autres.
 - **Playlists** : chaque étape associe un effet par type de guirlande ; toutes changent en même temps.
 - **Horaires** : jours de la semaine, plusieurs plages par jour (arrêt puis reprise), heure fixe, lever ou coucher du soleil avec décalage.
+- **Dates** : lancer un effet à une date et une heure précises, une fois ou chaque année (Nouvel An, Noël, anniversaire), avec un texte propre à la date et, au choix, un compte à rebours de dix secondes. Une date passe avant les jours de la semaine.
+- **Couleur unie** au choix, et bouton **Repérer** pour reconnaître une guirlande.
 - **Langues** : français, anglais, allemand et espagnol, au choix dans les réglages ou selon la langue de Windows.
 - **Apparence** : clair, sombre ou comme le système, six thèmes et des thèmes personnels.
 
@@ -47,7 +49,9 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 - Un effet Twinkly est enregistré dans la guirlande : il continue quand l'application est fermée.
 - Une lampe Govee est animée en direct par Lumignon. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation ; fermer la fenêtre ne l'arrête pas, il continue près de l'horloge. « Contrôle LAN » doit être activé dans l'appli Govee Home.
 - Les blancs et les teintes chaudes varient d'un modèle Govee à l'autre : le curseur « Teinte », dans les réglages de la lampe, les corrige en direct.
-- Les horaires ont besoin que Lumignon tourne (icône près de l'horloge) et que le PC soit allumé.
+- Les horaires et les dates ont besoin que Lumignon tourne (icône près de l'horloge) et que le PC soit allumé, sans mise en veille.
+- Dans les dix minutes avant une date, Lumignon met les effets dans les guirlandes Twinkly : l'effet en cours peut se couper un moment, puis il reprend. Créez la date au moins dix minutes avant l'heure.
+- L'heure est celle de Windows.
 - Une guirlande Twinkly n'accepte qu'une session à la fois : fermez l'appli Twinkly pendant un chargement.
 - Une guirlande Twinkly garde 16 effets au plus. Lumignon demande avant d'effacer des effets qu'il n'a pas créés.
 
@@ -86,7 +90,7 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | Fichier | Rôle |
 |---|---|
 | `catalogue.go` | Liste des effets, types de guirlande, accords |
-| `effets_arbre.go`, `effets_rideau.go`, `effets_ligne.go` | Calcul des effets |
+| `effets_arbre.go`, `effets_rideau.go`, `effets_ligne.go`, `effets_decompte.go` | Calcul des effets |
 | `rendu.go` | Outils de calcul, position des LED, films |
 | `appareil.go` | Guirlandes connues, lancement simultané |
 | `twinkly.go`, `govee.go` | Protocoles et détection |
@@ -100,3 +104,7 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 | `php/twinkly-magie.php` | Script d'origine, référence du rendu |
 
 Données solaires : [Sunrise-Sunset.org](https://sunrise-sunset.org/). Recherche de villes : [Open-Meteo](https://open-meteo.com/).
+
+## Merci
+
+Idées et observations reprises de [govee-lights-app](https://github.com/SaarthurR/govee-lights-app) (nombres de segments, espacement des commandes, repérage), [twinklyjs](https://github.com/twinklyjs/twinklyjs), [twinkly-web](https://github.com/twinklyjs/twinkly-web) et [xled-docs](https://github.com/xled/xled-docs), tous sous licence MIT. Aucun code n'en est copié.
