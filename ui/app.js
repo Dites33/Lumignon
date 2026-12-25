@@ -4,6 +4,32 @@ let choixApp = null, choixPl = null, choixRegle = null, brouillon = null, filtre
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const sans = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// --- Langues : le français est la clé, langues.json donne l'anglais, l'allemand et l'espagnol ---
+let MOTS = {}, MODELES_MOTS = [], C0 = null;
+const LANGUES = [['fr', 'Français', 'fr-FR'], ['en', 'English', 'en-GB'], ['de', 'Deutsch', 'de-DE'], ['es', 'Español', 'es-ES']];
+const langue = () => E?.langue || (LANGUES.find(l => navigator.language.startsWith(l[0])) || LANGUES[1])[0];
+const regional = () => LANGUES.find(l => l[0] === langue())[2];
+function tr(s, ...v) { // tr('texte') ou tr`texte ${valeur}`
+  const k = typeof s === 'string' ? s : s.reduce((a, x, i) => a + (i ? `{${i - 1}}` : '') + x, '');
+  return (MOTS[k]?.[LANGUES.findIndex(l => l[0] === langue()) - 1] ?? k.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')).replace(/\{(\d)\}/g, (x, i) => v[i] ?? x);
+}
+function trs(s) { // message du moteur, toujours écrit en français
+  if (!s || MOTS[s]) return s ? tr(s) : '';
+  const p = s.match(/^(.+)( \(\d+\/\d+\))$/); if (p && MOTS[p[1]]) return tr(p[1]) + p[2];
+  for (const [k, re] of MODELES_MOTS) { const m = s.match(re); if (m) return tr(k).replace(/\{(\d)\}/g, (_, i) => trs(m[+i + 1])); }
+  return s;
+}
+async function chargerMots() {
+  MOTS = await (await fetch('langues.json')).json();
+  MODELES_MOTS = Object.keys(MOTS).filter(k => k.includes('{0}') && !k.startsWith('{0}')).sort((a, b) => b.length - a.length).map(k => [k, new RegExp('^' + k.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '(.*)') + '$', 's')]);
+}
+function traduireCatalogue() {
+  document.documentElement.lang = langue();
+  C = {...C0, genres: C0.genres.map(g => ({...g, nom: tr(g.nom)})), categories: C0.categories.map(c => tr(c)),
+    effets: C0.effets.map(e => ({...e, nom: tr(e.nom), description: tr(e.description), categorie: tr(e.categorie)}))};
+}
+// Les playlists fournies suivent la langue tant qu'on ne les a pas renommées.
+const nomPl = p => !p ? '' : ['noel', 'doux', 'waouh', 'voyage'].includes(p.id) && MOTS[p.nom] ? tr(p.nom) : p.nom;
 const memo = {lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }};
 let avec = new Set(memo.lire('avec', []));
 
@@ -17,6 +43,7 @@ const I = {
   ecran: '<rect x="3.500" y="5" width="17" height="11" rx="2"/><path d="M9 20h6M12 16v4"/>', poubelle: '<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7"/>',
   haut: '<path d="m7 14 5-5 5 5"/>', bas: '<path d="m7 10 5 5 5-5"/>', jouer: '<path d="M8 5.500v13l10.500-6.500z"/>', lieu: '<path d="M12 21c5-5 7-8 7-11a7 7 0 1 0-14 0c0 3 2 6 7 11z"/><circle cx="12" cy="10" r="2.500"/>',
   info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.800h.01"/>',
+  langue: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
   palette: '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 1.800-1 1.300-2-.8-1.700.2-3 2-3h2c2 0 3.200-1.300 3.200-3.500 0-5-4-8.500-8.500-8.500z"/><path d="M8 11h.01M11 7.500h.01M15.500 8.500h.01"/>',
   reseau: '<path d="M4 10a11.500 11.500 0 0 1 16 0M7 13.500a7 7 0 0 1 10 0"/><path d="M12 17.500h.01"/>', fenetre: '<rect x="3.500" y="5" width="17" height="14" rx="2.500"/><path d="M3.500 9.500h17"/>',
 };
@@ -26,7 +53,7 @@ const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}<
 async function api(route, corps) {
   const r = await fetch('/api/' + route, corps === undefined ? {} : {method: 'POST', headers: {'X-Lumignon': '1'}, body: JSON.stringify(corps)});
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.erreur || 'Lumignon ne répond pas.');
+  if (!r.ok) throw new Error(j.erreur ? trs(j.erreur) : tr('Lumignon ne répond pas.'));
   return j;
 }
 // Remplace l'état reçu sans changer les objets déjà affichés : un écran ouvert garde ses références.
@@ -38,7 +65,8 @@ function recevoir(n, sondage) {
     if (enregistrement) n.playlists = E.playlists; else garder('playlists');
     if (sondage) n.reglages = E.reglages;
   }
-  E = n;
+  const avant = E && langue(); E = n;
+  if (C0 && avant !== langue()) traduireCatalogue();
 }
 async function faire(route, corps, {tout = true} = {}) {
   try { recevoir(await api(route, corps)); tout ? rendre() : vivant(); relancer(); return true; }
@@ -63,7 +91,7 @@ const structure = () => JSON.stringify([E.appareils.map(a => [a.id, a.nom, a.gen
 const effet = id => C.effets.find(e => e.id === id);
 const nomGenre = g => C.genres.find(x => x.id === g)?.nom || g;
 const app = id => E.appareils.find(a => a.id === id);
-const heure = d => new Date(d).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+const heure = d => new Date(d).toLocaleTimeString(regional(), {hour: '2-digit', minute: '2-digit'});
 function effetsDe(contenu, a) { // ce que joue réellement cette guirlande
   if (!contenu?.id) return [];
   if (contenu.type === 'effet') return [C.accords[contenu.id]?.[a.genre]].filter(Boolean);
@@ -71,15 +99,15 @@ function effetsDe(contenu, a) { // ce que joue réellement cette guirlande
 }
 function nomContenu(c, a) {
   if (!c?.id) return '';
-  if (c.type === 'playlist') return E.playlists.find(p => p.id === c.id)?.nom || 'Playlist supprimée';
+  if (c.type === 'playlist') { const p = E.playlists.find(p => p.id === c.id); return p ? nomPl(p) : tr('Playlist supprimée'); }
   return effet(a ? effetsDe(c, a)[0] : c.id)?.nom || '';
 }
 function etatTexte(a) {
-  if (a.etape) return a.etape;
-  if (a.erreur) return a.code === 'memoire' ? 'Mémoire pleine' : 'Problème';
-  if (!a.enLigne) return E.recherche ? 'Recherche…' : 'Hors ligne';
-  if (!a.allume) return 'Éteinte';
-  return nomContenu(a.joue, a) || 'Allumée';
+  if (a.etape) return trs(a.etape);
+  if (a.erreur) return a.code === 'memoire' ? tr('Mémoire pleine') : tr('Problème');
+  if (!a.enLigne) return E.recherche ? tr('Recherche…') : tr('Hors ligne');
+  if (!a.allume) return tr('Éteinte');
+  return nomContenu(a.joue, a) || tr('Allumée');
 }
 const classePt = a => a.etape ? 'occ' : a.erreur ? 'err' : a.enLigne && a.allume ? 'on' : '';
 const inter = (id, on, nom) => `<span class="inter"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} aria-label="${esc(nom)}"><i></i></span>`;
@@ -94,7 +122,7 @@ function dialogue(html, large) {
 $('#dialogue').addEventListener('click', e => { if (e.target.id === 'dialogue') e.target.close(); });
 function confirmer(titre, texte, bouton) {
   return new Promise(ok => {
-    const d = dialogue(`<h2>${esc(titre)}</h2><p>${esc(texte)}</p><div class="actions"><button class="btn" data-fermer>Annuler</button><button class="btn danger" id="oui">${esc(bouton)}</button></div>`);
+    const d = dialogue(`<h2>${esc(titre)}</h2><p>${esc(texte)}</p><div class="actions"><button class="btn" data-fermer>${tr('Annuler')}</button><button class="btn danger" id="oui">${esc(bouton)}</button></div>`);
     let r = false; $('#oui').onclick = () => { r = true; d.close(); }; d.addEventListener('close', () => ok(r), {once: true});
   });
 }
@@ -104,34 +132,34 @@ function rendre() {
   const page = $('#page'), haut = page.scrollTop, cle = [vue, onglet, section, choixApp, choixPl, choixRegle].join();
   appliquerTheme(E.reglages.apparence); decor();
   $('#rail').innerHTML = `<img class="logo" src="logo.svg" alt="Lumignon">` +
-    [['guirlandes', 'guirlande', 'Guirlandes'], ['playlists', 'playlists', 'Playlists'], ['programme', 'horloge', 'Horaires']].map(([v, i, n]) =>
+    [['guirlandes', 'guirlande', tr('Guirlandes')], ['playlists', 'playlists', tr('Playlists')], ['programme', 'horloge', tr('Horaires')]].map(([v, i, n]) =>
       `<button data-v="${v}" ${vue === v ? 'aria-current="page"' : ''}>${ico(i)}${n}</button>`).join('') +
-    `<span class="vide"></span><button data-v="reglages" ${vue === 'reglages' ? 'aria-current="page"' : ''}>${ico('reglages')}Réglages</button>`;
+    `<span class="vide"></span><button data-v="reglages" ${vue === 'reglages' ? 'aria-current="page"' : ''}>${ico('reglages')}${tr('Réglages')}</button>`;
   $$('#rail [data-v]').forEach(b => b.onclick = () => aller(b.dataset.v));
   ({guirlandes: vueGuirlandes, playlists: vuePlaylists, programme: vueProgramme, reglages: vueReglages})[vue]();
   barre(); animer(); vivant();
   page.scrollTop = rendre.cle === cle ? haut : 0; rendre.cle = cle;
 }
 async function aller(v) {
-  if (brouillon?.modifie && v !== 'programme' && !await confirmer('Quitter sans enregistrer ?', 'Les changements de cet horaire seront perdus.', 'Quitter')) return;
+  if (brouillon?.modifie && v !== 'programme' && !await confirmer(tr('Quitter sans enregistrer ?'), tr('Les changements de cet horaire seront perdus.'), tr('Quitter'))) return;
   if (v !== 'programme') brouillon = null;
   vue = v; filtre = ''; rendre();
 }
 function barre() {
-  const fil = {guirlandes: ['Guirlandes', app(choixApp)?.nom], playlists: ['Playlists', E.playlists.find(p => p.id === choixPl)?.nom],
-    programme: ['Horaires', brouillon?.nom], reglages: ['Réglages', SECTIONS.find(s => s[0] === section)[1]]}[vue];
+  const fil = {guirlandes: [tr('Guirlandes'), app(choixApp)?.nom], playlists: [tr('Playlists'), nomPl(E.playlists.find(p => p.id === choixPl))],
+    programme: [tr('Horaires'), brouillon?.nom], reglages: [tr('Réglages'), tr(SECTIONS.find(s => s[0] === section)[1])]}[vue];
   const now = Date.now(), suite = E.agenda.filter(e => new Date(e.fin) > now)[0];
-  const p = E.pause ? 'Horaires en pause' : !suite ? '' : new Date(suite.debut) <= now ? `${suite.nom} jusqu’à ${heure(suite.fin)}` : `${suite.nom}, ${quand(suite.debut)}`;
+  const p = E.pause ? tr('Horaires en pause') : !suite ? '' : new Date(suite.debut) <= now ? tr`${suite.nom} jusqu’à ${heure(suite.fin)}` : `${suite.nom}, ${quand(suite.debut)}`;
   const cherche = vue === 'guirlandes' && choixApp && onglet === 'effets';
   $('#barre').innerHTML = `<div class="fil">${fil[0]}${fil[1] ? ` / <b>${esc(fil[1])}</b>` : ''}</div>` +
     (p ? `<button class="pastille" id="vers">${ico('horloge')}${esc(p)}</button>` : '') +
-    (cherche ? `<label class="recherche">${ico('loupe')}<input type="search" id="q" placeholder="Rechercher un effet" aria-label="Rechercher un effet" value="${esc(filtre)}"></label>` : '');
+    (cherche ? `<label class="recherche">${ico('loupe')}<input type="search" id="q" placeholder="${tr('Rechercher un effet')}" aria-label="${tr('Rechercher un effet')}" value="${esc(filtre)}"></label>` : '');
   if ($('#vers')) $('#vers').onclick = () => aller('programme');
   if (cherche) $('#q').oninput = e => { filtre = e.target.value; contenuOnglet(app(choixApp)); animer(); vivant(); };
 }
 function quand(d) {
   const x = new Date(d), n = new Date(), j = Math.round((new Date(x).setHours(0, 0, 0, 0) - new Date(n).setHours(0, 0, 0, 0)) / 864e5);
-  return (j <= 0 ? '' : j === 1 ? 'demain à ' : x.toLocaleDateString('fr-FR', {weekday: 'long'}) + ' à ') + heure(d);
+  return j <= 0 ? heure(d) : j === 1 ? tr`demain à ${heure(d)}` : tr`${x.toLocaleDateString(regional(), {weekday: 'long'})} à ${heure(d)}`;
 }
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && $('#q')) { e.preventDefault(); $('#q').focus(); } });
 
@@ -139,27 +167,27 @@ addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLower
 function vueGuirlandes() {
   if (!app(choixApp)) choixApp = (E.appareils.find(a => a.genre === 'arbre') || E.appareils[0])?.id || null;
   const pan = $('#panneau');
-  pan.innerHTML = `<div class="ptete"><h1>Guirlandes</h1><button class="rond" id="plus" title="Ajouter par adresse" aria-label="Ajouter par adresse">${ico('plus')}</button>
-    <button class="rond" id="cher" title="Chercher sur le réseau" aria-label="Chercher sur le réseau">${ico('tour')}</button></div><div class="liste">` +
+  pan.innerHTML = `<div class="ptete"><h1>${tr('Guirlandes')}</h1><button class="rond" id="plus" title="${tr('Ajouter par adresse')}" aria-label="${tr('Ajouter par adresse')}">${ico('plus')}</button>
+    <button class="rond" id="cher" title="${tr('Chercher sur le réseau')}" aria-label="${tr('Chercher sur le réseau')}">${ico('tour')}</button></div><div class="liste">` +
     C.genres.map(g => { const l = E.appareils.filter(a => a.genre === g.id); return !l.length ? '' : `<h2>${esc(g.nom)}</h2>` + l.map(a =>
       `<button class="ligne" data-id="${esc(a.id)}" ${a.id === choixApp ? 'aria-current="true"' : ''}><canvas class="mini" data-ap="" data-mini aria-hidden="true"></canvas><span class="t"><b>${esc(a.nom)}</b><small data-etat></small></span><span class="pt" data-pt></span></button>`).join(''); }).join('') + '</div>';
   $('#plus').onclick = ajouter; $('#cher').onclick = chercher;
   $$('.ligne', pan).forEach(b => b.onclick = () => { choixApp = b.dataset.id; rendre(); });
   const a = app(choixApp), page = $('#page');
   if (!a) {
-    page.innerHTML = `<div class="rien"><h2>${E.recherche ? 'Recherche des guirlandes…' : 'Aucune guirlande trouvée'}</h2><p style="max-width:52ch">Le PC doit être sur le même réseau que les guirlandes. Pour une lampe Govee, activez « Contrôle LAN » dans l’appli Govee Home.</p>
-      <div class="rang"><button class="btn fort" id="c2">${ico('tour')}Chercher</button><button class="btn" id="p2">${ico('plus')}Ajouter par adresse</button></div></div>`;
+    page.innerHTML = `<div class="rien"><h2>${E.recherche ? tr('Recherche des guirlandes…') : tr('Aucune guirlande trouvée')}</h2><p style="max-width:52ch">${tr('Le PC doit être sur le même réseau que les guirlandes. Pour une lampe Govee, activez « Contrôle LAN » dans l’appli Govee Home.')}</p>
+      <div class="rang"><button class="btn fort" id="c2">${ico('tour')}${tr('Chercher')}</button><button class="btn" id="p2">${ico('plus')}${tr('Ajouter par adresse')}</button></div></div>`;
     $('#c2').onclick = chercher; $('#p2').onclick = ajouter; return;
   }
   const autres = E.appareils.filter(x => x.id !== a.id);
   page.innerHTML = `<div class="dedans"><section class="hero" data-hero="${esc(a.id)}"><canvas data-ap="" data-grand data-centre=".77" aria-hidden="true"></canvas><div class="txt">
       <span class="etat"><span class="pt" data-pt></span><span data-etat></span></span><h1>${esc(a.nom)}</h1>
       <div class="meta">${a.marque === 'govee' ? 'Govee' : 'Twinkly'} · ${esc(a.modele)}${a.leds ? ` · ${a.leds} LED` : ''} · ${esc(a.ip)}</div>
-      <div class="rang"><button class="btn fort" id="rallumer">${ico('jouer')}<span></span></button><button class="btn" id="eteindre">${ico('marche')}Éteindre</button></div>
-      <label class="lum">${ico('soleil')}<input type="range" min="1" max="100" value="${a.lumiere}" id="lum" aria-label="Luminosité"><span class="num" id="lumv">${a.lumiere} %</span></label></div></section>
+      <div class="rang"><button class="btn fort" id="rallumer">${ico('jouer')}<span></span></button><button class="btn" id="eteindre">${ico('marche')}${tr('Éteindre')}</button></div>
+      <label class="lum">${ico('soleil')}<input type="range" min="1" max="100" value="${a.lumiere}" id="lum" aria-label="${tr('Luminosité')}"><span class="num" id="lumv">${a.lumiere} %</span></label></div></section>
     <div id="alerte"></div>
-    ${autres.length ? `<div class="avec"><span class="doux">Accorder aussi</span><div class="groupe">${autres.map(x => `<button class="puce" data-avec="${esc(x.id)}" aria-pressed="${avec.has(x.id)}">${esc(x.nom)}</button>`).join('')}</div></div>` : ''}
-    <div class="onglets" role="tablist">${[['effets', 'Effets'], ['playlists', 'Playlists'], ['reglages', 'Réglages']].map(([k, n]) => `<button role="tab" data-o="${k}" aria-selected="${onglet === k}">${n}</button>`).join('')}</div>
+    ${autres.length ? `<div class="avec"><span class="doux">${tr('Accorder aussi')}</span><div class="groupe">${autres.map(x => `<button class="puce" data-avec="${esc(x.id)}" aria-pressed="${avec.has(x.id)}">${esc(x.nom)}</button>`).join('')}</div></div>` : ''}
+    <div class="onglets" role="tablist">${[['effets', tr('Effets')], ['playlists', tr('Playlists')], ['reglages', tr('Réglages')]].map(([k, n]) => `<button role="tab" data-o="${k}" aria-selected="${onglet === k}">${n}</button>`).join('')}</div>
     <div id="onglet" role="tabpanel"></div></div>`;
   $('#rallumer').onclick = () => a.dernier.id ? jouer(a.dernier) : (onglet = 'effets', rendre());
   $('#eteindre').onclick = () => faire('eteindre', {appareils: [a.id]}, {tout: false});
@@ -169,18 +197,18 @@ function vueGuirlandes() {
   $$('[data-o]').forEach(b => b.onclick = () => { onglet = b.dataset.o; rendre(); });
   const al = $('#alerte');
   if (a.code === 'memoire') {
-    al.innerHTML = `<div class="note"><span>${esc(a.erreur)} Il faut tous les effacer pour charger celui-ci.</span><button class="btn p" id="forcer">Effacer et charger</button></div>`;
+    al.innerHTML = `<div class="note"><span>${esc(tr`${trs(a.erreur)} Il faut tous les effacer pour charger celui-ci.`)}</span><button class="btn p" id="forcer">${tr('Effacer et charger')}</button></div>`;
     $('#forcer').onclick = () => faire('jouer', {appareils: [a.id], contenu: demande[a.id] || a.dernier, forcer: true});
-  } else if (a.erreur) al.innerHTML = `<div class="note err">${esc(a.erreur)}</div>`;
-  else if (a.marque === 'govee') al.innerHTML = '<div class="note"><span>Lumignon anime cette lampe en direct. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation. Fermer la fenêtre ne l’arrête pas : il continue près de l’horloge.</span></div>';
+  } else if (a.erreur) al.innerHTML = `<div class="note err">${esc(trs(a.erreur))}</div>`;
+  else if (a.marque === 'govee') al.innerHTML = `<div class="note"><span>${tr('Lumignon anime cette lampe en direct. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation. Fermer la fenêtre ne l’arrête pas : il continue près de l’horloge.')}</span></div>`;
   contenuOnglet(a);
 }
 const demande = {}; // dernier contenu demandé, pour le relancer après accord
 function jouer(contenu, ids) {
   ids = ids || [choixApp, ...[...avec].filter(i => i !== choixApp && app(i))];
   const ok = ids.filter(i => effetsDe(contenu, app(i)).length);
-  if (!ok.length) return avis('Aucun effet prévu pour ces guirlandes.');
-  if (ok.length < ids.length) avis('Une guirlande n’a pas d’effet prévu ici : elle ne change pas.');
+  if (!ok.length) return avis(tr('Aucun effet prévu pour ces guirlandes.'));
+  if (ok.length < ids.length) avis(tr('Une guirlande n’a pas d’effet prévu ici : elle ne change pas.'));
   ok.forEach(i => demande[i] = contenu);
   faire('jouer', {appareils: ok, contenu}, {tout: false});
 }
@@ -188,12 +216,12 @@ function contenuOnglet(a) {
   const z = $('#onglet');
   if (onglet === 'effets') {
     const f = sans(filtre), l = C.effets.filter(e => e.genre === a.genre && (!f || sans(e.nom + ' ' + e.description).includes(f)));
-    z.innerHTML = C.categories.map(c => { const m = l.filter(e => e.categorie === c); return !m.length ? '' : `<h2 class="cat">${esc(c)}</h2><div class="tuiles">${m.map(e => tuile(e, a)).join('')}</div>`; }).join('') || '<div class="rien">Aucun effet ne correspond.</div>';
+    z.innerHTML = C.categories.map(c => { const m = l.filter(e => e.categorie === c); return !m.length ? '' : `<h2 class="cat">${esc(c)}</h2><div class="tuiles">${m.map(e => tuile(e, a)).join('')}</div>`; }).join('') || `<div class="rien">${tr('Aucun effet ne correspond.')}</div>`;
     $$('[data-e]', z).forEach(b => b.onclick = () => jouer({type: 'effet', id: b.dataset.e}));
   } else if (onglet === 'playlists') {
     const l = E.playlists.filter(p => p.etapes.some(e => e[a.genre]));
     z.innerHTML = l.length ? `<div class="tuiles">${l.map(p => { const ef = p.etapes.map(e => e[a.genre]).filter(Boolean);
-      return `<button class="tuile" data-p="${esc(p.id)}"><div class="duo">${ef.slice(0, 2).map(i => canvas(i, a.texte)).join('')}</div><span><b>${esc(p.nom)}</b><small>${ef.length} effet${ef.length > 1 ? 's' : ''}, ${p.secondes} s chacun</small></span></button>`; }).join('')}</div>` : '<div class="rien">Aucune playlist ne contient d’effet pour ce type de guirlande.</div>';
+      return `<button class="tuile" data-p="${esc(p.id)}"><div class="duo">${ef.slice(0, 2).map(i => canvas(i, a.texte)).join('')}</div><span><b>${esc(nomPl(p))}</b><small>${ef.length > 1 ? tr`${ef.length} effets, ${p.secondes} s chacun` : tr`1 effet, ${p.secondes} s`}</small></span></button>`; }).join('')}</div>` : `<div class="rien">${tr('Aucune playlist ne contient d’effet pour ce type de guirlande.')}</div>`;
     $$('[data-p]', z).forEach(b => b.onclick = () => jouer({type: 'playlist', id: b.dataset.p}));
   } else reglagesAppareil(z, a);
 }
@@ -201,33 +229,33 @@ const tuile = (e, a) => `<button class="tuile" data-e="${e.id}">${canvas(e.id, a
 
 function reglagesAppareil(z, a) {
   const tw = a.marque === 'twinkly', r = a.genre === 'rideau';
-  z.innerHTML = `<div class="carte"><h2>Cette guirlande</h2><p>Le type choisit les effets proposés.</p>
-    <div class="champ"><div>Nom</div><input class="long" type="text" id="a-nom" value="${esc(a.nom)}" maxlength="40" aria-label="Nom"></div>
-    <div class="champ"><div>Type</div><select class="long" id="a-genre" aria-label="Type">${C.genres.map(g => `<option value="${g.id}" ${g.id === a.genre ? 'selected' : ''}>${esc(g.nom)}</option>`).join('')}</select></div>
-    ${r ? `<div class="champ"><div>Texte qui défile<small>Utilisé par l’effet « Texte ».</small></div><input class="long" type="text" id="a-texte" value="${esc(a.texte)}" maxlength="80" aria-label="Texte qui défile"></div>` : ''}
-    <div class="champ"><div>Inverser le sens<small>${r ? 'Si l’image est tête en bas.' : a.genre === 'arbre' ? 'Si les effets partent de la cime.' : 'Si les effets partent du mauvais bout.'}</small></div>${inter('a-inv', a.inverser, 'Inverser le sens')}</div>
-    ${r ? `<div class="champ"><div>Effet miroir<small>Si le texte se lit à l’envers.</small></div>${inter('a-mir', a.miroir, 'Effet miroir')}</div>` : ''}
-    ${tw ? `<div class="champ"><div>Libérer la mémoire sans demander<small>Une guirlande garde 16 effets au plus. S’il manque de la place, tous sont effacés, même ceux créés avec l’appli Twinkly.</small></div>${inter('a-place', a.faireDePlace, 'Libérer la mémoire sans demander')}</div>`
-      : `<div class="champ"><div>Nombre de segments (expérimental)<small>Une couleur par segment, avec un mode que Govee ne documente pas. Laissez 0 si la lampe réagit mal : elle change alors de couleur en entier.</small></div><input type="number" id="a-seg" min="0" max="60" value="${a.segments}" style="width:96px" aria-label="Nombre de segments"></div>
-        <div class="champ"><div>Teinte<small>À gauche plus froide, à droite plus chaude. Le changement se voit tout de suite sur l’effet en cours.</small></div><input type="range" id="a-teinte" min="-100" max="100" step="10" value="${a.teinte}" style="width:192px" aria-label="Teinte, de froide à chaude"></div>`}
-    </div><button class="btn danger" id="a-ret">${ico('poubelle')}Retirer de Lumignon</button>`;
+  z.innerHTML = `<div class="carte"><h2>${tr('Cette guirlande')}</h2><p>${tr('Le type choisit les effets proposés.')}</p>
+    <div class="champ"><div>${tr('Nom')}</div><input class="long" type="text" id="a-nom" value="${esc(a.nom)}" maxlength="40" aria-label="${tr('Nom')}"></div>
+    <div class="champ"><div>${tr('Type')}</div><select class="long" id="a-genre" aria-label="${tr('Type')}">${C.genres.map(g => `<option value="${g.id}" ${g.id === a.genre ? 'selected' : ''}>${esc(g.nom)}</option>`).join('')}</select></div>
+    ${r ? `<div class="champ"><div>${tr('Texte qui défile')}<small>${tr('Utilisé par l’effet « Texte ».')}</small></div><input class="long" type="text" id="a-texte" value="${esc(a.texte)}" maxlength="80" aria-label="${tr('Texte qui défile')}"></div>` : ''}
+    <div class="champ"><div>${tr('Inverser le sens')}<small>${r ? tr('Si l’image est tête en bas.') : a.genre === 'arbre' ? tr('Si les effets partent de la cime.') : tr('Si les effets partent du mauvais bout.')}</small></div>${inter('a-inv', a.inverser, tr('Inverser le sens'))}</div>
+    ${r ? `<div class="champ"><div>${tr('Effet miroir')}<small>${tr('Si le texte se lit à l’envers.')}</small></div>${inter('a-mir', a.miroir, tr('Effet miroir'))}</div>` : ''}
+    ${tw ? `<div class="champ"><div>${tr('Libérer la mémoire sans demander')}<small>${tr('Une guirlande garde 16 effets au plus. S’il manque de la place, tous sont effacés, même ceux créés avec l’appli Twinkly.')}</small></div>${inter('a-place', a.faireDePlace, tr('Libérer la mémoire sans demander'))}</div>`
+      : `<div class="champ"><div>${tr('Nombre de segments (expérimental)')}<small>${tr('Une couleur par segment, avec un mode que Govee ne documente pas. Laissez 0 si la lampe réagit mal : elle change alors de couleur en entier.')}</small></div><input type="number" id="a-seg" min="0" max="60" value="${a.segments}" style="width:96px" aria-label="${tr('Nombre de segments')}"></div>
+        <div class="champ"><div>${tr('Teinte')}<small>${tr('À gauche plus froide, à droite plus chaude. Le changement se voit tout de suite sur l’effet en cours.')}</small></div><input type="range" id="a-teinte" min="-100" max="100" step="10" value="${a.teinte}" style="width:192px" aria-label="${tr('Teinte, de froide à chaude')}"></div>`}
+    </div><button class="btn danger" id="a-ret">${ico('poubelle')}${tr('Retirer de Lumignon')}</button>`;
   const sauver = () => { const v = i => $('#' + i, z); return faire('appareil', {id: a.id, nom: v('a-nom').value, genre: v('a-genre').value, texte: v('a-texte')?.value ?? a.texte, inverser: v('a-inv').checked,
     miroir: v('a-mir')?.checked ?? a.miroir, faireDePlace: v('a-place')?.checked ?? a.faireDePlace, segments: +(v('a-seg')?.value ?? a.segments), teinte: +(v('a-teinte')?.value ?? a.teinte)}); };
   $$('input,select', z).forEach(i => i.onchange = sauver);
-  $('#a-ret').onclick = async () => { if (await confirmer(`Retirer « ${a.nom} » ?`, 'Elle disparaît de la liste et des horaires. Une recherche la retrouvera si elle est allumée.', 'Retirer')) faire('retirer', {id: a.id}); };
+  $('#a-ret').onclick = async () => { if (await confirmer(tr`Retirer « ${a.nom} » ?`, tr('Elle disparaît de la liste et des horaires. Une recherche la retrouvera si elle est allumée.'), tr('Retirer'))) faire('retirer', {id: a.id}); };
 }
 async function chercher() {
   E.recherche = true; rendre(); relancer();
-  const n = E.appareils.length; if (await faire('recherche', {})) avis(E.appareils.length > n ? 'Nouvelle guirlande trouvée.' : E.appareils.length ? 'Aucune nouvelle guirlande.' : 'Aucune guirlande trouvée.');
+  const n = E.appareils.length; if (await faire('recherche', {})) avis(E.appareils.length > n ? tr('Nouvelle guirlande trouvée.') : E.appareils.length ? tr('Aucune nouvelle guirlande.') : tr('Aucune guirlande trouvée.'));
 }
 function ajouter() {
-  const d = dialogue(`<h2>Ajouter par adresse</h2><p>L’adresse se trouve dans l’appli de la marque ou dans la liste des appareils de votre box.</p><form><div class="rang">
-    <select id="n-m" aria-label="Marque"><option value="twinkly">Twinkly</option><option value="govee">Govee</option></select>
-    <input type="text" id="n-ip" placeholder="192.168.1.20" aria-label="Adresse IP" required pattern="\\d{1,3}(\\.\\d{1,3}){3}" title="Quatre nombres séparés par des points" style="flex:1"></div>
+  const d = dialogue(`<h2>${tr('Ajouter par adresse')}</h2><p>${tr('L’adresse se trouve dans l’appli de la marque ou dans la liste des appareils de votre box.')}</p><form><div class="rang">
+    <select id="n-m" aria-label="${tr('Marque')}"><option value="twinkly">Twinkly</option><option value="govee">Govee</option></select>
+    <input type="text" id="n-ip" placeholder="192.168.1.20" aria-label="${tr('Adresse IP')}" required pattern="\\d{1,3}(\\.\\d{1,3}){3}" title="${tr('Quatre nombres séparés par des points')}" style="flex:1"></div>
     <div id="n-err" class="doux" style="margin-top:14px" role="alert"></div>
-    <div class="actions"><button type="button" class="btn" data-fermer>Annuler</button><button class="btn fort">Ajouter</button></div></form>`);
+    <div class="actions"><button type="button" class="btn" data-fermer>${tr('Annuler')}</button><button class="btn fort">${tr('Ajouter')}</button></div></form>`);
   $('form', d).onsubmit = async e => {
-    e.preventDefault(); const b = $('.fort', d); b.disabled = true; $('#n-err').textContent = 'Connexion…';
+    e.preventDefault(); const b = $('.fort', d); b.disabled = true; $('#n-err').textContent = tr('Connexion…');
     try { const avant = new Set(E.appareils.map(a => a.id)); recevoir(await api('ajouter', {marque: $('#n-m').value, ip: $('#n-ip').value})); choixApp = E.appareils.find(a => !avant.has(a.id))?.id || choixApp; d.close(); rendre(); }
     catch (x) { $('#n-err').textContent = x.message; b.disabled = false; }
   };
@@ -245,7 +273,7 @@ function vivant() {
   const h = $('[data-hero]'), a = h && app(h.dataset.hero);
   if (!a) return;
   poser(h, a);
-  $('#rallumer span').textContent = !a.dernier.id ? 'Choisir un effet' : a.allume ? 'Relancer' : 'Allumer'; $('#rallumer').disabled = !!a.etape; $('#eteindre').disabled = !a.allume || !!a.etape;
+  $('#rallumer span').textContent = !a.dernier.id ? tr('Choisir un effet') : a.allume ? tr('Relancer') : tr('Allumer'); $('#rallumer').disabled = !!a.etape; $('#eteindre').disabled = !a.allume || !!a.etape;
   if (document.activeElement !== $('#lum')) { $('#lum').value = a.lumiere; $('#lumv').textContent = a.lumiere + ' %'; }
   const ef = a.joue.type === 'effet' && a.allume ? effetsDe(a.joue, a)[0] : '';
   $$('#onglet [data-e]').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === ef));
@@ -262,27 +290,27 @@ function garderPlaylists() {
 const finirPlaylists = async () => { clearTimeout(attente); const n = await api('playlists', E.playlists); enregistrement = 0; recevoir(n); };
 function vuePlaylists() {
   if (!E.playlists.some(p => p.id === choixPl)) choixPl = E.playlists[0]?.id || null;
-  $('#panneau').innerHTML = `<div class="ptete"><h1>Playlists</h1><button class="rond" id="plus" title="Nouvelle playlist" aria-label="Nouvelle playlist">${ico('plus')}</button></div><div class="liste">${E.playlists.map(p =>
-    `<button class="ligne" data-p="${esc(p.id)}" ${p.id === choixPl ? 'aria-current="true"' : ''}><canvas class="mini" data-ap="${esc(Object.values(p.etapes[0] || {}).find(Boolean) || '')}" aria-hidden="true"></canvas><span class="t"><b>${esc(p.nom)}</b><small>${p.etapes.length} étape${p.etapes.length > 1 ? 's' : ''}</small></span></button>`).join('')}</div>`;
+  $('#panneau').innerHTML = `<div class="ptete"><h1>${tr('Playlists')}</h1><button class="rond" id="plus" title="${tr('Nouvelle playlist')}" aria-label="${tr('Nouvelle playlist')}">${ico('plus')}</button></div><div class="liste">${E.playlists.map(p =>
+    `<button class="ligne" data-p="${esc(p.id)}" ${p.id === choixPl ? 'aria-current="true"' : ''}><canvas class="mini" data-ap="${esc(Object.values(p.etapes[0] || {}).find(Boolean) || '')}" aria-hidden="true"></canvas><span class="t"><b>${esc(nomPl(p))}</b><small>${p.etapes.length === 1 ? tr('1 étape') : tr`${p.etapes.length} étapes`}</small></span></button>`).join('')}</div>`;
   const nouvelle = async () => {
     clearTimeout(attente); enregistrement = 0; const avant = new Set(E.playlists.map(p => p.id));
-    if (await faire('playlists', [...E.playlists, {id: '', nom: 'Nouvelle playlist', secondes: 45, etapes: []}], {tout: false})) { choixPl = E.playlists.find(p => !avant.has(p.id)).id; rendre(); $('#p-nom')?.select(); }
+    if (await faire('playlists', [...E.playlists, {id: '', nom: tr('Nouvelle playlist'), secondes: 45, etapes: []}], {tout: false})) { choixPl = E.playlists.find(p => !avant.has(p.id)).id; rendre(); $('#p-nom')?.select(); }
   };
   $('#plus').onclick = nouvelle; $$('#panneau [data-p]').forEach(b => b.onclick = () => { choixPl = b.dataset.p; rendre(); });
   const p = E.playlists.find(x => x.id === choixPl), page = $('#page');
-  if (!p) { page.innerHTML = `<div class="rien"><h2>Aucune playlist</h2><button class="btn fort" id="n1">Créer une playlist</button></div>`; $('#n1').onclick = nouvelle; return; }
+  if (!p) { page.innerHTML = `<div class="rien"><h2>${tr('Aucune playlist')}</h2><button class="btn fort" id="n1">${tr('Créer une playlist')}</button></div>`; $('#n1').onclick = nouvelle; return; }
   const utiles = C.genres.filter(g => E.appareils.some(a => a.genre === g.id) || p.etapes.some(e => e[g.id])), lie = memo.lire('lie', true);
   const cibles = E.appareils.filter(a => p.etapes.some(e => e[a.genre]));
-  page.innerHTML = `<div class="dedans"><input class="titre-edit" type="text" id="p-nom" value="${esc(p.nom)}" maxlength="40" aria-label="Nom de la playlist">
-    <p class="doux" style="margin:6px 0 20px;max-width:70ch">À chaque étape, toutes les guirlandes changent d’effet en même temps.</p>
-    <div class="carte"><div class="rang" style="justify-content:space-between"><label class="rang">Durée d’une étape <input type="number" id="p-sec" min="5" max="3600" value="${p.secondes}" style="width:92px"> secondes</label>
-      <label class="rang">Accorder les effets entre eux ${inter('p-lie', lie, 'Accorder les effets entre eux')}</label></div>
+  page.innerHTML = `<div class="dedans"><input class="titre-edit" type="text" id="p-nom" value="${esc(nomPl(p))}" maxlength="40" aria-label="${tr('Nom de la playlist')}">
+    <p class="doux" style="margin:6px 0 20px;max-width:70ch">${tr('À chaque étape, toutes les guirlandes changent d’effet en même temps.')}</p>
+    <div class="carte"><div class="rang" style="justify-content:space-between"><label class="rang">${tr('Durée d’une étape')} <input type="number" id="p-sec" min="5" max="3600" value="${p.secondes}" style="width:92px"> ${tr('secondes')}</label>
+      <label class="rang">${tr('Accorder les effets entre eux')} ${inter('p-lie', lie, tr('Accorder les effets entre eux'))}</label></div>
     ${p.etapes.length ? `<table class="etapes" style="margin-top:18px"><thead><tr><th class="n"></th>${utiles.map(g => `<th>${esc(g.nom)}</th>`).join('')}<th class="fin"></th></tr></thead><tbody>${p.etapes.map((e, i) => `<tr><td class="n num">${i + 1}</td>${utiles.map(g => {
-      const x = effet(e[g.id]); return `<td><button class="case ${x ? '' : 'sans'}" data-case="${i},${g.id}">${x ? canvas(x.id) + `<span>${esc(x.nom)}</span>` : 'Garder le précédent'}</button></td>`; }).join('')}
-      <td class="fin"><button class="rond" style="display:inline-grid" data-haut="${i}" ${i ? '' : 'disabled'} aria-label="Monter">${ico('haut')}</button><button class="rond" style="display:inline-grid" data-bas="${i}" ${i < p.etapes.length - 1 ? '' : 'disabled'} aria-label="Descendre">${ico('bas')}</button><button class="rond" style="display:inline-grid" data-oter="${i}" aria-label="Retirer l’étape">${ico('poubelle')}</button></td></tr>`).join('')}</tbody></table>` : '<div class="rien">Ajoutez une première étape.</div>'}
-    <button class="btn" id="p-plus" style="margin-top:10px" ${p.etapes.length >= 16 ? 'disabled' : ''}>${ico('plus')}Ajouter une étape</button></div>
-    ${cibles.length ? `<div class="carte"><h2>Lancer sur</h2><div class="rang" style="margin-top:14px;justify-content:space-between"><div class="groupe">${cibles.map(a => `<button class="puce" data-c="${esc(a.id)}" aria-pressed="true">${esc(a.nom)}</button>`).join('')}</div><button class="btn fort" id="p-go">${ico('jouer')}Lancer</button></div></div>` : ''}
-    <button class="btn danger" id="p-sup">${ico('poubelle')}Supprimer la playlist</button></div>`;
+      const x = effet(e[g.id]); return `<td><button class="case ${x ? '' : 'sans'}" data-case="${i},${g.id}">${x ? canvas(x.id) + `<span>${esc(x.nom)}</span>` : tr('Garder le précédent')}</button></td>`; }).join('')}
+      <td class="fin"><button class="rond" style="display:inline-grid" data-haut="${i}" ${i ? '' : 'disabled'} aria-label="${tr('Monter')}">${ico('haut')}</button><button class="rond" style="display:inline-grid" data-bas="${i}" ${i < p.etapes.length - 1 ? '' : 'disabled'} aria-label="${tr('Descendre')}">${ico('bas')}</button><button class="rond" style="display:inline-grid" data-oter="${i}" aria-label="${tr('Retirer l’étape')}">${ico('poubelle')}</button></td></tr>`).join('')}</tbody></table>` : `<div class="rien">${tr('Ajoutez une première étape.')}</div>`}
+    <button class="btn" id="p-plus" style="margin-top:10px" ${p.etapes.length >= 16 ? 'disabled' : ''}>${ico('plus')}${tr('Ajouter une étape')}</button></div>
+    ${cibles.length ? `<div class="carte"><h2>${tr('Lancer sur')}</h2><div class="rang" style="margin-top:14px;justify-content:space-between"><div class="groupe">${cibles.map(a => `<button class="puce" data-c="${esc(a.id)}" aria-pressed="true">${esc(a.nom)}</button>`).join('')}</div><button class="btn fort" id="p-go">${ico('jouer')}${tr('Lancer')}</button></div></div>` : ''}
+    <button class="btn danger" id="p-sup">${ico('poubelle')}${tr('Supprimer la playlist')}</button></div>`;
   $('#p-nom').onchange = e => { p.nom = e.target.value.trim() || 'Playlist'; garderPlaylists(); rendre(); };
   $('#p-sec').onchange = e => { p.secondes = Math.min(3600, Math.max(5, +e.target.value || 45)); e.target.value = p.secondes; garderPlaylists(); };
   $('#p-lie').onchange = e => memo.ecrire('lie', e.target.checked);
@@ -300,17 +328,17 @@ function vuePlaylists() {
   };
   $$('[data-c]').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
   if ($('#p-go')) $('#p-go').onclick = async () => {
-    const ids = $$('[data-c][aria-pressed=true]').map(b => b.dataset.c); if (!ids.length) return avis('Choisissez au moins une guirlande.');
-    try { await finirPlaylists(); jouer({type: 'playlist', id: p.id}, ids); avis('Chargement dans les guirlandes : cela peut prendre une minute.'); } catch (e) { avis(e.message); }
+    const ids = $$('[data-c][aria-pressed=true]').map(b => b.dataset.c); if (!ids.length) return avis(tr('Choisissez au moins une guirlande.'));
+    try { await finirPlaylists(); jouer({type: 'playlist', id: p.id}, ids); avis(tr('Chargement dans les guirlandes : cela peut prendre une minute.')); } catch (e) { avis(e.message); }
   };
-  $('#p-sup').onclick = async () => { if (await confirmer(`Supprimer « ${p.nom} » ?`, 'Les horaires qui l’utilisent ne joueront plus rien.', 'Supprimer')) { clearTimeout(attente); enregistrement = 0; faire('playlists', E.playlists.filter(x => x !== p)); } };
+  $('#p-sup').onclick = async () => { if (await confirmer(tr`Supprimer « ${nomPl(p)} » ?`, tr('Les horaires qui l’utilisent ne joueront plus rien.'), tr('Supprimer'))) { clearTimeout(attente); enregistrement = 0; faire('playlists', E.playlists.filter(x => x !== p)); } };
 }
 function choisirEffet(genres, actuel, vide) {
   return new Promise(ok => {
     let g = genres[0], r;
     const d = $('#dialogue'), dessin = () => {
-      dialogue(`<div class="rang" style="justify-content:space-between;margin-bottom:18px"><h2 style="margin:0">Choisir un effet</h2>${genres.length > 1 ? `<div class="seg">${genres.map(x => `<button data-g="${x}" aria-pressed="${x === g}">${esc(nomGenre(x))}</button>`).join('')}</div>` : ''}</div>
-        <div class="tuiles">${C.effets.filter(e => e.genre === g).map(e => tuile(e)).join('')}</div><div class="actions">${vide ? '<button class="btn" id="sans">Garder l’effet précédent</button>' : ''}<button class="btn" data-fermer>Annuler</button></div>`, true);
+      dialogue(`<div class="rang" style="justify-content:space-between;margin-bottom:18px"><h2 style="margin:0">${tr('Choisir un effet')}</h2>${genres.length > 1 ? `<div class="seg">${genres.map(x => `<button data-g="${x}" aria-pressed="${x === g}">${esc(nomGenre(x))}</button>`).join('')}</div>` : ''}</div>
+        <div class="tuiles">${C.effets.filter(e => e.genre === g).map(e => tuile(e)).join('')}</div><div class="actions">${vide ? `<button class="btn" id="sans">${tr('Garder l’effet précédent')}</button>` : ''}<button class="btn" data-fermer>${tr('Annuler')}</button></div>`, true);
       $$('[data-e]', d).forEach(b => { b.setAttribute('aria-pressed', b.dataset.e === actuel); b.onclick = () => { r = b.dataset.e; d.close(); }; });
       $$('[data-g]', d).forEach(b => b.onclick = () => { g = b.dataset.g; dessin(); });
       if ($('#sans')) $('#sans').onclick = () => { r = ''; d.close(); };
@@ -322,23 +350,23 @@ function choisirEffet(genres, actuel, vide) {
 // --- Horaires ---
 const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'], H = (heure) => ({type: 'heure', heure, decalage: 0}), S = (type, decalage = 0) => ({type, heure: '18:00', decalage});
 const MODELES = [['Soirée', () => ({debut: S('coucher'), fin: H('23:00')})], ['Toute la nuit', () => ({debut: S('coucher'), fin: S('lever')})], ['Matin', () => ({debut: H('06:30'), fin: S('lever', 15)})], ['Journée', () => ({debut: S('lever'), fin: S('coucher')})]];
-const resume = r => { const j = r.jours.map((x, i) => x ? i : -1).filter(i => i >= 0).join(); return ({'0,1,2,3,4,5,6': 'Tous les jours', '0,1,2,3,4': 'En semaine', '5,6': 'Le week-end', '': 'Aucun jour'}[j] || r.jours.map((x, i) => x ? JOURS[i] : '').filter(Boolean).join(', ')) + ' · ' + r.plages.map(p => moment(p.debut) + ' à ' + moment(p.fin)).join(', '); };
-const moment = m => m.type === 'heure' ? m.heure : (m.type === 'lever' ? 'lever' : 'coucher') + (m.decalage ? ` ${m.decalage > 0 ? '+' : '−'}${Math.abs(m.decalage)} min` : '');
+const resume = r => { const j = r.jours.map((x, i) => x ? i : -1).filter(i => i >= 0).join(); return ({'0,1,2,3,4,5,6': tr('Tous les jours'), '0,1,2,3,4': tr('En semaine'), '5,6': tr('Le week-end'), '': tr('Aucun jour')}[j] || r.jours.map((x, i) => x ? tr(JOURS[i]) : '').filter(Boolean).join(', ')) + ' · ' + r.plages.map(p => moment(p.debut) + ' – ' + moment(p.fin)).join(', '); };
+const moment = m => m.type === 'heure' ? m.heure : tr(m.type) + (m.decalage ? ` ${m.decalage > 0 ? '+' : '−'}${Math.abs(m.decalage)} min` : '');
 const copie = x => JSON.parse(JSON.stringify(x));
 function regleNeuve() {
-  return {id: '', nom: 'Nouvel horaire', active: true, jours: Array(7).fill(true), plages: [E.soleil.connu ? MODELES[0][1]() : {debut: H('18:00'), fin: H('23:00')}],
+  return {id: '', nom: tr('Nouvel horaire'), active: true, jours: Array(7).fill(true), plages: [E.soleil.connu ? MODELES[0][1]() : {debut: H('18:00'), fin: H('23:00')}],
     cibles: E.appareils.map(a => ({appareil: a.id, contenu: E.playlists[0] ? {type: 'playlist', id: E.playlists[0].id} : {type: 'reprendre', id: ''}})), lumiere: 0, laisser: false, modifie: true};
 }
 async function ouvrirRegle(id) {
-  if (brouillon?.modifie && !await confirmer('Abandonner les changements ?', 'Cet horaire n’est pas enregistré.', 'Abandonner')) return;
+  if (brouillon?.modifie && !await confirmer(tr('Abandonner les changements ?'), tr('Cet horaire n’est pas enregistré.'), tr('Abandonner'))) return;
   choixRegle = id; brouillon = id === '' ? regleNeuve() : null; rendre();
 }
 function frise() {
   const de = new Date().setHours(0, 0, 0, 0), a = new Date(de); a.setDate(a.getDate() + 1);
   const pc = d => Math.min(100, Math.max(0, (new Date(d) - de) / (a - de) * 100)), l = E.agenda.filter(e => new Date(e.debut) < a && new Date(e.fin) > de);
   const s = E.soleil, rangs = []; const place = e => { let k = rangs.findIndex(f => f <= new Date(e.debut)); if (k < 0) k = rangs.length; rangs[k] = new Date(e.fin); return k; };
-  return `<div class="carte"><div class="rang" style="justify-content:space-between"><h2>Aujourd’hui</h2><span class="doux petit">${s.connu ? `Lever ${heure(s.lever)}, coucher ${heure(s.coucher)}` : ''}</span></div>
-    <div class="frise">${s.connu ? `<div class="jourc" style="left:${pc(s.lever)}%;width:${pc(s.coucher) - pc(s.lever)}%"></div>` : ''}${l.map(e => `<div class="ev" title="${esc(e.nom)}, ${heure(e.debut)} à ${heure(e.fin)}" style="left:${pc(e.debut)}%;width:${pc(e.fin) - pc(e.debut)}%;top:${12 + Math.min(2, place(e)) * 36}px">${esc(e.nom)}</div>`).join('')}<div class="now" style="left:${pc(new Date())}%"></div></div>
+  return `<div class="carte"><div class="rang" style="justify-content:space-between"><h2>${tr('Aujourd’hui')}</h2><span class="doux petit">${s.connu ? tr`Lever ${heure(s.lever)}, coucher ${heure(s.coucher)}` : ''}</span></div>
+    <div class="frise">${s.connu ? `<div class="jourc" style="left:${pc(s.lever)}%;width:${pc(s.coucher) - pc(s.lever)}%"></div>` : ''}${l.map(e => `<div class="ev" title="${esc(e.nom)}, ${heure(e.debut)} – ${heure(e.fin)}" style="left:${pc(e.debut)}%;width:${pc(e.fin) - pc(e.debut)}%;top:${12 + Math.min(2, place(e)) * 36}px">${esc(e.nom)}</div>`).join('')}<div class="now" style="left:${pc(new Date())}%"></div></div>
     <div class="heures num">${[0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => `<span>${h} h</span>`).join('')}</div></div>`;
 }
 function vueProgramme() {
@@ -346,29 +374,29 @@ function vueProgramme() {
     if (!E.regles.some(r => r.id === choixRegle)) choixRegle = E.regles[0]?.id ?? null;
     const r = E.regles.find(x => x.id === choixRegle); brouillon = r ? copie(r) : null;
   }
-  $('#panneau').innerHTML = `<div class="ptete"><h1>Horaires</h1><button class="rond" id="plus" title="Nouvel horaire" aria-label="Nouvel horaire">${ico('plus')}</button></div><div class="liste">${E.regles.map(r =>
-    `<div class="ligne" ${r.id === choixRegle ? 'aria-current="true"' : ''}><button class="t" style="text-align:left" data-r="${esc(r.id)}"><b>${esc(r.nom)}</b><small>${esc(resume(r))}</small></button>${inter('on-' + r.id, r.active, 'Activer ' + r.nom)}</div>`).join('')}
-    ${E.regles.length ? `<h2></h2><div class="ligne"><span class="t"><b>Tout mettre en pause</b><small>Les guirlandes ne changent plus seules</small></span>${inter('pause', E.pause, 'Tout mettre en pause')}</div>` : ''}</div>`;
+  $('#panneau').innerHTML = `<div class="ptete"><h1>${tr('Horaires')}</h1><button class="rond" id="plus" title="${tr('Nouvel horaire')}" aria-label="${tr('Nouvel horaire')}">${ico('plus')}</button></div><div class="liste">${E.regles.map(r =>
+    `<div class="ligne" ${r.id === choixRegle ? 'aria-current="true"' : ''}><button class="t" style="text-align:left" data-r="${esc(r.id)}"><b>${esc(r.nom)}</b><small>${esc(resume(r))}</small></button>${inter('on-' + r.id, r.active, tr`Activer ${r.nom}`)}</div>`).join('')}
+    ${E.regles.length ? `<h2></h2><div class="ligne"><span class="t"><b>${tr('Tout mettre en pause')}</b><small>${tr('Les guirlandes ne changent plus seules')}</small></span>${inter('pause', E.pause, tr('Tout mettre en pause'))}</div>` : ''}</div>`;
   $('#plus').onclick = () => ouvrirRegle(''); $$('[data-r]').forEach(b => b.onclick = () => ouvrirRegle(b.dataset.r));
   E.regles.forEach(r => $('#on-' + r.id).onchange = e => { r.active = e.target.checked; if (brouillon?.id === r.id) brouillon.active = r.active; faire('regles', {regles: E.regles, pause: E.pause}); });
   if ($('#pause')) $('#pause').onchange = e => faire('regles', {regles: E.regles, pause: e.target.checked});
   const page = $('#page'), b = brouillon;
-  if (!b) { page.innerHTML = `<div class="rien"><h2>Vos guirlandes s’allument toutes seules</h2><p style="max-width:52ch">Choisissez les jours et les heures, ou suivez le coucher et le lever du soleil.</p><button class="btn fort" id="n1">Créer un horaire</button></div>`; $('#n1').onclick = () => ouvrirRegle(''); return; }
+  if (!b) { page.innerHTML = `<div class="rien"><h2>${tr('Vos guirlandes s’allument toutes seules')}</h2><p style="max-width:52ch">${tr('Choisissez les jours et les heures, ou suivez le coucher et le lever du soleil.')}</p><button class="btn fort" id="n1">${tr('Créer un horaire')}</button></div>`; $('#n1').onclick = () => ouvrirRegle(''); return; }
   const solaire = b.plages.some(p => p.debut.type !== 'heure' || p.fin.type !== 'heure');
-  const mom = (p, k, i) => { const m = p[k]; return `<span class="m"><select data-mt="${i},${k}" aria-label="${k === 'debut' ? 'Début' : 'Fin'}"><option value="heure" ${m.type === 'heure' ? 'selected' : ''}>Heure fixe</option><option value="coucher" ${m.type === 'coucher' ? 'selected' : ''}>Coucher du soleil</option><option value="lever" ${m.type === 'lever' ? 'selected' : ''}>Lever du soleil</option></select>${m.type === 'heure' ? `<input type="time" data-mh="${i},${k}" value="${esc(m.heure)}" aria-label="Heure">` : `<input type="number" data-md="${i},${k}" value="${m.decalage}" min="-240" max="240" step="5" aria-label="Décalage en minutes"><span class="doux petit">min</span>`}</span>`; };
+  const mom = (p, k, i) => { const m = p[k]; return `<span class="m"><select data-mt="${i},${k}" aria-label="${k === 'debut' ? tr('Début') : tr('Fin')}"><option value="heure" ${m.type === 'heure' ? 'selected' : ''}>${tr('Heure fixe')}</option><option value="${tr('coucher')}" ${m.type === 'coucher' ? 'selected' : ''}>${tr('Coucher du soleil')}</option><option value="${tr('lever')}" ${m.type === 'lever' ? 'selected' : ''}>${tr('Lever du soleil')}</option></select>${m.type === 'heure' ? `<input type="time" data-mh="${i},${k}" value="${esc(m.heure)}" aria-label="${tr('Heure')}">` : `<input type="number" data-md="${i},${k}" value="${m.decalage}" min="-240" max="240" step="5" aria-label="${tr('Décalage en minutes')}"><span class="doux petit">min</span>`}</span>`; };
   const options = (a, c) => { const v = c.type + ':' + c.id, o = (val, n) => `<option value="${esc(val)}" ${val === v ? 'selected' : ''}>${esc(n)}</option>`;
-    return o('reprendre:', 'Reprendre le dernier effet') + `<optgroup label="Playlists">${E.playlists.filter(p => p.etapes.some(e => e[a.genre])).map(p => o('playlist:' + p.id, p.nom)).join('')}</optgroup><optgroup label="Effets">${C.effets.filter(e => e.genre === a.genre).map(e => o('effet:' + e.id, e.nom)).join('')}</optgroup>`; };
+    return o('reprendre:', tr('Reprendre le dernier effet')) + `<optgroup label="${tr('Playlists')}">${E.playlists.filter(p => p.etapes.some(e => e[a.genre])).map(p => o('playlist:' + p.id, nomPl(p))).join('')}</optgroup><optgroup label="${tr('Effets')}">${C.effets.filter(e => e.genre === a.genre).map(e => o('effet:' + e.id, e.nom)).join('')}</optgroup>`; };
   page.innerHTML = `<div class="dedans">${E.regles.length ? frise() : ''}
-    ${solaire && !E.reglages.position.connue ? `<div class="note" style="margin:0 0 20px"><span>Indiquez où se trouvent les guirlandes pour suivre le soleil.</span><button class="btn p" id="ou">${ico('lieu')}Indiquer le lieu</button></div>` : ''}
-    <input class="titre-edit" type="text" id="r-nom" value="${esc(b.nom)}" maxlength="40" aria-label="Nom de l’horaire" style="margin-bottom:14px">
-    <div class="carte"><h2>Quand</h2><div class="rang" style="margin:14px 0 8px;justify-content:space-between"><div class="jours">${JOURS.map((j, i) => `<button data-j="${i}" aria-pressed="${b.jours[i]}">${j}</button>`).join('')}</div><div class="groupe">${[['Tous les jours', '1111111'], ['Semaine', '1111100'], ['Week-end', '0000011']].map(([n, m]) => `<button class="puce" data-js="${m}">${n}</button>`).join('')}</div></div>
-      ${b.plages.map((p, i) => `<div class="plage"><span class="doux">De</span>${mom(p, 'debut', i)}<span class="doux">à</span>${mom(p, 'fin', i)}${b.plages.length > 1 ? `<button class="rond" data-op="${i}" aria-label="Retirer cette plage">${ico('poubelle')}</button>` : ''}</div>`).join('')}
-      <div class="groupe" style="margin-top:10px"><span class="doux petit">Ajouter une reprise</span>${MODELES.map(([n], i) => `<button class="puce" data-mo="${i}">${ico('plus')}${n}</button>`).join('')}</div></div>
-    <div class="carte"><h2>Quoi</h2>${E.appareils.map(a => { const c = b.cibles.find(x => x.appareil === a.id); return `<div class="champ"><label class="rang">${inter('ci-' + a.id.replace(/\W/g, '_'), !!c, a.nom)}${esc(a.nom)}</label>${c ? `<select class="long" data-ct="${esc(a.id)}" aria-label="Effet pour ${esc(a.nom)}">${options(a, c.contenu)}</select>` : '<span class="doux">Ne change pas</span>'}</div>`; }).join('') || '<p style="margin-top:10px">Aucune guirlande pour l’instant.</p>'}
-      <div class="champ"><div>Luminosité</div><div class="rang"><select id="r-lt" aria-label="Luminosité"><option value="0" ${b.lumiere ? '' : 'selected'}>Inchangée</option><option value="1" ${b.lumiere ? 'selected' : ''}>Fixée à</option></select>${b.lumiere ? `<input type="number" id="r-l" min="1" max="100" value="${b.lumiere}" style="width:84px" aria-label="Luminosité en pour cent"> %` : ''}</div></div>
-      <div class="champ"><div>Laisser allumé à la fin</div>${inter('r-la', b.laisser, 'Laisser allumé à la fin')}</div></div>
-    <div class="rang" style="justify-content:space-between">${b.id ? `<button class="btn danger" id="r-sup">${ico('poubelle')}Supprimer</button>` : '<button class="btn" id="r-ann">Annuler</button>'}<button class="btn fort" id="r-ok" ${b.modifie ? '' : 'disabled'}>Enregistrer</button></div>
-    <p class="doux petit" style="margin-top:18px">Lumignon doit rester ouvert, même réduit près de l’horloge, et le PC allumé. Si deux horaires se croisent, le premier de la liste l’emporte.</p></div>`;
+    ${solaire && !E.reglages.position.connue ? `<div class="note" style="margin:0 0 20px"><span>${tr('Indiquez où se trouvent les guirlandes pour suivre le soleil.')}</span><button class="btn p" id="ou">${ico('lieu')}${tr('Indiquer le lieu')}</button></div>` : ''}
+    <input class="titre-edit" type="text" id="r-nom" value="${esc(b.nom)}" maxlength="40" aria-label="${tr('Nom de l’horaire')}" style="margin-bottom:14px">
+    <div class="carte"><h2>${tr('Quand')}</h2><div class="rang" style="margin:14px 0 8px;justify-content:space-between"><div class="jours">${JOURS.map((j, i) => `<button data-j="${i}" aria-pressed="${b.jours[i]}">${tr(j)}</button>`).join('')}</div><div class="groupe">${[[tr('Tous les jours'), '1111111'], [tr('Semaine'), '1111100'], [tr('Week-end'), '0000011']].map(([n, m]) => `<button class="puce" data-js="${m}">${n}</button>`).join('')}</div></div>
+      ${b.plages.map((p, i) => `<div class="plage"><span class="doux">${tr('De')}</span>${mom(p, 'debut', i)}<span class="doux">${tr('à')}</span>${mom(p, 'fin', i)}${b.plages.length > 1 ? `<button class="rond" data-op="${i}" aria-label="${tr('Retirer cette plage')}">${ico('poubelle')}</button>` : ''}</div>`).join('')}
+      <div class="groupe" style="margin-top:10px"><span class="doux petit">${tr('Ajouter une reprise')}</span>${MODELES.map(([n], i) => `<button class="puce" data-mo="${i}">${ico('plus')}${tr(n)}</button>`).join('')}</div></div>
+    <div class="carte"><h2>${tr('Quoi')}</h2>${E.appareils.map(a => { const c = b.cibles.find(x => x.appareil === a.id); return `<div class="champ"><label class="rang">${inter('ci-' + a.id.replace(/\W/g, '_'), !!c, a.nom)}${esc(a.nom)}</label>${c ? `<select class="long" data-ct="${esc(a.id)}" aria-label="${esc(tr`Effet pour ${a.nom}`)}">${options(a, c.contenu)}</select>` : `<span class="doux">${tr('Ne change pas')}</span>`}</div>`; }).join('') || `<p style="margin-top:10px">${tr('Aucune guirlande pour l’instant.')}</p>`}
+      <div class="champ"><div>${tr('Luminosité')}</div><div class="rang"><select id="r-lt" aria-label="${tr('Luminosité')}"><option value="0" ${b.lumiere ? '' : 'selected'}>${tr('Inchangée')}</option><option value="1" ${b.lumiere ? 'selected' : ''}>${tr('Fixée à')}</option></select>${b.lumiere ? `<input type="number" id="r-l" min="1" max="100" value="${b.lumiere}" style="width:84px" aria-label="${tr('Luminosité en pour cent')}"> %` : ''}</div></div>
+      <div class="champ"><div>${tr('Laisser allumé à la fin')}</div>${inter('r-la', b.laisser, tr('Laisser allumé à la fin'))}</div></div>
+    <div class="rang" style="justify-content:space-between">${b.id ? `<button class="btn danger" id="r-sup">${ico('poubelle')}${tr('Supprimer')}</button>` : `<button class="btn" id="r-ann">${tr('Annuler')}</button>`}<button class="btn fort" id="r-ok" ${b.modifie ? '' : 'disabled'}>${tr('Enregistrer')}</button></div>
+    <p class="doux petit" style="margin-top:18px">${tr('Lumignon doit rester ouvert, même réduit près de l’horloge, et le PC allumé. Si deux horaires se croisent, le premier de la liste l’emporte.')}</p></div>`;
   const ch = (redessin = true) => { b.modifie = true; if (redessin) rendre(); else $('#r-ok').disabled = false; };
   $('#r-nom').oninput = e => { b.nom = e.target.value; ch(false); };
   if ($('#ou')) $('#ou').onclick = () => demanderLieu();
@@ -382,95 +410,98 @@ function vueProgramme() {
   $('#r-lt').onchange = e => { b.lumiere = +e.target.value ? 80 : 0; ch(); }; if ($('#r-l')) $('#r-l').onchange = e => { b.lumiere = Math.max(1, Math.min(100, +e.target.value || 80)); ch(false); };
   $('#r-la').onchange = e => { b.laisser = e.target.checked; ch(false); };
   $('#r-ok').onclick = async () => {
-    if (!b.jours.some(Boolean)) return avis('Choisissez au moins un jour.'); if (!b.cibles.length) return avis('Choisissez au moins une guirlande.');
-    const r = copie(b), avant = new Set(E.regles.map(x => x.id)); delete r.modifie; r.nom = r.nom.trim() || 'Horaire';
-    if (await faire('regles', {regles: r.id ? E.regles.map(x => x.id === r.id ? r : x) : [...E.regles, r], pause: E.pause}, {tout: false})) { choixRegle = r.id || E.regles.find(x => !avant.has(x.id)).id; brouillon = null; rendre(); avis('Horaire enregistré.'); }
+    if (!b.jours.some(Boolean)) return avis(tr('Choisissez au moins un jour.')); if (!b.cibles.length) return avis(tr('Choisissez au moins une guirlande.'));
+    const r = copie(b), avant = new Set(E.regles.map(x => x.id)); delete r.modifie; r.nom = r.nom.trim() || tr('Horaire');
+    if (await faire('regles', {regles: r.id ? E.regles.map(x => x.id === r.id ? r : x) : [...E.regles, r], pause: E.pause}, {tout: false})) { choixRegle = r.id || E.regles.find(x => !avant.has(x.id)).id; brouillon = null; rendre(); avis(tr('Horaire enregistré.')); }
   };
   if ($('#r-ann')) $('#r-ann').onclick = () => { brouillon = null; choixRegle = null; rendre(); };
-  if ($('#r-sup')) $('#r-sup').onclick = async () => { if (await confirmer(`Supprimer « ${b.nom} » ?`, 'Si cet horaire est en cours, les guirlandes s’éteindront.', 'Supprimer')) { brouillon = null; faire('regles', {regles: E.regles.filter(x => x.id !== b.id), pause: E.pause}); } };
+  if ($('#r-sup')) $('#r-sup').onclick = async () => { if (await confirmer(tr`Supprimer « ${b.nom} » ?`, tr('Si cet horaire est en cours, les guirlandes s’éteindront.'), tr('Supprimer'))) { brouillon = null; faire('regles', {regles: E.regles.filter(x => x.id !== b.id), pause: E.pause}); } };
 }
 
 // --- Réglages ---
-const SECTIONS = [['apparence', 'Apparence', 'palette'], ['soleil', 'Lieu et soleil', 'lieu'], ['reseau', 'Réseau', 'reseau'], ['application', 'Application', 'fenetre'], ['apropos', 'À propos', 'info']];
+const SECTIONS = [['apparence', 'Apparence', 'palette'], ['langue', 'Langue', 'langue'], ['soleil', 'Lieu et soleil', 'lieu'], ['reseau', 'Réseau', 'reseau'], ['application', 'Application', 'fenetre'], ['apropos', 'À propos', 'info']];
 const regler = (x, q = '') => faire('reglages' + q, {...copie(E.reglages), ...x});
 function vueReglages() {
-  $('#panneau').innerHTML = `<div class="ptete"><h1>Réglages</h1></div><div class="liste">${SECTIONS.map(([k, n, i]) => `<button class="ligne" data-s="${k}" ${section === k ? 'aria-current="true"' : ''}>${ico(i)}<span class="t"><b>${n}</b></span></button>`).join('')}</div>`;
+  $('#panneau').innerHTML = `<div class="ptete"><h1>${tr('Réglages')}</h1></div><div class="liste">${SECTIONS.map(([k, n, i]) => `<button class="ligne" data-s="${k}" ${section === k ? 'aria-current="true"' : ''}>${ico(i)}<span class="t"><b>${tr(n)}</b></span></button>`).join('')}</div>`;
   $$('[data-s]').forEach(b => b.onclick = () => { section = b.dataset.s; rendre(); });
   const page = $('#page'), R = E.reglages, ap = R.apparence;
-  if (section === 'apparence') {
+  if (section === 'langue') {
+    page.innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Langue de l’application')}</h2><p>${tr('La langue de l’application change tout de suite.')}</p><div class="seg">${[['', tr('Comme le système')], ...LANGUES].map(([k, n]) => `<button data-lg="${k}" ${k ? `lang="${k}"` : ''} aria-pressed="${R.langue === k}">${n}</button>`).join('')}</div></div></div>`;
+    $$('[data-lg]').forEach(b => b.onclick = () => regler({langue: b.dataset.lg}));
+  } else if (section === 'apparence') {
     const t = themeParId(ap.theme), perso = (ap.themes || []).some(x => x.id === t.id), so = estSombre(ap.mode);
-    const vignette = x => { const c = so ? x.sombre : x.clair; return `<button class="theme" data-t="${esc(x.id)}" aria-pressed="${x.id === t.id}"><div style="background:${c.fond}"><i style="background:${c.rail}"></i><i style="background:${c.panneau}"></i><i><em style="background:linear-gradient(90deg,${c.accent},${c.accent2})"></em></i></div><span>${esc(x.nom)}</span></button>`; };
-    page.innerHTML = `<div class="dedans"><div class="carte"><h2>Mode</h2><div class="seg" style="margin-top:14px">${[['systeme', 'Comme le système'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([k, n]) => `<button data-m="${k}" aria-pressed="${ap.mode === k}">${n}</button>`).join('')}</div></div>
-      <div class="carte"><div class="rang" style="justify-content:space-between;margin-bottom:16px"><h2 style="margin:0">Thème</h2><button class="btn p" id="t-neuf">${ico('plus')}Créer à partir de celui-ci</button></div><div class="themes">${tousThemes().map(vignette).join('')}</div>
-      ${perso ? `<div style="margin-top:26px"><div class="champ"><div>Nom du thème</div><input class="long" type="text" id="t-nom" value="${esc(t.nom)}" maxlength="30" aria-label="Nom du thème"></div>
-        <div class="pal">${[['sombre', 'Mode sombre'], ['clair', 'Mode clair']].map(([k, n]) => `<div><h3 style="margin:14px 0 8px;font-size:16px">${n}</h3>${COULEURS.map(([c, l]) => `<label><input type="color" data-co="${k},${c}" value="${t[k][c]}">${l}</label>`).join('')}<div class="doux petit" data-lis="${k}" style="margin-top:8px"></div></div>`).join('')}</div>
-        <button class="btn danger" id="t-sup" style="margin-top:16px">${ico('poubelle')}Supprimer ce thème</button></div>` : ''}</div>
-      <div class="carte"><div class="champ" style="border:0;padding:0"><div>Décor de Noël<small>Une guirlande en haut de la fenêtre et quelques flocons.</small></div>${inter('decor-on', ap.decor, 'Décor de Noël')}</div></div></div>`;
+    const vignette = x => { const c = so ? x.sombre : x.clair; return `<button class="theme" data-t="${esc(x.id)}" aria-pressed="${x.id === t.id}"><div style="background:${c.fond}"><i style="background:${c.rail}"></i><i style="background:${c.panneau}"></i><i><em style="background:linear-gradient(90deg,${c.accent},${c.accent2})"></em></i></div><span>${esc(THEMES.includes(x) ? tr(x.nom) : x.nom)}</span></button>`; };
+    page.innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Mode')}</h2><div class="seg" style="margin-top:14px">${[['systeme', tr('Comme le système')], ['clair', tr('Clair')], ['sombre', tr('Sombre')]].map(([k, n]) => `<button data-m="${k}" aria-pressed="${ap.mode === k}">${n}</button>`).join('')}</div></div>
+      <div class="carte"><div class="rang" style="justify-content:space-between;margin-bottom:16px"><h2 style="margin:0">${tr('Thème')}</h2><button class="btn p" id="t-neuf">${ico('plus')}${tr('Créer à partir de celui-ci')}</button></div><div class="themes">${tousThemes().map(vignette).join('')}</div>
+      ${perso ? `<div style="margin-top:26px"><div class="champ"><div>${tr('Nom du thème')}</div><input class="long" type="text" id="t-nom" value="${esc(t.nom)}" maxlength="30" aria-label="${tr('Nom du thème')}"></div>
+        <div class="pal">${[['sombre', tr('Mode sombre')], ['clair', tr('Mode clair')]].map(([k, n]) => `<div><h3 style="margin:14px 0 8px;font-size:16px">${n}</h3>${COULEURS.map(([c, l]) => `<label><input type="color" data-co="${k},${c}" value="${t[k][c]}">${tr(l)}</label>`).join('')}<div class="doux petit" data-lis="${k}" style="margin-top:8px"></div></div>`).join('')}</div>
+        <button class="btn danger" id="t-sup" style="margin-top:16px">${ico('poubelle')}${tr('Supprimer ce thème')}</button></div>` : ''}</div>
+      <div class="carte"><div class="champ" style="border:0;padding:0"><div>${tr('Décor de Noël')}<small>${tr('Une guirlande en haut de la fenêtre et quelques flocons.')}</small></div>${inter('decor-on', ap.decor, tr('Décor de Noël'))}</div></div></div>`;
     const garder = x => regler({apparence: {...copie(ap), ...x}});
     $$('[data-m]').forEach(b => b.onclick = () => garder({mode: b.dataset.m})); $$('[data-t]').forEach(b => b.onclick = () => garder({theme: b.dataset.t})); $('#decor-on').onchange = e => garder({decor: e.target.checked});
-    $('#t-neuf').onclick = () => { const n = {...copie(t), id: 'p' + Date.now().toString(36), nom: 'Mon thème'}; garder({themes: [...(ap.themes || []), n], theme: n.id}); };
+    $('#t-neuf').onclick = () => { const n = {...copie(t), id: 'p' + Date.now().toString(36), nom: tr('Mon thème')}; garder({themes: [...(ap.themes || []), n], theme: n.id}); };
     if (perso) {
-      const lis = () => ['sombre', 'clair'].forEach(k => { const c = t[k], f = Math.min(contraste(c.texte, c.fond), contraste(c.texte, c.carte), contraste(c.doux, c.fond), contraste(c.doux, c.carte)); $(`[data-lis=${k}]`).textContent = f < 4.5 ? 'Texte difficile à lire : augmentez l’écart avec le fond et les cartes.' : ''; });
+      const lis = () => ['sombre', 'clair'].forEach(k => { const c = t[k], f = Math.min(contraste(c.texte, c.fond), contraste(c.texte, c.carte), contraste(c.doux, c.fond), contraste(c.doux, c.carte)); $(`[data-lis=${k}]`).textContent = f < 4.5 ? tr('Texte difficile à lire : augmentez l’écart avec le fond et les cartes.') : ''; });
       lis();
       $$('[data-co]').forEach(i => { i.oninput = () => { const [k, c] = i.dataset.co.split(','); t[k][c] = i.value; appliquerTheme(ap); lis(); }; i.onchange = () => garder({}); });
-      $('#t-nom').onchange = e => { t.nom = e.target.value.trim() || 'Mon thème'; garder({}); };
-      $('#t-sup').onclick = async () => { if (await confirmer(`Supprimer « ${t.nom} » ?`, 'Lumignon reviendra au thème Nuit de fête.', 'Supprimer')) garder({themes: ap.themes.filter(x => x.id !== t.id), theme: 'fete'}); };
+      $('#t-nom').onchange = e => { t.nom = e.target.value.trim() || tr('Mon thème'); garder({}); };
+      $('#t-sup').onclick = async () => { if (await confirmer(tr`Supprimer « ${t.nom} » ?`, tr('Lumignon reviendra au thème Nuit de fête.'), tr('Supprimer'))) garder({themes: ap.themes.filter(x => x.id !== t.id), theme: 'fete'}); };
     }
   } else if (section === 'soleil') {
-    const p = R.position, s = E.soleil, src = {libre: 'Sunrise-Sunset.org', cle: 'ipgeolocation.io', calcul: 'calcul sur ce PC'}[s.source];
-    page.innerHTML = `<div class="dedans"><div class="carte"><h2>Lieu</h2><p>Sert à suivre le lever et le coucher du soleil. Il reste sur ce PC et n’est transmis qu’au service choisi ci-dessous.</p>
-      <div class="champ"><div>${p.connue ? `<b>${esc(p.nom)}</b><small class="num">${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</small>` : 'Aucun lieu enregistré'}</div><button class="btn" id="l-ch">${ico('lieu')}${p.connue ? 'Changer' : 'Indiquer le lieu'}</button></div>
-      ${s.connu ? `<div class="champ"><div>Aujourd’hui<small>Source : ${esc(src)}</small></div><span class="num">Lever ${heure(s.lever)}, coucher ${heure(s.coucher)}</span></div>` : p.connue ? '<div class="champ"><div>Le soleil ne se lève ou ne se couche pas aujourd’hui à cet endroit.</div></div>' : ''}</div>
-      <div class="carte"><h2>Source des heures</h2><p>Si le service ne répond pas, Lumignon calcule les heures lui-même : les horaires continuent de marcher.</p>
-      <div class="seg">${[['libre', 'Gratuit, sans compte'], ['cle', 'Avec une clé API'], ['calcul', 'Calcul sur ce PC']].map(([k, n]) => `<button data-src="${k}" aria-pressed="${R.sourceSoleil === k}">${n}</button>`).join('')}</div>
-      ${R.sourceSoleil === 'cle' ? `<div class="champ" style="margin-top:16px"><div>Clé ipgeolocation.io<small>Un compte gratuit sur <a href="https://ipgeolocation.io/" data-lien style="color:var(--accent2)">ipgeolocation.io</a> donne une clé.</small></div><div class="rang"><input type="password" id="l-cle" value="${esc(R.cleSoleil)}" autocomplete="off" aria-label="Clé API" style="width:230px"><button class="btn" id="l-test">Vérifier</button></div></div>` : ''}
-      ${s.erreur ? `<div class="note err">${esc(s.erreur)} Les heures affichées sont calculées sur ce PC.</div>` : ''}
-      ${R.sourceSoleil === 'libre' ? '<p style="margin:16px 0 0">Données solaires : <a href="https://sunrise-sunset.org/" data-lien style="color:var(--accent2)">Sunrise-Sunset.org</a></p>' : ''}</div></div>`;
+    const p = R.position, s = E.soleil, src = {libre: 'Sunrise-Sunset.org', cle: 'ipgeolocation.io', calcul: tr('calcul sur ce PC')}[s.source];
+    page.innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Lieu')}</h2><p>${tr('Sert à suivre le lever et le coucher du soleil. Il reste sur ce PC et n’est transmis qu’au service choisi ci-dessous.')}</p>
+      <div class="champ"><div>${p.connue ? `<b>${esc(nomPl(p))}</b><small class="num">${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</small>` : tr('Aucun lieu enregistré')}</div><button class="btn" id="l-ch">${ico('lieu')}${p.connue ? tr('Changer') : tr('Indiquer le lieu')}</button></div>
+      ${s.connu ? `<div class="champ"><div>${tr('Aujourd’hui')}<small>${esc(tr`Source : ${src}`)}</small></div><span class="num">${tr`Lever ${heure(s.lever)}, coucher ${heure(s.coucher)}`}</span></div>` : p.connue ? `<div class="champ"><div>${tr('Le soleil ne se lève ou ne se couche pas aujourd’hui à cet endroit.')}</div></div>` : ''}</div>
+      <div class="carte"><h2>${tr('Source des heures')}</h2><p>${tr('Si le service ne répond pas, Lumignon calcule les heures lui-même : les horaires continuent de marcher.')}</p>
+      <div class="seg">${[['libre', tr('Gratuit, sans compte')], ['cle', tr('Avec une clé API')], ['calcul', tr('Calcul sur ce PC')]].map(([k, n]) => `<button data-src="${k}" aria-pressed="${R.sourceSoleil === k}">${n}</button>`).join('')}</div>
+      ${R.sourceSoleil === 'cle' ? `<div class="champ" style="margin-top:16px"><div>${tr('Clé ipgeolocation.io')}<small>${tr`Un compte gratuit sur ${'<a href="https://ipgeolocation.io/" data-lien style="color:var(--accent2)">ipgeolocation.io</a>'} donne une clé.`}</small></div><div class="rang"><input type="password" id="l-cle" value="${esc(R.cleSoleil)}" autocomplete="off" aria-label="${tr('Clé API')}" style="width:230px"><button class="btn" id="l-test">${tr('Vérifier')}</button></div></div>` : ''}
+      ${s.erreur ? `<div class="note err">${esc(trs(s.erreur))} ${tr('Les heures affichées sont calculées sur ce PC.')}</div>` : ''}
+      ${R.sourceSoleil === 'libre' ? `<p style="margin:16px 0 0">${tr`Données solaires : ${'<a href="https://sunrise-sunset.org/" data-lien style="color:var(--accent2)">Sunrise-Sunset.org</a>'}`}</p>` : ''}</div></div>`;
     $('#l-ch').onclick = () => demanderLieu(); $$('[data-src]').forEach(b => b.onclick = () => regler({sourceSoleil: b.dataset.src}, '?soleil=1'));
-    if ($('#l-test')) $('#l-test').onclick = async () => { if (await regler({cleSoleil: $('#l-cle').value}, '?soleil=1')) avis(E.soleil.erreur || (E.reglages.position.connue ? 'La clé fonctionne.' : 'Clé enregistrée. Indiquez le lieu pour la vérifier.')); };
+    if ($('#l-test')) $('#l-test').onclick = async () => { if (await regler({cleSoleil: $('#l-cle').value}, '?soleil=1')) avis(trs(E.soleil.erreur) || (E.reglages.position.connue ? tr('La clé fonctionne.') : tr('Clé enregistrée. Indiquez le lieu pour la vérifier.'))); };
   } else if (section === 'reseau') {
     const l = R.reseaux || [], masques = [[24, '255.255.255.0'], [23, '255.255.254.0'], [22, '255.255.252.0'], [25, '255.255.255.128'], [26, '255.255.255.192'], [27, '255.255.255.224'], [28, '255.255.255.240']];
-    page.innerHTML = `<div class="dedans"><div class="carte"><h2>Réseaux explorés</h2><p>Lumignon cherche les guirlandes sur le réseau de ce PC. Si elles sont sur un autre réseau, ajoutez-le : votre box ou votre routeur doit laisser passer les échanges entre les deux.</p>
-      <div class="champ"><div>Réseau de ce PC<small>Détecté automatiquement</small></div><span class="num" id="n-pc">…</span></div>
-      ${l.map((x, i) => { const [a, b] = x.split('/'), m = masques.find(y => y[0] === +b); return `<div class="champ"><div class="num">${esc(a)}<small>Masque ${esc(m ? m[1] : '/' + b)}</small></div><button class="btn" data-nx="${i}" aria-label="Retirer le réseau ${esc(x)}">${ico('poubelle')}Retirer</button></div>`; }).join('')}
-      <form class="champ" id="n-f"><div>Ajouter un réseau<small>Adresse du réseau et masque de sous-réseau</small></div><div class="rang"><input type="text" id="n-r" placeholder="192.168.2.0" required aria-label="Adresse du réseau" style="width:150px"><select id="n-ma" aria-label="Masque de sous-réseau">${masques.map(([b, t]) => `<option value="${b}">${t}</option>`).join('')}</select><button class="btn">${ico('plus')}Ajouter</button></div></form></div>
-      <div class="carte"><h2>Recherche</h2><div class="champ" style="margin-top:10px"><div>Chercher maintenant</div><button class="btn" id="n-c">${ico('tour')}Chercher</button></div><div class="champ"><div>Ajouter une guirlande par son adresse</div><button class="btn" id="n-a">${ico('plus')}Ajouter</button></div>
-      ${E.erreurGovee ? `<div class="note err">${esc(E.erreurGovee)}</div>` : ''}</div>
-      <div class="carte"><h2>Lampes Govee</h2><p style="margin:0">Dans l’appli Govee Home, ouvrez les réglages de chaque lampe et activez « Contrôle LAN ». Si l’option n’apparaît pas, ce modèle ne se pilote pas par le réseau local.</p></div></div>`;
-    api('reseaux').then(r => { const z = $('#n-pc'); if (z) z.textContent = r.join(', ') || 'Aucun'; }).catch(() => {});
+    page.innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Réseaux explorés')}</h2><p>${tr('Lumignon cherche les guirlandes sur le réseau de ce PC. Si elles sont sur un autre réseau, ajoutez-le : votre box ou votre routeur doit laisser passer les échanges entre les deux.')}</p>
+      <div class="champ"><div>${tr('Réseau de ce PC')}<small>${tr('Détecté automatiquement')}</small></div><span class="num" id="n-pc">…</span></div>
+      ${l.map((x, i) => { const [a, b] = x.split('/'), m = masques.find(y => y[0] === +b); return `<div class="champ"><div class="num">${esc(a)}<small>${esc(tr`Masque ${m ? m[1] : '/' + b}`)}</small></div><button class="btn" data-nx="${i}" aria-label="${esc(tr`Retirer le réseau ${x}`)}">${ico('poubelle')}${tr('Retirer')}</button></div>`; }).join('')}
+      <form class="champ" id="n-f"><div>${tr('Ajouter un réseau')}<small>${tr('Adresse du réseau et masque de sous-réseau')}</small></div><div class="rang"><input type="text" id="n-r" placeholder="192.168.2.0" required aria-label="${tr('Adresse du réseau')}" style="width:150px"><select id="n-ma" aria-label="${tr('Masque de sous-réseau')}">${masques.map(([b, t]) => `<option value="${b}">${t}</option>`).join('')}</select><button class="btn">${ico('plus')}${tr('Ajouter')}</button></div></form></div>
+      <div class="carte"><h2>${tr('Recherche')}</h2><div class="champ" style="margin-top:10px"><div>${tr('Chercher maintenant')}</div><button class="btn" id="n-c">${ico('tour')}${tr('Chercher')}</button></div><div class="champ"><div>${tr('Ajouter une guirlande par son adresse')}</div><button class="btn" id="n-a">${ico('plus')}${tr('Ajouter')}</button></div>
+      ${E.erreurGovee ? `<div class="note err">${esc(trs(E.erreurGovee))}</div>` : ''}</div>
+      <div class="carte"><h2>${tr('Lampes Govee')}</h2><p style="margin:0">${tr('Dans l’appli Govee Home, ouvrez les réglages de chaque lampe et activez « Contrôle LAN ». Si l’option n’apparaît pas, ce modèle ne se pilote pas par le réseau local.')}</p></div></div>`;
+    api('reseaux').then(r => { const z = $('#n-pc'); if (z) z.textContent = r.join(', ') || tr('Aucun'); }).catch(() => {});
     $$('[data-nx]').forEach(b => b.onclick = () => regler({reseaux: l.filter((_, i) => i !== +b.dataset.nx)}));
-    $('#n-f').onsubmit = async e => { e.preventDefault(); const v = $('#n-r').value.trim(); if (await regler({reseaux: [...l, v.includes('/') ? v : v + '/' + $('#n-ma').value]})) avis('Réseau enregistré. Lancez une recherche pour l’explorer.'); };
+    $('#n-f').onsubmit = async e => { e.preventDefault(); const v = $('#n-r').value.trim(); if (await regler({reseaux: [...l, v.includes('/') ? v : v + '/' + $('#n-ma').value]})) avis(tr('Réseau enregistré. Lancez une recherche pour l’explorer.')); };
     $('#n-c').onclick = chercher; $('#n-a').onclick = ajouter;
   } else if (section === 'apropos') {
     const lien = (u, t) => `<a href="${u}" data-lien style="color:var(--accent2)">${t}</a>`, l = (n, v) => `<div class="champ"><div>${n}</div><span class="num">${v}</span></div>`;
-    page.innerHTML = `<div class="dedans"><div class="carte"><div class="rang" style="gap:18px;margin-bottom:14px"><img src="logo.svg" alt="" width="64" height="64"><div><h2 style="margin:0">Lumignon</h2><p style="margin:0">Réalisée par ${lien('https://github.com/Dites33', 'Dites33')}</p></div></div>
-      ${l('Version', esc(C.version))}${l('Go version', esc(C.go.replace(/^go/, '')))}${l('Claude Code version', esc(C.claudeCode))}${l('Code source', lien('https://github.com/Dites33/Lumignon', 'github.com/Dites33/Lumignon'))}</div>
-      <div class="carte"><h2>Projet indépendant</h2><p style="margin:0">Lumignon n’a aucun lien avec Twinkly ni Govee. Il pilote vos guirlandes par le réseau local, sans compte.</p></div></div>`;
+    page.innerHTML = `<div class="dedans"><div class="carte"><div class="rang" style="gap:18px;margin-bottom:14px"><img src="logo.svg" alt="" width="64" height="64"><div><h2 style="margin:0">Lumignon</h2><p style="margin:0">${tr`Réalisée par ${lien('https://github.com/Dites33', 'Dites33')}`}</p></div></div>
+      ${l(tr('Version'), esc(C.version))}${l(tr('Go version'), esc(C.go.replace(/^go/, '')))}${l(tr('Claude Code version'), esc(C.claudeCode))}${l(tr('Code source'), lien('https://github.com/Dites33/Lumignon', 'github.com/Dites33/Lumignon'))}</div>
+      <div class="carte"><h2>${tr('Projet indépendant')}</h2><p style="margin:0">${tr('Lumignon n’a aucun lien avec Twinkly ni Govee. Il pilote vos guirlandes par le réseau local, sans compte.')}</p></div></div>`;
   } else {
-    page.innerHTML = `<div class="dedans"><div class="carte"><h2>Démarrage</h2><div class="champ" style="margin-top:10px"><div>Lancer avec Windows<small>Lumignon démarre sans fenêtre, près de l’horloge.</small></div>${inter('x-auto', R.demarrageAuto, 'Lancer avec Windows')}</div>
-      <div class="champ"><div>Continuer quand la fenêtre est fermée<small>Nécessaire pour les horaires et pour animer les lampes Govee.</small></div>${inter('x-fond', R.arrierePlan, 'Continuer quand la fenêtre est fermée')}</div></div></div>`;
+    page.innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Démarrage')}</h2><div class="champ" style="margin-top:10px"><div>${tr('Lancer avec Windows')}<small>${tr('Lumignon démarre sans fenêtre, près de l’horloge.')}</small></div>${inter('x-auto', R.demarrageAuto, tr('Lancer avec Windows'))}</div>
+      <div class="champ"><div>${tr('Continuer quand la fenêtre est fermée')}<small>${tr('Nécessaire pour les horaires et pour animer les lampes Govee.')}</small></div>${inter('x-fond', R.arrierePlan, tr('Continuer quand la fenêtre est fermée'))}</div></div></div>`;
     $('#x-auto').onchange = e => regler({demarrageAuto: e.target.checked}); $('#x-fond').onchange = e => regler({arrierePlan: e.target.checked});
   }
 }
 document.addEventListener('click', e => { const a = e.target.closest?.('[data-lien]'); if (a) { e.preventDefault(); window.ouvrirLien ? window.ouvrirLien(a.href) : open(a.href, '_blank', 'noopener'); } });
 
 function demanderLieu(accueil) {
-  const d = dialogue(`<h2>Où sont vos guirlandes ?</h2><p>Lumignon peut les allumer au coucher du soleil et les éteindre au lever.</p><button class="btn fort" id="g-ici" style="width:100%">${ico('lieu')}Utiliser ma position</button>
-    <form style="margin-top:14px"><div class="rang"><input type="text" id="g-q" placeholder="Ou cherchez une ville" aria-label="Ville" style="flex:1"><button class="btn">Chercher</button></div></form><div id="g-l" class="liste" style="padding:10px 0 0" role="status"></div>
-    <details style="margin-top:12px"><summary class="doux">Saisir les coordonnées</summary><div class="rang" style="margin-top:12px"><input type="text" id="g-lat" placeholder="Latitude" aria-label="Latitude" style="width:140px"><input type="text" id="g-lon" placeholder="Longitude" aria-label="Longitude" style="width:140px"><button class="btn" id="g-co">Valider</button></div></details>
-    <div class="actions"><button class="btn discret" data-fermer>${accueil ? 'Plus tard' : 'Annuler'}</button></div>`);
-  const prendre = async (lat, lon, nom) => { if (await regler({position: {lat, lon, nom, connue: true}})) { d.close(); avis(E.soleil.connu ? `Coucher du soleil à ${heure(E.soleil.coucher)}.` : 'Lieu enregistré.'); } };
+  const d = dialogue(`<h2>${tr('Où sont vos guirlandes ?')}</h2><p>${tr('Lumignon peut les allumer au coucher du soleil et les éteindre au lever.')}</p><button class="btn fort" id="g-ici" style="width:100%">${ico('lieu')}${tr('Utiliser ma position')}</button>
+    <form style="margin-top:14px"><div class="rang"><input type="text" id="g-q" placeholder="${tr('Ou cherchez une ville')}" aria-label="${tr('Ville')}" style="flex:1"><button class="btn">${tr('Chercher')}</button></div></form><div id="g-l" class="liste" style="padding:10px 0 0" role="status"></div>
+    <details style="margin-top:12px"><summary class="doux">${tr('Saisir les coordonnées')}</summary><div class="rang" style="margin-top:12px"><input type="text" id="g-lat" placeholder="${tr('Latitude')}" aria-label="${tr('Latitude')}" style="width:140px"><input type="text" id="g-lon" placeholder="${tr('Longitude')}" aria-label="${tr('Longitude')}" style="width:140px"><button class="btn" id="g-co">${tr('Valider')}</button></div></details>
+    <div class="actions"><button class="btn discret" data-fermer>${accueil ? tr('Plus tard') : tr('Annuler')}</button></div>`);
+  const prendre = async (lat, lon, nom) => { if (await regler({position: {lat, lon, nom, connue: true}})) { d.close(); avis(E.soleil.connu ? tr`Coucher du soleil à ${heure(E.soleil.coucher)}.` : tr('Lieu enregistré.')); } };
   $('#g-ici').onclick = () => {
-    const l = $('#g-l'); if (!navigator.geolocation) return l.textContent = 'La position n’est pas disponible. Cherchez votre ville.';
-    l.textContent = 'Recherche de la position…';
-    navigator.geolocation.getCurrentPosition(p => prendre(+p.coords.latitude.toFixed(3), +p.coords.longitude.toFixed(3), 'Position de ce PC'), e => l.textContent = e.code === 1 ? 'La position a été refusée. Cherchez votre ville, ou autorisez-la dans les paramètres de confidentialité de Windows.' : 'Position introuvable. Cherchez votre ville.', {timeout: 15000, maximumAge: 6e5});
+    const l = $('#g-l'); if (!navigator.geolocation) return l.textContent = tr('La position n’est pas disponible. Cherchez votre ville.');
+    l.textContent = tr('Recherche de la position…');
+    navigator.geolocation.getCurrentPosition(p => prendre(+p.coords.latitude.toFixed(3), +p.coords.longitude.toFixed(3), tr('Position de ce PC')), e => l.textContent = e.code === 1 ? tr('La position a été refusée. Cherchez votre ville, ou autorisez-la dans les paramètres de confidentialité de Windows.') : tr('Position introuvable. Cherchez votre ville.'), {timeout: 15000, maximumAge: 6e5});
   };
   $('form', d).onsubmit = async e => {
-    e.preventDefault(); const l = $('#g-l'), q = $('#g-q').value.trim(); if (!q) return; l.textContent = 'Recherche…';
-    try { const r = await api('lieux?q=' + encodeURIComponent(q)); l.innerHTML = r.map((x, i) => `<button class="ligne" data-l="${i}">${ico('lieu')}<span class="t"><b>${esc(x.nom)}</b></span></button>`).join('') || 'Aucune ville trouvée.'; $$('[data-l]', l).forEach(b => b.onclick = () => { const x = r[+b.dataset.l]; prendre(x.lat, x.lon, x.nom); }); }
-    catch (x) { l.textContent = x.message + ' Saisissez les coordonnées ci-dessous.'; }
+    e.preventDefault(); const l = $('#g-l'), q = $('#g-q').value.trim(); if (!q) return; l.textContent = tr('Recherche…');
+    try { const r = await api('lieux?q=' + encodeURIComponent(q)); l.innerHTML = r.map((x, i) => `<button class="ligne" data-l="${i}">${ico('lieu')}<span class="t"><b>${esc(x.nom)}</b></span></button>`).join('') || tr('Aucune ville trouvée.'); $$('[data-l]', l).forEach(b => b.onclick = () => { const x = r[+b.dataset.l]; prendre(x.lat, x.lon, x.nom); }); }
+    catch (x) { l.textContent = tr`${x.message} Saisissez les coordonnées ci-dessous.`; }
   };
-  $('#g-co').onclick = () => { const f = i => parseFloat($(i).value.replace(',', '.')), a = f('#g-lat'), o = f('#g-lon'); if (!(Math.abs(a) <= 90 && Math.abs(o) <= 180)) return $('#g-l').textContent = 'Coordonnées invalides.'; prendre(a, o, 'Coordonnées saisies'); };
+  $('#g-co').onclick = () => { const f = i => parseFloat($(i).value.replace(',', '.')), a = f('#g-lat'), o = f('#g-lon'); if (!(Math.abs(a) <= 90 && Math.abs(o) <= 180)) return $('#g-l').textContent = tr('Coordonnées invalides.'); prendre(a, o, tr('Coordonnées saisies')); };
 }
 
 function decor() {
@@ -481,7 +512,7 @@ function decor() {
 }
 
 (async () => {
-  try { [C, E] = await Promise.all([api('catalogue'), api('etat')]); } catch { $('#page').innerHTML = '<div class="rien"><h2>Lumignon ne répond pas</h2><p>Fermez puis rouvrez l’application.</p></div>'; return; }
+  try { await chargerMots(); [C0, E] = await Promise.all([api('catalogue'), api('etat')]); traduireCatalogue(); } catch { $('#page').innerHTML = `<div class="rien"><h2>${tr('Lumignon ne répond pas')}</h2><p>${tr('Fermez puis rouvrez l’application.')}</p></div>`; return; }
   rendre(); relancer();
   if (!E.reglages.position.connue && !memo.lire('lieuDemande', false)) { memo.ecrire('lieuDemande', true); demanderLieu(true); }
 })();

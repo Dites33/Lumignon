@@ -13,6 +13,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -616,6 +619,9 @@ func TestAcces(t *testing.T) {
 		{"GET", "/api/apercu?id=rideau/texte&texte=" + strings.Repeat("A", 81), "", nil, 400},
 		{"POST", "/api/reglages", `{"reseaux":["192.168.2.0/255.255.255.0","10.0.4.9/23"]}`, ok, 200},
 		{"POST", "/api/reglages", `{"reseaux":["8.8.8.0/24"]}`, ok, 400},
+		{"POST", "/api/reglages", `{"langue":"it"}`, ok, 400},
+		{"POST", "/api/reglages", `{"langue":"de"}`, ok, 200},
+		{"POST", "/api/quitter", "", nil, 403},
 		{"POST", "/api/eteindre", `{"appareils":["*"]}`, nil, 403},
 		{"POST", "/api/eteindre", `{"appareils":["*"]}`, ok, 200},
 		{"POST", "/api/playlists", `[{"nom":"x","etapes":[{"rideau":"arbre/neige"}]}]`, ok, 400},
@@ -659,5 +665,89 @@ func TestReseaux(t *testing.T) {
 		if estLocale(s) != veut {
 			t.Errorf("%q", s)
 		}
+	}
+}
+
+func TestLangues(t *testing.T) {
+	m := mots()
+	if len(m) < 300 {
+		t.Fatalf("%d textes seulement", len(m))
+	}
+	champs := regexp.MustCompile(`\{\d\}`)
+	for k, v := range m {
+		veut := champs.FindAllString(k, -1)
+		sort.Strings(veut)
+		for i, s := range v {
+			a := champs.FindAllString(s, -1)
+			sort.Strings(a)
+			if strings.TrimSpace(s) == "" || strings.Join(a, "") != strings.Join(veut, "") || strings.ContainsAny(s, "\"<>&`") {
+				t.Errorf("%s : %q -> %q", langues[i+1], k, s)
+			}
+		}
+	}
+	verifier := func(s, ou string) {
+		if _, ok := m[s]; !ok {
+			t.Errorf("sans traduction (%s) : %q", ou, s)
+		}
+	}
+	for _, e := range effets {
+		verifier(e.Nom, e.ID)
+		verifier(e.Description, e.ID)
+		verifier(e.Categorie, e.ID)
+	}
+	for _, g := range genres {
+		verifier(g.Nom, "genre")
+	}
+	for _, p := range configParDefaut().Playlists {
+		verifier(p.Nom, "playlist")
+	}
+	js, _ := os.ReadFile("ui/app.js")
+	for _, x := range regexp.MustCompile(`\btr\('((?:[^'\\]|\\.)*)'\)`).FindAllStringSubmatch(string(js), -1) {
+		if x[1] != "texte" { // exemple dans un commentaire
+			verifier(strings.ReplaceAll(x[1], `\'`, "'"), "app.js")
+		}
+	}
+	valeur := regexp.MustCompile(`\$\{(?:[^{}]|\{[^{}]*\})*\}`)
+	for _, x := range regexp.MustCompile("\\btr`([^`]*)`").FindAllStringSubmatch(string(js), -1) {
+		i := -1
+		s := valeur.ReplaceAllStringFunc(x[1], func(string) string { i++; return "{" + strconv.Itoa(i) + "}" })
+		if s != "texte {0}" {
+			verifier(s, "app.js")
+		}
+	}
+	// Messages du moteur
+	fichiers, _ := filepath.Glob("*.go")
+	msg := regexp.MustCompile(`(?:errors\.New|fmt\.Errorf|etape|return [45]\d\d,|refuser\(w, \d+,)\(? ?("(?:[^"\\]|\\.)*")( \+)?`)
+	for _, f := range fichiers {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		b, _ := os.ReadFile(f)
+		for _, x := range msg.FindAllStringSubmatch(string(b), -1) {
+			s, _ := strconv.Unquote(x[1])
+			if s == "" || strings.HasPrefix(s, "%s (") { // progression : nom de l'effet, déjà traduit
+				continue
+			}
+			for i := 0; strings.Contains(s, "%"); i++ {
+				j := strings.Index(s, "%")
+				s = s[:j] + "{" + strconv.Itoa(i) + "}" + s[j+2:]
+			}
+			if x[2] != "" {
+				ok := false
+				for k := range m {
+					ok = ok || strings.HasPrefix(k, s+"{0}")
+				}
+				if ok {
+					continue
+				}
+			}
+			verifier(s, f)
+		}
+	}
+	if choisirLangue([]string{"it-IT", "de-AT"}) != "de" || choisirLangue([]string{"ja-JP"}) != "en" || choisirLangue(nil) != "en" {
+		t.Error("langue du système")
+	}
+	if s := traduire("en", "Tout éteindre"); s != "Turn everything off" {
+		t.Error(s)
 	}
 }

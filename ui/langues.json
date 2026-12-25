@@ -1,0 +1,2062 @@
+{
+"Guirlandes": [
+"Lights",
+"Lichterketten",
+"Guirnaldas"
+],
+"Playlists": [
+"Playlists",
+"Playlists",
+"Listas"
+],
+"Horaires": [
+"Schedules",
+"Zeitpläne",
+"Horarios"
+],
+"Réglages": [
+"Settings",
+"Einstellungen",
+"Ajustes"
+],
+"Effets": [
+"Effects",
+"Effekte",
+"Efectos"
+],
+"Playlist supprimée": [
+"Deleted playlist",
+"Gelöschte Playlist",
+"Lista eliminada"
+],
+"Mémoire pleine": [
+"Memory full",
+"Speicher voll",
+"Memoria llena"
+],
+"Problème": [
+"Problem",
+"Problem",
+"Problema"
+],
+"Recherche…": [
+"Searching…",
+"Suche…",
+"Buscando…"
+],
+"Hors ligne": [
+"Offline",
+"Offline",
+"Sin conexión"
+],
+"Éteinte": [
+"Off",
+"Aus",
+"Apagada"
+],
+"Allumée": [
+"On",
+"An",
+"Encendida"
+],
+"Annuler": [
+"Cancel",
+"Abbrechen",
+"Cancelar"
+],
+"Quitter sans enregistrer ?": [
+"Leave without saving?",
+"Ohne Speichern verlassen?",
+"¿Salir sin guardar?"
+],
+"Les changements de cet horaire seront perdus.": [
+"Changes to this schedule will be lost.",
+"Die Änderungen an diesem Zeitplan gehen verloren.",
+"Se perderán los cambios de este horario."
+],
+"Quitter": [
+"Leave",
+"Verlassen",
+"Salir"
+],
+"Horaires en pause": [
+"Schedules paused",
+"Zeitpläne pausiert",
+"Horarios en pausa"
+],
+"{0} jusqu’à {1}": [
+"{0} until {1}",
+"{0} bis {1}",
+"{0} hasta las {1}"
+],
+"demain à {0}": [
+"tomorrow at {0}",
+"morgen um {0}",
+"mañana a las {0}"
+],
+"{0} à {1}": [
+"{0} at {1}",
+"{0} um {1}",
+"{0} a las {1}"
+],
+"Rechercher un effet": [
+"Search effects",
+"Effekt suchen",
+"Buscar un efecto"
+],
+"Ajouter par adresse": [
+"Add by address",
+"Per Adresse hinzufügen",
+"Añadir por dirección"
+],
+"Chercher sur le réseau": [
+"Search the network",
+"Im Netzwerk suchen",
+"Buscar en la red"
+],
+"Recherche des guirlandes…": [
+"Searching for lights…",
+"Lichterketten werden gesucht…",
+"Buscando guirnaldas…"
+],
+"Aucune guirlande trouvée": [
+"No lights found",
+"Keine Lichterkette gefunden",
+"No se encontró ninguna guirnalda"
+],
+"Le PC doit être sur le même réseau que les guirlandes. Pour une lampe Govee, activez « Contrôle LAN » dans l’appli Govee Home.": [
+"This PC must be on the same network as the lights. For a Govee light, turn on “LAN Control” in the Govee Home app.",
+"Der PC muss im selben Netzwerk sein wie die Lichterketten. Aktivieren Sie für eine Govee-Lampe „LAN-Steuerung“ in der Govee-Home-App.",
+"El PC debe estar en la misma red que las guirnaldas. Para una lámpara Govee, active «Control LAN» en la aplicación Govee Home."
+],
+"Chercher": [
+"Search",
+"Suchen",
+"Buscar"
+],
+"Éteindre": [
+"Turn off",
+"Ausschalten",
+"Apagar"
+],
+"Luminosité": [
+"Brightness",
+"Helligkeit",
+"Brillo"
+],
+"Accorder aussi": [
+"Match with",
+"Auch abstimmen",
+"Combinar con"
+],
+"{0} Il faut tous les effacer pour charger celui-ci.": [
+"{0} All of them must be erased to load this one.",
+"{0} Alle müssen gelöscht werden, um diesen zu laden.",
+"{0} Hay que borrarlos todos para cargar este."
+],
+"Effacer et charger": [
+"Erase and load",
+"Löschen und laden",
+"Borrar y cargar"
+],
+"Lumignon anime cette lampe en direct. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation. Fermer la fenêtre ne l’arrête pas : il continue près de l’horloge.": [
+"Lumignon animates this light live. If you quit it, the light stays on its last colour, without animation. Closing the window does not stop it: it keeps running near the clock.",
+"Lumignon steuert diese Lampe live. Wenn Sie es beenden, behält sie ihre letzte Farbe ohne Animation. Das Schließen des Fensters beendet es nicht: Es läuft neben der Uhr weiter.",
+"Lumignon anima esta lámpara en directo. Si lo cierra del todo, se queda con su último color, sin animación. Cerrar la ventana no lo detiene: sigue junto al reloj."
+],
+"Aucun effet prévu pour ces guirlandes.": [
+"No effect planned for these lights.",
+"Kein Effekt für diese Lichterketten vorgesehen.",
+"No hay ningún efecto previsto para estas guirnaldas."
+],
+"Une guirlande n’a pas d’effet prévu ici : elle ne change pas.": [
+"One of the lights has no effect planned here, so it stays as it is.",
+"Für eine Lichterkette ist hier kein Effekt vorgesehen: Sie bleibt unverändert.",
+"Una guirnalda no tiene efecto previsto aquí: no cambia."
+],
+"Aucun effet ne correspond.": [
+"No matching effect.",
+"Kein passender Effekt.",
+"Ningún efecto coincide."
+],
+"1 effet, {0} s": [
+"1 effect, {0} s",
+"1 Effekt, {0} s",
+"1 efecto, {0} s"
+],
+"{0} effets, {1} s chacun": [
+"{0} effects, {1} s each",
+"{0} Effekte, je {1} s",
+"{0} efectos, {1} s cada uno"
+],
+"Aucune playlist ne contient d’effet pour ce type de guirlande.": [
+"No playlist has an effect for this type of light.",
+"Keine Playlist enthält einen Effekt für diesen Typ.",
+"Ninguna lista contiene un efecto para este tipo de guirnalda."
+],
+"Cette guirlande": [
+"This light",
+"Diese Lichterkette",
+"Esta guirnalda"
+],
+"Le type choisit les effets proposés.": [
+"The type decides which effects are offered.",
+"Der Typ bestimmt die angebotenen Effekte.",
+"El tipo determina los efectos disponibles."
+],
+"Nom": [
+"Name",
+"Name",
+"Nombre"
+],
+"Type": [
+"Type",
+"Typ",
+"Tipo"
+],
+"Texte qui défile": [
+"Scrolling text",
+"Lauftext",
+"Texto en movimiento"
+],
+"Utilisé par l’effet « Texte ».": [
+"Used by the “Text” effect.",
+"Für den Effekt „Text“.",
+"Lo usa el efecto «Texto»."
+],
+"Inverser le sens": [
+"Reverse direction",
+"Richtung umkehren",
+"Invertir el sentido"
+],
+"Si l’image est tête en bas.": [
+"If the picture is upside down.",
+"Falls das Bild auf dem Kopf steht.",
+"Si la imagen está al revés."
+],
+"Si les effets partent de la cime.": [
+"If effects start from the top.",
+"Falls die Effekte an der Spitze beginnen.",
+"Si los efectos empiezan por la punta."
+],
+"Si les effets partent du mauvais bout.": [
+"If effects start from the wrong end.",
+"Falls die Effekte am falschen Ende beginnen.",
+"Si los efectos empiezan por el extremo equivocado."
+],
+"Effet miroir": [
+"Mirror",
+"Spiegeln",
+"Efecto espejo"
+],
+"Si le texte se lit à l’envers.": [
+"If the text reads backwards.",
+"Falls der Text spiegelverkehrt ist.",
+"Si el texto se lee al revés."
+],
+"Libérer la mémoire sans demander": [
+"Free up memory without asking",
+"Speicher ohne Rückfrage freigeben",
+"Liberar memoria sin preguntar"
+],
+"Une guirlande garde 16 effets au plus. S’il manque de la place, tous sont effacés, même ceux créés avec l’appli Twinkly.": [
+"A light keeps 16 effects at most. If space runs out, all are erased, even those made with the Twinkly app.",
+"Eine Lichterkette speichert höchstens 16 Effekte. Reicht der Platz nicht, werden alle gelöscht, auch die aus der Twinkly-App.",
+"Una guirnalda guarda 16 efectos como máximo. Si falta espacio, se borran todos, incluso los creados con la aplicación Twinkly."
+],
+"Nombre de segments (expérimental)": [
+"Number of segments (experimental)",
+"Anzahl der Segmente (experimentell)",
+"Número de segmentos (experimental)"
+],
+"Une couleur par segment, avec un mode que Govee ne documente pas. Laissez 0 si la lampe réagit mal : elle change alors de couleur en entier.": [
+"One colour per segment, using a mode Govee does not document. Leave 0 if the light misbehaves: it then changes colour as a whole.",
+"Eine Farbe pro Segment, über einen von Govee nicht dokumentierten Modus. Lassen Sie 0, falls die Lampe falsch reagiert: Sie wechselt dann als Ganzes die Farbe.",
+"Un color por segmento, con un modo que Govee no documenta. Deje 0 si la lámpara reacciona mal: entonces cambia de color entera."
+],
+"Nombre de segments": [
+"Number of segments",
+"Anzahl der Segmente",
+"Número de segmentos"
+],
+"Teinte": [
+"Tint",
+"Farbton",
+"Tono"
+],
+"À gauche plus froide, à droite plus chaude. Le changement se voit tout de suite sur l’effet en cours.": [
+"Cooler to the left, warmer to the right. The change shows at once on the current effect.",
+"Links kühler, rechts wärmer. Die Änderung ist sofort am laufenden Effekt sichtbar.",
+"A la izquierda más frío, a la derecha más cálido. El cambio se ve al instante en el efecto actual."
+],
+"Teinte, de froide à chaude": [
+"Tint, from cool to warm",
+"Farbton, von kühl bis warm",
+"Tono, de frío a cálido"
+],
+"Retirer de Lumignon": [
+"Remove from Lumignon",
+"Aus Lumignon entfernen",
+"Quitar de Lumignon"
+],
+"Retirer « {0} » ?": [
+"Remove “{0}”?",
+"„{0}“ entfernen?",
+"¿Quitar «{0}»?"
+],
+"Elle disparaît de la liste et des horaires. Une recherche la retrouvera si elle est allumée.": [
+"It disappears from the list and the schedules. A search will find it again if it is powered on.",
+"Sie verschwindet aus der Liste und den Zeitplänen. Eine Suche findet sie wieder, wenn sie eingeschaltet ist.",
+"Desaparece de la lista y de los horarios. Una búsqueda la encontrará si está encendida."
+],
+"Retirer": [
+"Remove",
+"Entfernen",
+"Quitar"
+],
+"Nouvelle guirlande trouvée.": [
+"New light found.",
+"Neue Lichterkette gefunden.",
+"Nueva guirnalda encontrada."
+],
+"Aucune nouvelle guirlande.": [
+"No new lights.",
+"Keine neue Lichterkette.",
+"Ninguna guirnalda nueva."
+],
+"Aucune guirlande trouvée.": [
+"No lights found.",
+"Keine Lichterkette gefunden.",
+"No se encontró ninguna guirnalda."
+],
+"L’adresse se trouve dans l’appli de la marque ou dans la liste des appareils de votre box.": [
+"You can find the address in the brand’s app or in your router’s device list.",
+"Die Adresse steht in der App des Herstellers oder in der Geräteliste Ihres Routers.",
+"La dirección aparece en la aplicación de la marca o en la lista de dispositivos de su router."
+],
+"Marque": [
+"Brand",
+"Marke",
+"Marca"
+],
+"Adresse IP": [
+"IP address",
+"IP-Adresse",
+"Dirección IP"
+],
+"Quatre nombres séparés par des points": [
+"Four numbers separated by dots",
+"Vier durch Punkte getrennte Zahlen",
+"Cuatro números separados por puntos"
+],
+"Ajouter": [
+"Add",
+"Hinzufügen",
+"Añadir"
+],
+"Connexion…": [
+"Connecting…",
+"Verbindung…",
+"Conectando…"
+],
+"Choisir un effet": [
+"Choose an effect",
+"Effekt wählen",
+"Elegir un efecto"
+],
+"Relancer": [
+"Restart",
+"Neu starten",
+"Reiniciar"
+],
+"Allumer": [
+"Turn on",
+"Einschalten",
+"Encender"
+],
+"Nouvelle playlist": [
+"New playlist",
+"Neue Playlist",
+"Nueva lista"
+],
+"1 étape": [
+"1 step",
+"1 Schritt",
+"1 paso"
+],
+"{0} étapes": [
+"{0} steps",
+"{0} Schritte",
+"{0} pasos"
+],
+"Aucune playlist": [
+"No playlist",
+"Keine Playlist",
+"Ninguna lista"
+],
+"Créer une playlist": [
+"Create a playlist",
+"Playlist erstellen",
+"Crear una lista"
+],
+"Nom de la playlist": [
+"Playlist name",
+"Name der Playlist",
+"Nombre de la lista"
+],
+"À chaque étape, toutes les guirlandes changent d’effet en même temps.": [
+"At each step, all the lights change effect together.",
+"Bei jedem Schritt wechseln alle Lichterketten gleichzeitig den Effekt.",
+"En cada paso, todas las guirnaldas cambian de efecto a la vez."
+],
+"Durée d’une étape": [
+"Step length",
+"Dauer eines Schritts",
+"Duración de un paso"
+],
+"secondes": [
+"seconds",
+"Sekunden",
+"segundos"
+],
+"Accorder les effets entre eux": [
+"Match the effects",
+"Effekte aufeinander abstimmen",
+"Combinar los efectos entre sí"
+],
+"Garder le précédent": [
+"Keep the previous one",
+"Vorherigen beibehalten",
+"Mantener el anterior"
+],
+"Monter": [
+"Move up",
+"Nach oben",
+"Subir"
+],
+"Descendre": [
+"Move down",
+"Nach unten",
+"Bajar"
+],
+"Retirer l’étape": [
+"Remove step",
+"Schritt entfernen",
+"Quitar el paso"
+],
+"Ajoutez une première étape.": [
+"Add a first step.",
+"Fügen Sie einen ersten Schritt hinzu.",
+"Añada un primer paso."
+],
+"Ajouter une étape": [
+"Add a step",
+"Schritt hinzufügen",
+"Añadir un paso"
+],
+"Lancer sur": [
+"Play on",
+"Abspielen auf",
+"Reproducir en"
+],
+"Lancer": [
+"Play",
+"Starten",
+"Reproducir"
+],
+"Supprimer la playlist": [
+"Delete playlist",
+"Playlist löschen",
+"Eliminar la lista"
+],
+"Choisissez au moins une guirlande.": [
+"Choose at least one light.",
+"Wählen Sie mindestens eine Lichterkette.",
+"Elija al menos una guirnalda."
+],
+"Chargement dans les guirlandes : cela peut prendre une minute.": [
+"Loading into the lights: this can take a minute.",
+"Wird in die Lichterketten geladen: Das kann eine Minute dauern.",
+"Cargando en las guirnaldas: puede tardar un minuto."
+],
+"Supprimer « {0} » ?": [
+"Delete “{0}”?",
+"„{0}“ löschen?",
+"¿Eliminar «{0}»?"
+],
+"Les horaires qui l’utilisent ne joueront plus rien.": [
+"Schedules that use it will no longer play anything.",
+"Zeitpläne, die sie verwenden, spielen nichts mehr ab.",
+"Los horarios que la usan dejarán de reproducir nada."
+],
+"Supprimer": [
+"Delete",
+"Löschen",
+"Eliminar"
+],
+"Garder l’effet précédent": [
+"Keep the previous effect",
+"Vorherigen Effekt beibehalten",
+"Mantener el efecto anterior"
+],
+"Lun": [
+"Mon",
+"Mo",
+"Lun"
+],
+"Mar": [
+"Tue",
+"Di",
+"Mar"
+],
+"Mer": [
+"Wed",
+"Mi",
+"Mié"
+],
+"Jeu": [
+"Thu",
+"Do",
+"Jue"
+],
+"Ven": [
+"Fri",
+"Fr",
+"Vie"
+],
+"Sam": [
+"Sat",
+"Sa",
+"Sáb"
+],
+"Dim": [
+"Sun",
+"So",
+"Dom"
+],
+"Soirée": [
+"Evening",
+"Abend",
+"Tarde-noche"
+],
+"Toute la nuit": [
+"All night",
+"Ganze Nacht",
+"Toda la noche"
+],
+"Matin": [
+"Morning",
+"Morgen",
+"Mañana"
+],
+"Journée": [
+"Daytime",
+"Tagsüber",
+"Día"
+],
+"Tous les jours": [
+"Every day",
+"Jeden Tag",
+"Todos los días"
+],
+"En semaine": [
+"On weekdays",
+"Wochentags",
+"Entre semana"
+],
+"Le week-end": [
+"At weekends",
+"Am Wochenende",
+"Los fines de semana"
+],
+"Aucun jour": [
+"No day",
+"Kein Tag",
+"Ningún día"
+],
+"Semaine": [
+"Weekdays",
+"Wochentags",
+"Entre semana"
+],
+"Week-end": [
+"Weekend",
+"Wochenende",
+"Fin de semana"
+],
+"lever": [
+"sunrise",
+"Sonnenaufgang",
+"amanecer"
+],
+"coucher": [
+"sunset",
+"Sonnenuntergang",
+"atardecer"
+],
+"Nouvel horaire": [
+"New schedule",
+"Neuer Zeitplan",
+"Nuevo horario"
+],
+"Abandonner les changements ?": [
+"Discard changes?",
+"Änderungen verwerfen?",
+"¿Descartar los cambios?"
+],
+"Cet horaire n’est pas enregistré.": [
+"This schedule is not saved.",
+"Dieser Zeitplan ist nicht gespeichert.",
+"Este horario no está guardado."
+],
+"Abandonner": [
+"Discard",
+"Verwerfen",
+"Descartar"
+],
+"Aujourd’hui": [
+"Today",
+"Heute",
+"Hoy"
+],
+"Lever {0}, coucher {1}": [
+"Sunrise {0}, sunset {1}",
+"Aufgang {0}, Untergang {1}",
+"Amanecer {0}, atardecer {1}"
+],
+"Activer {0}": [
+"Turn on {0}",
+"{0} aktivieren",
+"Activar {0}"
+],
+"Tout mettre en pause": [
+"Pause everything",
+"Alles pausieren",
+"Pausar todo"
+],
+"Les guirlandes ne changent plus seules": [
+"The lights no longer change by themselves",
+"Die Lichterketten wechseln nicht mehr von selbst",
+"Las guirnaldas ya no cambian solas"
+],
+"Vos guirlandes s’allument toutes seules": [
+"Your lights turn on by themselves",
+"Ihre Lichterketten schalten sich von selbst ein",
+"Sus guirnaldas se encienden solas"
+],
+"Choisissez les jours et les heures, ou suivez le coucher et le lever du soleil.": [
+"Choose days and times, or follow sunset and sunrise.",
+"Wählen Sie Tage und Uhrzeiten oder folgen Sie Sonnenuntergang und Sonnenaufgang.",
+"Elija los días y las horas, o siga el atardecer y el amanecer."
+],
+"Créer un horaire": [
+"Create a schedule",
+"Zeitplan erstellen",
+"Crear un horario"
+],
+"Début": [
+"Start",
+"Beginn",
+"Inicio"
+],
+"Fin": [
+"End",
+"Ende",
+"Fin"
+],
+"Heure fixe": [
+"Fixed time",
+"Feste Uhrzeit",
+"Hora fija"
+],
+"Coucher du soleil": [
+"Sunset",
+"Sonnenuntergang",
+"Atardecer"
+],
+"Lever du soleil": [
+"Sunrise",
+"Sonnenaufgang",
+"Amanecer"
+],
+"Heure": [
+"Time",
+"Uhrzeit",
+"Hora"
+],
+"Décalage en minutes": [
+"Offset in minutes",
+"Verschiebung in Minuten",
+"Desfase en minutos"
+],
+"Reprendre le dernier effet": [
+"Resume the last effect",
+"Letzten Effekt fortsetzen",
+"Reanudar el último efecto"
+],
+"Indiquez où se trouvent les guirlandes pour suivre le soleil.": [
+"Say where the lights are to follow the sun.",
+"Geben Sie den Ort der Lichterketten an, um der Sonne zu folgen.",
+"Indique dónde están las guirnaldas para seguir el sol."
+],
+"Indiquer le lieu": [
+"Set location",
+"Ort angeben",
+"Indicar el lugar"
+],
+"Nom de l’horaire": [
+"Schedule name",
+"Name des Zeitplans",
+"Nombre del horario"
+],
+"Quand": [
+"When",
+"Wann",
+"Cuándo"
+],
+"De": [
+"From",
+"Von",
+"De"
+],
+"à": [
+"to",
+"bis",
+"a"
+],
+"Retirer cette plage": [
+"Remove this time slot",
+"Diesen Zeitraum entfernen",
+"Quitar esta franja"
+],
+"Ajouter une reprise": [
+"Add another slot",
+"Weiteren Zeitraum hinzufügen",
+"Añadir otra franja"
+],
+"Quoi": [
+"What",
+"Was",
+"Qué"
+],
+"Effet pour {0}": [
+"Effect for {0}",
+"Effekt für {0}",
+"Efecto para {0}"
+],
+"Ne change pas": [
+"Does not change",
+"Bleibt unverändert",
+"No cambia"
+],
+"Aucune guirlande pour l’instant.": [
+"No lights yet.",
+"Noch keine Lichterkette.",
+"Ninguna guirnalda por ahora."
+],
+"Inchangée": [
+"Unchanged",
+"Unverändert",
+"Sin cambios"
+],
+"Fixée à": [
+"Set to",
+"Fest auf",
+"Fijado en"
+],
+"Luminosité en pour cent": [
+"Brightness in percent",
+"Helligkeit in Prozent",
+"Brillo en porcentaje"
+],
+"Laisser allumé à la fin": [
+"Leave on at the end",
+"Am Ende eingeschaltet lassen",
+"Dejar encendida al final"
+],
+"Enregistrer": [
+"Save",
+"Speichern",
+"Guardar"
+],
+"Lumignon doit rester ouvert, même réduit près de l’horloge, et le PC allumé. Si deux horaires se croisent, le premier de la liste l’emporte.": [
+"Lumignon must keep running, even just near the clock, and the PC must stay on. If two schedules overlap, the first in the list wins.",
+"Lumignon muss laufen, auch wenn nur neben der Uhr, und der PC eingeschaltet sein. Überschneiden sich zwei Zeitpläne, gilt der erste in der Liste.",
+"Lumignon debe seguir abierto, aunque solo sea junto al reloj, y el PC encendido. Si dos horarios se solapan, prevalece el primero de la lista."
+],
+"Choisissez au moins un jour.": [
+"Choose at least one day.",
+"Wählen Sie mindestens einen Tag.",
+"Elija al menos un día."
+],
+"Horaire": [
+"Schedule",
+"Zeitplan",
+"Horario"
+],
+"Horaire enregistré.": [
+"Schedule saved.",
+"Zeitplan gespeichert.",
+"Horario guardado."
+],
+"Si cet horaire est en cours, les guirlandes s’éteindront.": [
+"If this schedule is running, the lights will turn off.",
+"Läuft dieser Zeitplan gerade, gehen die Lichterketten aus.",
+"Si este horario está en curso, las guirnaldas se apagarán."
+],
+"Apparence": [
+"Appearance",
+"Darstellung",
+"Apariencia"
+],
+"Lieu et soleil": [
+"Location and sun",
+"Ort und Sonne",
+"Lugar y sol"
+],
+"Réseau": [
+"Network",
+"Netzwerk",
+"Red"
+],
+"Application": [
+"Application",
+"Anwendung",
+"Aplicación"
+],
+"À propos": [
+"About",
+"Info",
+"Acerca de"
+],
+"Langue": [
+"Language",
+"Sprache",
+"Idioma"
+],
+"La langue de l’application change tout de suite.": [
+"The app language changes at once.",
+"Die Sprache der Anwendung ändert sich sofort.",
+"El idioma de la aplicación cambia al instante."
+],
+"Langue de l’application": [
+"App language",
+"Sprache der Anwendung",
+"Idioma de la aplicación"
+],
+"Mode": [
+"Mode",
+"Modus",
+"Modo"
+],
+"Comme le système": [
+"Same as system",
+"Wie das System",
+"Como el sistema"
+],
+"Clair": [
+"Light",
+"Hell",
+"Claro"
+],
+"Sombre": [
+"Dark",
+"Dunkel",
+"Oscuro"
+],
+"Thème": [
+"Theme",
+"Design",
+"Tema"
+],
+"Créer à partir de celui-ci": [
+"Create from this one",
+"Daraus neu erstellen",
+"Crear a partir de este"
+],
+"Nom du thème": [
+"Theme name",
+"Name des Designs",
+"Nombre del tema"
+],
+"Mode sombre": [
+"Dark mode",
+"Dunkler Modus",
+"Modo oscuro"
+],
+"Mode clair": [
+"Light mode",
+"Heller Modus",
+"Modo claro"
+],
+"Supprimer ce thème": [
+"Delete this theme",
+"Dieses Design löschen",
+"Eliminar este tema"
+],
+"Décor de Noël": [
+"Christmas decoration",
+"Weihnachtsdekoration",
+"Decoración navideña"
+],
+"Une guirlande en haut de la fenêtre et quelques flocons.": [
+"A string of lights at the top of the window and a few snowflakes.",
+"Eine Lichterkette oben im Fenster und ein paar Schneeflocken.",
+"Una guirnalda en la parte superior de la ventana y algunos copos."
+],
+"Texte difficile à lire : augmentez l’écart avec le fond et les cartes.": [
+"Hard to read: increase the contrast with the background and cards.",
+"Text schwer lesbar: Erhöhen Sie den Kontrast zu Hintergrund und Karten.",
+"Texto difícil de leer: aumente el contraste con el fondo y las tarjetas."
+],
+"Mon thème": [
+"My theme",
+"Mein Design",
+"Mi tema"
+],
+"Lumignon reviendra au thème Nuit de fête.": [
+"Lumignon will go back to the Festive night theme.",
+"Lumignon kehrt zum Design Festnacht zurück.",
+"Lumignon volverá al tema Noche de fiesta."
+],
+"calcul sur ce PC": [
+"calculated on this PC",
+"auf diesem PC berechnet",
+"calculado en este PC"
+],
+"Lieu": [
+"Location",
+"Ort",
+"Lugar"
+],
+"Sert à suivre le lever et le coucher du soleil. Il reste sur ce PC et n’est transmis qu’au service choisi ci-dessous.": [
+"Used to follow sunrise and sunset. It stays on this PC and is only sent to the service chosen below.",
+"Dient dazu, Sonnenaufgang und Sonnenuntergang zu folgen. Er bleibt auf diesem PC und wird nur an den unten gewählten Dienst gesendet.",
+"Sirve para seguir el amanecer y el atardecer. Se queda en este PC y solo se envía al servicio elegido abajo."
+],
+"Aucun lieu enregistré": [
+"No location saved",
+"Kein Ort gespeichert",
+"Ningún lugar guardado"
+],
+"Changer": [
+"Change",
+"Ändern",
+"Cambiar"
+],
+"Source : {0}": [
+"Source: {0}",
+"Quelle: {0}",
+"Fuente: {0}"
+],
+"Le soleil ne se lève ou ne se couche pas aujourd’hui à cet endroit.": [
+"The sun does not rise or set here today.",
+"An diesem Ort geht die Sonne heute nicht auf oder nicht unter.",
+"Hoy el sol no sale o no se pone en este lugar."
+],
+"Source des heures": [
+"Source of the times",
+"Quelle der Zeiten",
+"Fuente de las horas"
+],
+"Si le service ne répond pas, Lumignon calcule les heures lui-même : les horaires continuent de marcher.": [
+"If the service does not respond, Lumignon calculates the times itself, so schedules keep working.",
+"Antwortet der Dienst nicht, berechnet Lumignon die Zeiten selbst: Die Zeitpläne laufen weiter.",
+"Si el servicio no responde, Lumignon calcula las horas él mismo: los horarios siguen funcionando."
+],
+"Gratuit, sans compte": [
+"Free, no account",
+"Kostenlos, ohne Konto",
+"Gratis, sin cuenta"
+],
+"Avec une clé API": [
+"With an API key",
+"Mit API-Schlüssel",
+"Con una clave API"
+],
+"Calcul sur ce PC": [
+"Calculate on this PC",
+"Auf diesem PC berechnen",
+"Calcular en este PC"
+],
+"Clé ipgeolocation.io": [
+"ipgeolocation.io key",
+"Schlüssel für ipgeolocation.io",
+"Clave de ipgeolocation.io"
+],
+"Un compte gratuit sur {0} donne une clé.": [
+"A free account at {0} gives you a key.",
+"Ein kostenloses Konto bei {0} liefert einen Schlüssel.",
+"Una cuenta gratuita en {0} proporciona una clave."
+],
+"Clé API": [
+"API key",
+"API-Schlüssel",
+"Clave API"
+],
+"Vérifier": [
+"Check",
+"Prüfen",
+"Comprobar"
+],
+"Les heures affichées sont calculées sur ce PC.": [
+"The times shown are calculated on this PC.",
+"Die angezeigten Zeiten sind auf diesem PC berechnet.",
+"Las horas mostradas se calculan en este PC."
+],
+"Données solaires : {0}": [
+"Solar data: {0}",
+"Sonnendaten: {0}",
+"Datos solares: {0}"
+],
+"La clé fonctionne.": [
+"The key works.",
+"Der Schlüssel funktioniert.",
+"La clave funciona."
+],
+"Clé enregistrée. Indiquez le lieu pour la vérifier.": [
+"Key saved. Set the location to check it.",
+"Schlüssel gespeichert. Geben Sie den Ort an, um ihn zu prüfen.",
+"Clave guardada. Indique el lugar para comprobarla."
+],
+"Réseaux explorés": [
+"Networks searched",
+"Durchsuchte Netzwerke",
+"Redes exploradas"
+],
+"Lumignon cherche les guirlandes sur le réseau de ce PC. Si elles sont sur un autre réseau, ajoutez-le : votre box ou votre routeur doit laisser passer les échanges entre les deux.": [
+"Lumignon looks for lights on this PC’s network. If they are on another network, add it: your router must allow traffic between the two.",
+"Lumignon sucht im Netzwerk dieses PCs. Befinden sich die Lichterketten in einem anderen Netzwerk, fügen Sie es hinzu: Ihr Router muss den Datenverkehr zwischen beiden zulassen.",
+"Lumignon busca las guirnaldas en la red de este PC. Si están en otra red, añádala: su router debe permitir la comunicación entre ambas."
+],
+"Réseau de ce PC": [
+"This PC’s network",
+"Netzwerk dieses PCs",
+"Red de este PC"
+],
+"Détecté automatiquement": [
+"Detected automatically",
+"Automatisch erkannt",
+"Detectada automáticamente"
+],
+"Aucun": [
+"None",
+"Keines",
+"Ninguna"
+],
+"Masque {0}": [
+"Mask {0}",
+"Maske {0}",
+"Máscara {0}"
+],
+"Retirer le réseau {0}": [
+"Remove network {0}",
+"Netzwerk {0} entfernen",
+"Quitar la red {0}"
+],
+"Ajouter un réseau": [
+"Add a network",
+"Netzwerk hinzufügen",
+"Añadir una red"
+],
+"Adresse du réseau et masque de sous-réseau": [
+"Network address and subnet mask",
+"Netzwerkadresse und Subnetzmaske",
+"Dirección de red y máscara de subred"
+],
+"Adresse du réseau": [
+"Network address",
+"Netzwerkadresse",
+"Dirección de red"
+],
+"Masque de sous-réseau": [
+"Subnet mask",
+"Subnetzmaske",
+"Máscara de subred"
+],
+"Recherche": [
+"Search",
+"Suche",
+"Búsqueda"
+],
+"Chercher maintenant": [
+"Search now",
+"Jetzt suchen",
+"Buscar ahora"
+],
+"Ajouter une guirlande par son adresse": [
+"Add a light by its address",
+"Lichterkette per Adresse hinzufügen",
+"Añadir una guirnalda por su dirección"
+],
+"Lampes Govee": [
+"Govee lights",
+"Govee-Lampen",
+"Lámparas Govee"
+],
+"Dans l’appli Govee Home, ouvrez les réglages de chaque lampe et activez « Contrôle LAN ». Si l’option n’apparaît pas, ce modèle ne se pilote pas par le réseau local.": [
+"In the Govee Home app, open each light’s settings and turn on “LAN Control”. If the option is missing, that model cannot be controlled over the local network.",
+"Öffnen Sie in der Govee-Home-App die Einstellungen jeder Lampe und aktivieren Sie „LAN-Steuerung“. Fehlt die Option, lässt sich dieses Modell nicht über das lokale Netzwerk steuern.",
+"En la aplicación Govee Home, abra los ajustes de cada lámpara y active «Control LAN». Si la opción no aparece, ese modelo no se puede controlar por la red local."
+],
+"Réseau enregistré. Lancez une recherche pour l’explorer.": [
+"Network saved. Run a search to explore it.",
+"Netzwerk gespeichert. Starten Sie eine Suche, um es zu durchsuchen.",
+"Red guardada. Inicie una búsqueda para explorarla."
+],
+"Réalisée par {0}": [
+"Made by {0}",
+"Erstellt von {0}",
+"Creada por {0}"
+],
+"Version": [
+"Version",
+"Version",
+"Versión"
+],
+"Go version": [
+"Go version",
+"Go-Version",
+"Versión de Go"
+],
+"Claude Code version": [
+"Claude Code version",
+"Claude-Code-Version",
+"Versión de Claude Code"
+],
+"Code source": [
+"Source code",
+"Quellcode",
+"Código fuente"
+],
+"Projet indépendant": [
+"Independent project",
+"Unabhängiges Projekt",
+"Proyecto independiente"
+],
+"Lumignon n’a aucun lien avec Twinkly ni Govee. Il pilote vos guirlandes par le réseau local, sans compte.": [
+"Lumignon is not affiliated with Twinkly or Govee. It controls your lights over the local network, with no account.",
+"Lumignon steht in keiner Verbindung zu Twinkly oder Govee. Es steuert Ihre Lichterketten über das lokale Netzwerk, ohne Konto.",
+"Lumignon no tiene ninguna relación con Twinkly ni Govee. Controla sus guirnaldas por la red local, sin cuenta."
+],
+"Démarrage": [
+"Startup",
+"Start",
+"Inicio del programa"
+],
+"Lancer avec Windows": [
+"Start with Windows",
+"Mit Windows starten",
+"Iniciar con Windows"
+],
+"Lumignon démarre sans fenêtre, près de l’horloge.": [
+"Lumignon starts without a window, near the clock.",
+"Lumignon startet ohne Fenster, neben der Uhr.",
+"Lumignon se inicia sin ventana, junto al reloj."
+],
+"Continuer quand la fenêtre est fermée": [
+"Keep running when the window is closed",
+"Bei geschlossenem Fenster weiterlaufen",
+"Seguir cuando se cierra la ventana"
+],
+"Nécessaire pour les horaires et pour animer les lampes Govee.": [
+"Needed for schedules and to animate Govee lights.",
+"Nötig für Zeitpläne und die Animation der Govee-Lampen.",
+"Necesario para los horarios y para animar las lámparas Govee."
+],
+"Où sont vos guirlandes ?": [
+"Where are your lights?",
+"Wo sind Ihre Lichterketten?",
+"¿Dónde están sus guirnaldas?"
+],
+"Lumignon peut les allumer au coucher du soleil et les éteindre au lever.": [
+"Lumignon can turn them on at sunset and off at sunrise.",
+"Lumignon kann sie bei Sonnenuntergang einschalten und bei Sonnenaufgang ausschalten.",
+"Lumignon puede encenderlas al atardecer y apagarlas al amanecer."
+],
+"Utiliser ma position": [
+"Use my location",
+"Meinen Standort verwenden",
+"Usar mi ubicación"
+],
+"Ou cherchez une ville": [
+"Or search for a town",
+"Oder suchen Sie einen Ort",
+"O busque una ciudad"
+],
+"Ville": [
+"Town",
+"Stadt",
+"Ciudad"
+],
+"Saisir les coordonnées": [
+"Enter coordinates",
+"Koordinaten eingeben",
+"Introducir las coordenadas"
+],
+"Latitude": [
+"Latitude",
+"Breitengrad",
+"Latitud"
+],
+"Longitude": [
+"Longitude",
+"Längengrad",
+"Longitud"
+],
+"Valider": [
+"OK",
+"OK",
+"Aceptar"
+],
+"Plus tard": [
+"Later",
+"Später",
+"Más tarde"
+],
+"Coucher du soleil à {0}.": [
+"Sunset at {0}.",
+"Sonnenuntergang um {0}.",
+"Atardecer a las {0}."
+],
+"Lieu enregistré.": [
+"Location saved.",
+"Ort gespeichert.",
+"Lugar guardado."
+],
+"La position n’est pas disponible. Cherchez votre ville.": [
+"Location is not available. Search for your town.",
+"Der Standort ist nicht verfügbar. Suchen Sie Ihren Ort.",
+"La ubicación no está disponible. Busque su ciudad."
+],
+"Recherche de la position…": [
+"Finding your location…",
+"Standort wird ermittelt…",
+"Buscando la ubicación…"
+],
+"Position de ce PC": [
+"This PC’s location",
+"Standort dieses PCs",
+"Ubicación de este PC"
+],
+"La position a été refusée. Cherchez votre ville, ou autorisez-la dans les paramètres de confidentialité de Windows.": [
+"Location access was refused. Search for your town, or allow it in the Windows privacy settings.",
+"Der Standortzugriff wurde verweigert. Suchen Sie Ihren Ort oder erlauben Sie ihn in den Windows-Datenschutzeinstellungen.",
+"Se denegó la ubicación. Busque su ciudad o autorícela en la configuración de privacidad de Windows."
+],
+"Position introuvable. Cherchez votre ville.": [
+"Location not found. Search for your town.",
+"Standort nicht gefunden. Suchen Sie Ihren Ort.",
+"No se encontró la ubicación. Busque su ciudad."
+],
+"Aucune ville trouvée.": [
+"No town found.",
+"Kein Ort gefunden.",
+"No se encontró ninguna ciudad."
+],
+"{0} Saisissez les coordonnées ci-dessous.": [
+"{0} Enter the coordinates below.",
+"{0} Geben Sie unten die Koordinaten ein.",
+"{0} Introduzca las coordenadas abajo."
+],
+"Coordonnées invalides.": [
+"Invalid coordinates.",
+"Ungültige Koordinaten.",
+"Coordenadas no válidas."
+],
+"Coordonnées saisies": [
+"Entered coordinates",
+"Eingegebene Koordinaten",
+"Coordenadas introducidas"
+],
+"Lumignon ne répond pas": [
+"Lumignon is not responding",
+"Lumignon antwortet nicht",
+"Lumignon no responde"
+],
+"Fermez puis rouvrez l’application.": [
+"Close the app and open it again.",
+"Schließen Sie die Anwendung und öffnen Sie sie erneut.",
+"Cierre la aplicación y vuelva a abrirla."
+],
+"Lumignon ne répond pas.": [
+"Lumignon is not responding.",
+"Lumignon antwortet nicht.",
+"Lumignon no responde."
+],
+"Fond": [
+"Background",
+"Hintergrund",
+"Fondo"
+],
+"Barre latérale": [
+"Side bar",
+"Seitenleiste",
+"Barra lateral"
+],
+"Panneau": [
+"Panel",
+"Bereich",
+"Panel"
+],
+"Cartes": [
+"Cards",
+"Karten",
+"Tarjetas"
+],
+"Bordures": [
+"Borders",
+"Rahmen",
+"Bordes"
+],
+"Texte": [
+"Text",
+"Text",
+"Texto"
+],
+"Texte secondaire": [
+"Secondary text",
+"Sekundärtext",
+"Texto secundario"
+],
+"Accent": [
+"Accent",
+"Akzent",
+"Acento"
+],
+"Second accent": [
+"Second accent",
+"Zweiter Akzent",
+"Segundo acento"
+],
+"Nuit de fête": [
+"Festive night",
+"Festnacht",
+"Noche de fiesta"
+],
+"Ardoise": [
+"Slate",
+"Schiefer",
+"Pizarra"
+],
+"Canneberge": [
+"Cranberry",
+"Cranberry",
+"Arándano rojo"
+],
+"Givre": [
+"Frost",
+"Raureif",
+"Escarcha"
+],
+"Braise": [
+"Ember",
+"Glut",
+"Brasa"
+],
+"Rideau": [
+"Curtain",
+"Vorhang",
+"Cortina"
+],
+"Guirlande ou ruban": [
+"String or strip",
+"Kette oder Band",
+"Guirnalda o tira"
+],
+"Voyage dans le temps": [
+"Time travel",
+"Zeitreise",
+"Viaje en el tiempo"
+],
+"Magie de Noël": [
+"Christmas magic",
+"Weihnachtszauber",
+"Magia de Navidad"
+],
+"Doux": [
+"Gentle",
+"Sanft",
+"Suave"
+],
+"Waouh multicolore": [
+"Multicolour wow",
+"Buntes Wow",
+"Guau multicolor"
+],
+"Soirée douce": [
+"Quiet evening",
+"Ruhiger Abend",
+"Velada tranquila"
+],
+"Waouh": [
+"Wow",
+"Wow",
+"Guau"
+],
+"Scanner doré": [
+"Golden scanner",
+"Goldener Scanner",
+"Escáner dorado"
+],
+"Un anneau d'or monte, l'étoile éclate en paillettes": [
+"A golden ring rises and the star bursts into glitter",
+"Ein goldener Ring steigt auf, der Stern zerspringt in Glitzer",
+"Un anillo dorado sube y la estrella estalla en destellos"
+],
+"Neige": [
+"Snow",
+"Schnee",
+"Nieve"
+],
+"Les flocons tiennent au pied, puis fondent": [
+"Flakes settle at the base, then melt",
+"Flocken bleiben unten liegen und schmelzen dann",
+"Los copos cuajan al pie y luego se funden"
+],
+"Or liquide": [
+"Liquid gold",
+"Flüssiges Gold",
+"Oro líquido"
+],
+"Le sapin se remplit d'or, puis se vide": [
+"The tree fills with gold, then empties",
+"Der Baum füllt sich mit Gold und leert sich wieder",
+"El árbol se llena de oro y luego se vacía"
+],
+"Sucre d'orge": [
+"Candy cane",
+"Zuckerstange",
+"Bastón de caramelo"
+],
+"Une spirale rouge et blanche tourne": [
+"A red and white spiral turns",
+"Eine rot-weiße Spirale dreht sich",
+"Gira una espiral roja y blanca"
+],
+"Feu d'artifice": [
+"Fireworks",
+"Feuerwerk",
+"Fuegos artificiales"
+],
+"Fusées, gerbes et bouquet final": [
+"Rockets, bursts and a grand finale",
+"Raketen, Garben und großes Finale",
+"Cohetes, palmeras y traca final"
+],
+"Comète": [
+"Comet",
+"Komet",
+"Cometa"
+],
+"Elle s'enroule et allume l'étoile": [
+"It winds up and lights the star",
+"Er windet sich hinauf und entzündet den Stern",
+"Se enrosca y enciende la estrella"
+],
+"Sapin américain": [
+"American tree",
+"Amerikanischer Baum",
+"Árbol americano"
+],
+"Blanc chaud qui respire et scintille": [
+"Warm white that breathes and twinkles",
+"Warmweiß, das atmet und funkelt",
+"Blanco cálido que respira y centellea"
+],
+"Bougies": [
+"Candles",
+"Kerzen",
+"Velas"
+],
+"Chaque ampoule vacille comme une flamme": [
+"Every bulb flickers like a flame",
+"Jedes Lämpchen flackert wie eine Flamme",
+"Cada bombilla titila como una llama"
+],
+"Aurore boréale": [
+"Northern lights",
+"Nordlicht",
+"Aurora boreal"
+],
+"Voiles lents sous un ciel étoilé": [
+"Slow veils under a starry sky",
+"Langsame Schleier unter dem Sternenhimmel",
+"Velos lentos bajo un cielo estrellado"
+],
+"Arc-en-ciel": [
+"Rainbow",
+"Regenbogen",
+"Arcoíris"
+],
+"Un vortex qui tourne et se tord": [
+"A vortex that spins and twists",
+"Ein Wirbel, der sich dreht und windet",
+"Un vórtice que gira y se retuerce"
+],
+"Prisme": [
+"Prism",
+"Prisma",
+"Prisma"
+],
+"Un faisceau blanc se décompose": [
+"A white beam splits apart",
+"Ein weißer Strahl wird zerlegt",
+"Un haz blanco se descompone"
+],
+"Confettis": [
+"Confetti",
+"Konfetti",
+"Confeti"
+],
+"Des canons multicolores": [
+"Multicoloured cannons",
+"Bunte Kanonen",
+"Cañones multicolores"
+],
+"Plasma": [
+"Plasma",
+"Plasma",
+"Plasma"
+],
+"Couleurs liquides façon années 90": [
+"Liquid colours, 90s style",
+"Flüssige Farben im Stil der 90er",
+"Colores líquidos al estilo de los 90"
+],
+"Disco": [
+"Disco",
+"Disco",
+"Disco"
+],
+"Spots de boule à facettes": [
+"Mirror-ball spots",
+"Lichtpunkte einer Discokugel",
+"Focos de bola de espejos"
+],
+"Années 70": [
+"The 70s",
+"70er-Jahre",
+"Años 70"
+],
+"Grosses ampoules en verre coloré": [
+"Big coloured glass bulbs",
+"Große Lämpchen aus farbigem Glas",
+"Grandes bombillas de vidrio de color"
+],
+"Années 80": [
+"The 80s",
+"80er-Jahre",
+"Años 80"
+],
+"Le boîtier 8 fonctions": [
+"The 8-function controller",
+"Das Steuergerät mit 8 Funktionen",
+"El mando de 8 funciones"
+],
+"Années 90": [
+"The 90s",
+"90er-Jahre",
+"Años 90"
+],
+"Fibre optique et roue de couleurs": [
+"Fibre optics and a colour wheel",
+"Glasfaser und Farbrad",
+"Fibra óptica y rueda de colores"
+],
+"Années 2000": [
+"The 2000s",
+"2000er-Jahre",
+"Años 2000"
+],
+"Premières LED bleues, éclats": [
+"First blue LEDs, flashes",
+"Erste blaue LEDs, Blitze",
+"Primeros LED azules, destellos"
+],
+"Votre message défile sous la neige": [
+"Your message scrolls under the snow",
+"Ihre Nachricht läuft im Schnee vorbei",
+"Su mensaje se desliza bajo la nieve"
+],
+"Flocon géant": [
+"Giant snowflake",
+"Riesenflocke",
+"Copo gigante"
+],
+"Il naît, tourne et scintille": [
+"It forms, turns and twinkles",
+"Sie entsteht, dreht sich und funkelt",
+"Nace, gira y centellea"
+],
+"Traîneau": [
+"Sleigh",
+"Schlitten",
+"Trineo"
+],
+"Le Père Noël traverse le ciel": [
+"Santa crosses the sky",
+"Der Weihnachtsmann fliegt über den Himmel",
+"Papá Noel cruza el cielo"
+],
+"Sapin dessiné": [
+"Drawn tree",
+"Gezeichneter Baum",
+"Árbol dibujado"
+],
+"Il pousse, s'allume et se décore": [
+"It grows, lights up and gets decorated",
+"Er wächst, leuchtet auf und wird geschmückt",
+"Crece, se enciende y se decora"
+],
+"Étoiles filantes": [
+"Shooting stars",
+"Sternschnuppen",
+"Estrellas fugaces"
+],
+"Une nuit étoilée traversée d'éclats": [
+"A starry night crossed by flashes",
+"Eine Sternennacht, durchzogen von Lichtblitzen",
+"Una noche estrellada cruzada por destellos"
+],
+"Cascade d'or": [
+"Golden waterfall",
+"Goldener Wasserfall",
+"Cascada de oro"
+],
+"Des gouttes ruissellent le long des fils": [
+"Drops run down the strands",
+"Tropfen rinnen an den Strängen herab",
+"Las gotas resbalan por los hilos"
+],
+"Rayures en diagonale": [
+"Diagonal stripes",
+"Diagonale Streifen",
+"Rayas en diagonal"
+],
+"Les flocons tiennent en bas, puis fondent": [
+"Flakes settle at the bottom, then melt",
+"Flocken bleiben unten liegen und schmelzen",
+"Los copos cuajan abajo y luego se funden"
+],
+"Blanc chaud": [
+"Warm white",
+"Warmweiß",
+"Blanco cálido"
+],
+"Respire doucement et scintille": [
+"Breathes softly and twinkles",
+"Atmet sanft und funkelt",
+"Respira suavemente y centellea"
+],
+"Cheminée": [
+"Fireplace",
+"Kamin",
+"Chimenea"
+],
+"Un feu qui crépite": [
+"A crackling fire",
+"Ein knisterndes Feuer",
+"Un fuego que crepita"
+],
+"Spirale": [
+"Spiral",
+"Spirale",
+"Espiral"
+],
+"Arc-en-ciel hypnotique": [
+"Hypnotic rainbow",
+"Hypnotischer Regenbogen",
+"Arcoíris hipnótico"
+],
+"Ronds dans l'eau": [
+"Ripples",
+"Wasserringe",
+"Ondas en el agua"
+],
+"Des gouttes de couleur": [
+"Drops of colour",
+"Farbtropfen",
+"Gotas de color"
+],
+"Pluie de code": [
+"Code rain",
+"Coderegen",
+"Lluvia de código"
+],
+"Vert sapin et or": [
+"Fir green and gold",
+"Tannengrün und Gold",
+"Verde abeto y oro"
+],
+"Glaçons 2000": [
+"2000s icicles",
+"Eiszapfen 2000",
+"Carámbanos 2000"
+],
+"Gouttes bleu glacier et éclats": [
+"Glacier-blue drops and flashes",
+"Gletscherblaue Tropfen und Blitze",
+"Gotas azul glaciar y destellos"
+],
+"Vague d'or": [
+"Golden wave",
+"Goldene Welle",
+"Ola dorada"
+],
+"Une houle dorée et des paillettes": [
+"A golden swell and glitter",
+"Goldene Wogen und Glitzer",
+"Un oleaje dorado y destellos"
+],
+"Segments rouges et blancs": [
+"Red and white segments",
+"Rote und weiße Abschnitte",
+"Segmentos rojos y blancos"
+],
+"Flocons": [
+"Snowflakes",
+"Schneeflocken",
+"Copos"
+],
+"Éclats blancs sur bleu nuit": [
+"White flashes on midnight blue",
+"Weiße Blitze auf Nachtblau",
+"Destellos blancos sobre azul noche"
+],
+"Météores": [
+"Meteors",
+"Meteore",
+"Meteoros"
+],
+"Têtes blanches, traînées d'or": [
+"White heads, golden trails",
+"Weiße Köpfe, goldene Schweife",
+"Cabezas blancas, estelas doradas"
+],
+"Rencontre": [
+"Collision",
+"Begegnung",
+"Encuentro"
+],
+"Deux comètes se percutent": [
+"Two comets collide",
+"Zwei Kometen prallen aufeinander",
+"Dos cometas chocan"
+],
+"Voiles verts et violets": [
+"Green and purple veils",
+"Grüne und violette Schleier",
+"Velos verdes y violetas"
+],
+"Respiration": [
+"Breathing",
+"Atmung",
+"Respiración"
+],
+"Rouge, or et vert en douceur": [
+"Red, gold and green, softly",
+"Rot, Gold und Grün, ganz sanft",
+"Rojo, oro y verde con suavidad"
+],
+"Il défile d'un bout à l'autre": [
+"It runs from end to end",
+"Er läuft von einem Ende zum anderen",
+"Se desliza de un extremo a otro"
+],
+"Lucioles": [
+"Fireflies",
+"Glühwürmchen",
+"Luciérnagas"
+],
+"Des points de toutes les couleurs": [
+"Dots of every colour",
+"Punkte in allen Farben",
+"Puntos de todos los colores"
+],
+"Chenillard": [
+"Chaser",
+"Lauflicht",
+"Luces en carrera"
+],
+"Groupes de couleurs qui avancent": [
+"Moving groups of colours",
+"Wandernde Farbgruppen",
+"Grupos de colores que avanzan"
+],
+"Bouffées de couleurs": [
+"Puffs of colour",
+"Farbwolken",
+"Ráfagas de color"
+],
+"Bleu et blanc froid, éclats": [
+"Blue and cool white, flashes",
+"Blau und Kaltweiß, Blitze",
+"Azul y blanco frío, destellos"
+],
+"En attente": [
+"Waiting",
+"Wartet",
+"En espera"
+],
+"Préparation": [
+"Preparing",
+"Vorbereitung",
+"Preparando"
+],
+"Prêt": [
+"Ready",
+"Bereit",
+"Lista"
+],
+"Coupure, nouvel essai : {0}": [
+"Connection lost, retrying: {0}",
+"Verbindung unterbrochen, neuer Versuch: {0}",
+"Conexión interrumpida, nuevo intento: {0}"
+],
+"Libération de la mémoire": [
+"Freeing up memory",
+"Speicher wird freigegeben",
+"Liberando memoria"
+],
+"Mémoire pleine : {0} effet(s) sur {1} ne viennent pas de Lumignon.": [
+"Memory full: {0} of {1} effects do not come from Lumignon.",
+"Speicher voll: {0} von {1} Effekten stammen nicht von Lumignon.",
+"Memoria llena: {0} de {1} efectos no proceden de Lumignon."
+],
+"Cet effet n'existe pas pour ce type de guirlande.": [
+"This effect does not exist for this type of light.",
+"Diesen Effekt gibt es für diesen Typ nicht.",
+"Este efecto no existe para este tipo de guirnalda."
+],
+"Aucun effet n'a encore été joué sur cette guirlande.": [
+"No effect has been played on this light yet.",
+"Auf dieser Lichterkette wurde noch kein Effekt abgespielt.",
+"Aún no se ha reproducido ningún efecto en esta guirnalda."
+],
+"Cette playlist n'existe plus.": [
+"This playlist no longer exists.",
+"Diese Playlist existiert nicht mehr.",
+"Esta lista ya no existe."
+],
+"Cette playlist n'a aucun effet pour ce type de guirlande.": [
+"This playlist has no effect for this type of light.",
+"Diese Playlist hat keinen Effekt für diesen Typ.",
+"Esta lista no tiene ningún efecto para este tipo de guirnalda."
+],
+"Rien à jouer.": [
+"Nothing to play.",
+"Nichts abzuspielen.",
+"Nada que reproducir."
+],
+"Saisissez une adresse du réseau local, par exemple 192.168.1.20.": [
+"Enter a local network address, for example 192.168.1.20.",
+"Geben Sie eine Adresse im lokalen Netzwerk ein, zum Beispiel 192.168.1.20.",
+"Introduzca una dirección de la red local, por ejemplo 192.168.1.20."
+],
+"Aucune réponse. Dans l'appli Govee Home, activez « Contrôle LAN » dans les réglages de la lampe, puis réessayez.": [
+"No reply. In the Govee Home app, turn on “LAN Control” in the light’s settings, then try again.",
+"Keine Antwort. Aktivieren Sie in der Govee-Home-App „LAN-Steuerung“ in den Einstellungen der Lampe und versuchen Sie es erneut.",
+"Sin respuesta. En la aplicación Govee Home, active «Control LAN» en los ajustes de la lámpara y vuelva a intentarlo."
+],
+"Aucune guirlande Twinkly ne répond à cette adresse.": [
+"No Twinkly light replies at this address.",
+"Unter dieser Adresse antwortet keine Twinkly-Lichterkette.",
+"Ninguna guirnalda Twinkly responde en esta dirección."
+],
+"La lampe Govee ne répond pas.": [
+"The Govee light is not responding.",
+"Die Govee-Lampe antwortet nicht.",
+"La lámpara Govee no responde."
+],
+"La lampe Govee ne répond pas. Vérifiez que « Contrôle LAN » est activé dans l'appli Govee Home.": [
+"The Govee light is not responding. Check that “LAN Control” is on in the Govee Home app.",
+"Die Govee-Lampe antwortet nicht. Prüfen Sie, ob „LAN-Steuerung“ in der Govee-Home-App aktiviert ist.",
+"La lámpara Govee no responde. Compruebe que «Control LAN» esté activado en la aplicación Govee Home."
+],
+"Le port 4002 est déjà pris, sans doute par Govee Desktop ou un autre programme : les lampes Govee restent invisibles tant qu'il est ouvert.": [
+"Port 4002 is already in use, probably by Govee Desktop or another program: Govee lights stay invisible while it is open.",
+"Port 4002 ist bereits belegt, vermutlich durch Govee Desktop oder ein anderes Programm: Govee-Lampen bleiben unsichtbar, solange es geöffnet ist.",
+"El puerto 4002 ya está ocupado, probablemente por Govee Desktop u otro programa: las lámparas Govee seguirán invisibles mientras esté abierto."
+],
+"Accès refusé.": [
+"Access denied.",
+"Zugriff verweigert.",
+"Acceso denegado."
+],
+"Demande illisible.": [
+"Unreadable request.",
+"Unlesbare Anfrage.",
+"Solicitud ilegible."
+],
+"Le texte est limité à 80 caractères.": [
+"Text is limited to 80 characters.",
+"Der Text ist auf 80 Zeichen begrenzt.",
+"El texto está limitado a 80 caracteres."
+],
+"Effet inconnu.": [
+"Unknown effect.",
+"Unbekannter Effekt.",
+"Efecto desconocido."
+],
+"Guirlande inconnue.": [
+"Unknown light.",
+"Unbekannte Lichterkette.",
+"Guirnalda desconocida."
+],
+"Langue inconnue.": [
+"Unknown language.",
+"Unbekannte Sprache.",
+"Idioma desconocido."
+],
+"Une playlist est limitée à 16 étapes : c'est ce qu'une guirlande peut mémoriser.": [
+"A playlist is limited to 16 steps: that is all a light can store.",
+"Eine Playlist ist auf 16 Schritte begrenzt: Mehr kann eine Lichterkette nicht speichern.",
+"Una lista está limitada a 16 pasos: es lo que una guirnalda puede memorizar."
+],
+"Un effet ne correspond pas à son type de guirlande.": [
+"An effect does not match its type of light.",
+"Ein Effekt passt nicht zu seinem Typ.",
+"Un efecto no corresponde a su tipo de guirnalda."
+],
+"Couleur invalide.": [
+"Invalid colour.",
+"Ungültige Farbe.",
+"Color no válido."
+],
+"Position invalide.": [
+"Invalid location.",
+"Ungültiger Ort.",
+"Ubicación no válida."
+],
+"Windows a refusé : {0}": [
+"Windows refused: {0}",
+"Windows hat abgelehnt: {0}",
+"Windows lo ha rechazado: {0}"
+],
+"Masque de sous-réseau invalide : {0}.": [
+"Invalid subnet mask: {0}.",
+"Ungültige Subnetzmaske: {0}.",
+"Máscara de subred no válida: {0}."
+],
+"Adresse de réseau invalide. Exemple : 192.168.2.0.": [
+"Invalid network address. Example: 192.168.2.0.",
+"Ungültige Netzwerkadresse. Beispiel: 192.168.2.0.",
+"Dirección de red no válida. Ejemplo: 192.168.2.0."
+],
+"Seuls les réseaux privés sont acceptés : 192.168.x.x, 10.x.x.x ou 172.16.x.x à 172.31.x.x.": [
+"Only private networks are accepted: 192.168.x.x, 10.x.x.x or 172.16.x.x to 172.31.x.x.",
+"Nur private Netzwerke sind erlaubt: 192.168.x.x, 10.x.x.x oder 172.16.x.x bis 172.31.x.x.",
+"Solo se aceptan redes privadas: 192.168.x.x, 10.x.x.x o de 172.16.x.x a 172.31.x.x."
+],
+"Le masque doit être compris entre /22 et /30.": [
+"The mask must be between /22 and /30.",
+"Die Maske muss zwischen /22 und /30 liegen.",
+"La máscara debe estar entre /22 y /30."
+],
+"Huit réseaux supplémentaires au plus.": [
+"Eight additional networks at most.",
+"Höchstens acht zusätzliche Netzwerke.",
+"Ocho redes adicionales como máximo."
+],
+"Le service ne répond pas.": [
+"The service is not responding.",
+"Der Dienst antwortet nicht.",
+"El servicio no responde."
+],
+"Clé API refusée.": [
+"API key refused.",
+"API-Schlüssel abgelehnt.",
+"Clave API rechazada."
+],
+"Trop de demandes : réessai plus tard.": [
+"Too many requests: trying again later.",
+"Zu viele Anfragen: neuer Versuch später.",
+"Demasiadas solicitudes: se reintentará más tarde."
+],
+"Le service a répondu {0}.": [
+"The service answered {0}.",
+"Der Dienst antwortete mit {0}.",
+"El servicio respondió {0}."
+],
+"Réponse illisible du service.": [
+"Unreadable reply from the service.",
+"Unlesbare Antwort des Dienstes.",
+"Respuesta ilegible del servicio."
+],
+"Réponse vide du service.": [
+"Empty reply from the service.",
+"Leere Antwort des Dienstes.",
+"Respuesta vacía del servicio."
+],
+"Aucune clé API enregistrée.": [
+"No API key saved.",
+"Kein API-Schlüssel gespeichert.",
+"Ninguna clave API guardada."
+],
+"Réponse inattendue du service.": [
+"Unexpected reply from the service.",
+"Unerwartete Antwort des Dienstes.",
+"Respuesta inesperada del servicio."
+],
+"Une autre application a pris la main sur la guirlande. Fermez l'appli Twinkly, puis réessayez.": [
+"Another app has taken control of the light. Close the Twinkly app, then try again.",
+"Eine andere App hat die Lichterkette übernommen. Schließen Sie die Twinkly-App und versuchen Sie es erneut.",
+"Otra aplicación ha tomado el control de la guirnalda. Cierre la aplicación Twinkly y vuelva a intentarlo."
+],
+"La guirlande ne répond pas.": [
+"The light is not responding.",
+"Die Lichterkette antwortet nicht.",
+"La guirnalda no responde."
+],
+"La guirlande a refusé « {0} » : {1}": [
+"The light refused “{0}”: {1}",
+"Die Lichterkette hat „{0}“ abgelehnt: {1}",
+"La guirnalda rechazó «{0}»: {1}"
+],
+"L'effet envoyé est introuvable dans la guirlande.": [
+"The effect that was sent cannot be found in the light.",
+"Der gesendete Effekt ist in der Lichterkette nicht zu finden.",
+"El efecto enviado no aparece en la guirnalda."
+],
+"La mémoire de la guirlande est trop petite pour tous ces effets.": [
+"The light’s memory is too small for all these effects.",
+"Der Speicher der Lichterkette ist zu klein für all diese Effekte.",
+"La memoria de la guirnalda es demasiado pequeña para todos estos efectos."
+],
+"Aucun effet n'a pu être chargé.": [
+"No effect could be loaded.",
+"Es konnte kein Effekt geladen werden.",
+"No se pudo cargar ningún efecto."
+],
+"Ouvrir Lumignon": [
+"Open Lumignon",
+"Lumignon öffnen",
+"Abrir Lumignon"
+],
+"Tout éteindre": [
+"Turn everything off",
+"Alles ausschalten",
+"Apagar todo"
+],
+"Quitter Lumignon": [
+"Quit Lumignon",
+"Lumignon beenden",
+"Salir de Lumignon"
+],
+"JOYEUX NOEL": [
+"MERRY CHRISTMAS",
+"FROHE WEIHNACHTEN",
+"FELIZ NAVIDAD"
+],
+"Une autre version de Lumignon ({0}) est ouverte. Quittez-la par son icône près de l'horloge, puis relancez ce fichier.": [
+"Another version of Lumignon ({0}) is running. Quit it from its icon near the clock, then start this file again.",
+"Eine andere Version von Lumignon ({0}) läuft bereits. Beenden Sie sie über ihr Symbol neben der Uhr und starten Sie diese Datei erneut.",
+"Hay otra versión de Lumignon ({0}) abierta. Ciérrela desde su icono junto al reloj y vuelva a iniciar este archivo."
+],
+"Sapin": [
+"Tree",
+"Baum",
+"Árbol"
+]
+}

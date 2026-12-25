@@ -18,6 +18,7 @@ import (
 
 	"fyne.io/systray"
 	webview2 "github.com/jchv/go-webview2"
+	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -32,11 +33,18 @@ func main() {
 	}
 	fond := len(os.Args) > 1 && os.Args[1] == "--fond"
 	fPort := filepath.Join(dossier, "adresse")
-	if b, err := os.ReadFile(fPort); err == nil && vivant(string(b)) {
-		if !fond {
-			ouvrirFenetre(string(b))
+	if b, err := os.ReadFile(fPort); err == nil {
+		if v := versionActive(string(b)); v == version {
+			if !fond {
+				ouvrirFenetre(string(b))
+			}
+			return
+		} else if v != "" && !remplacer(string(b)) {
+			if !fond {
+				avertir(traduire(langueActive(), "Une autre version de Lumignon ({0}) est ouverte. Quittez-la par son icône près de l'horloge, puis relancez ce fichier.", v))
+			}
+			return
 		}
-		return
 	}
 	ln, err := net.Listen("tcp", "127.0.0.1:48630")
 	if err != nil {
@@ -46,6 +54,7 @@ func main() {
 	}
 	adresse := "http://" + ln.Addr().String() + "/"
 	os.WriteFile(fPort, []byte(adresse), 0o600)
+	quitter = systray.Quit
 	servir()
 	srv := &http.Server{Handler: routes(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 64 << 10}
 	go srv.Serve(ln)
@@ -53,10 +62,20 @@ func main() {
 		systray.SetIcon(icone)
 		systray.SetTitle("Lumignon")
 		systray.SetTooltip("Lumignon")
-		ouvrir := systray.AddMenuItem("Ouvrir Lumignon", "")
-		eteint := systray.AddMenuItem("Tout éteindre", "")
+		mu.Lock()
+		l := langueActive()
+		mu.Unlock()
+		ouvrir := systray.AddMenuItem(traduire(l, "Ouvrir Lumignon"), "")
+		eteint := systray.AddMenuItem(traduire(l, "Tout éteindre"), "")
 		systray.AddSeparator()
-		quitter := systray.AddMenuItem("Quitter", "La programmation s'arrête")
+		sortir := systray.AddMenuItem(traduire(l, "Quitter Lumignon"), "")
+		mu.Lock()
+		surLangue = func(l string) {
+			ouvrir.SetTitle(traduire(l, "Ouvrir Lumignon"))
+			eteint.SetTitle(traduire(l, "Tout éteindre"))
+			sortir.SetTitle(traduire(l, "Quitter Lumignon"))
+		}
+		mu.Unlock()
 		systray.SetOnTapped(func() { ouvrirFenetre(adresse) })
 
 		go func() {
@@ -66,7 +85,7 @@ func main() {
 					ouvrirFenetre(adresse)
 				case <-eteint.ClickedCh:
 					go eteindreListe([]string{"*"})
-				case <-quitter.ClickedCh:
+				case <-sortir.ClickedCh:
 					systray.Quit()
 				}
 			}
@@ -82,18 +101,58 @@ func main() {
 	})
 }
 
-func vivant(adresse string) bool {
+// versionActive renvoie la version du Lumignon déjà lancé, ou rien.
+func versionActive(adresse string) string {
 	if !strings.HasPrefix(adresse, "http://127.0.0.1:") {
-		return false
+		return ""
 	}
 	c := http.Client{Timeout: time.Second}
 	res, err := c.Get(adresse + "api/ping")
 	if err != nil {
-		return false
+		return ""
 	}
 	defer res.Body.Close()
-	var r struct{ App string }
-	return json.NewDecoder(res.Body).Decode(&r) == nil && r.App == "lumignon"
+	var r struct{ App, Version string }
+	if json.NewDecoder(res.Body).Decode(&r) != nil || r.App != "lumignon" {
+		return ""
+	}
+	return r.Version
+}
+
+// remplacer demande à l'autre version de se fermer et attend qu'elle ait fini.
+func remplacer(adresse string) bool {
+	req, err := http.NewRequest("POST", adresse+"api/quitter", nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("X-Lumignon", "1")
+	res, err := (&http.Client{Timeout: 5 * time.Second}).Do(req)
+	if err != nil {
+		return false
+	}
+	res.Body.Close()
+	if res.StatusCode != 200 { // les versions d'avant ne savent pas se fermer sur demande
+		return false
+	}
+	for range 50 {
+		time.Sleep(100 * time.Millisecond)
+		if versionActive(adresse) == "" {
+			time.Sleep(300 * time.Millisecond) // elle efface son fichier d'adresse en partant
+			return true
+		}
+	}
+	return false
+}
+
+func avertir(s string) {
+	t, _ := windows.UTF16PtrFromString(s)
+	n, _ := windows.UTF16PtrFromString("Lumignon")
+	windows.MessageBox(0, t, n, windows.MB_OK|windows.MB_ICONWARNING|windows.MB_SETFOREGROUND)
+}
+
+func languesDuSysteme() []string {
+	l, _ := windows.GetUserPreferredUILanguages(windows.MUI_LANGUAGE_NAME)
+	return l
 }
 
 var vueOuverte *exec.Cmd

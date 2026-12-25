@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -39,10 +40,12 @@ type etatApp struct {
 	Agenda      []Evenement    `json:"agenda"`
 	Recherche   bool           `json:"recherche"`
 	ErreurGovee string         `json:"erreurGovee"`
+	Langue      string         `json:"langue"` // langue affichée
 }
 
 type reglages struct {
 	Apparence     Apparence `json:"apparence"`
+	Langue        string    `json:"langue"` // vide : comme le système
 	Position      Position  `json:"position"`
 	SourceSoleil  string    `json:"sourceSoleil"`
 	CleSoleil     string    `json:"cleSoleil"` // jamais renvoyée en clair
@@ -66,11 +69,11 @@ func etatComplet() etatApp {
 	mu.Lock()
 	defer mu.Unlock()
 	e := etatApp{Appareils: []vueAppareil{}, Playlists: append([]Playlist{}, cfg.Playlists...), Regles: append([]Regle{}, cfg.Regles...),
-		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg}
+		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg, Langue: langueActive()}
 	for _, a := range cfg.Appareils {
 		e.Appareils = append(e.Appareils, vue(a))
 	}
-	e.Reglages = reglages{cfg.Apparence, cfg.Position, cfg.SourceSoleil, "", append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto}
+	e.Reglages = reglages{cfg.Apparence, cfg.Langue, cfg.Position, cfg.SourceSoleil, "", append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto}
 	if cfg.CleSoleil != "" {
 		e.Reglages.CleSoleil = cleMasquee
 	}
@@ -328,6 +331,10 @@ func routes() http.Handler {
 		go jouer(l, q.Forcer)
 		return 0, ""
 	})
+	post("quitter", func(r *http.Request, lire func(any) bool) (int, string) {
+		time.AfterFunc(200*time.Millisecond, quitter) // le temps de répondre
+		return 0, ""
+	})
 	post("eteindre", func(r *http.Request, lire func(any) bool) (int, string) {
 		var q struct{ Appareils []string }
 		if !lire(&q) {
@@ -408,7 +415,7 @@ func routes() http.Handler {
 	})
 	post("reglages", func(r *http.Request, lire func(any) bool) (int, string) {
 		mu.Lock()
-		q := reglages{cfg.Apparence, cfg.Position, cfg.SourceSoleil, cleMasquee, append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto}
+		q := reglages{cfg.Apparence, cfg.Langue, cfg.Position, cfg.SourceSoleil, cleMasquee, append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto}
 		mu.Unlock()
 		q.Apparence.Themes = nil
 		if !lire(&q) {
@@ -426,11 +433,16 @@ func routes() http.Handler {
 		if q.Position.Lat < -90 || q.Position.Lat > 90 || q.Position.Lon < -180 || q.Position.Lon > 180 {
 			return 400, "Position invalide."
 		}
+		if q.Langue != "" && !slices.Contains(langues, q.Langue) {
+			return 400, "Langue inconnue."
+		}
 		res, err := lireReseaux(q.Reseaux)
 		if err != nil {
 			return 400, err.Error()
 		}
 		mu.Lock()
+		cfg.Langue = q.Langue
+		active := langueActive()
 		auto := cfg.DemarrageAuto != q.DemarrageAuto
 		cfg.Apparence, cfg.Position, cfg.SourceSoleil = q.Apparence, q.Position, q.SourceSoleil
 		cfg.Reseaux, cfg.ArrierePlan, cfg.DemarrageAuto = res, q.ArrierePlan, q.DemarrageAuto
@@ -440,6 +452,7 @@ func routes() http.Handler {
 		p, src, cle := cfg.Position, cfg.SourceSoleil, cfg.CleSoleil
 		enregistrer()
 		mu.Unlock()
+		surLangue(active)
 		if auto {
 			if err := demarrageAuto(q.DemarrageAuto); err != nil {
 				mu.Lock()
