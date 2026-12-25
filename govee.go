@@ -1,0 +1,321 @@
+package main
+
+// Pilote Govee par l'API locale (UDP), à activer dans l'appli Govee Home : « Contrôle LAN ».
+// Contrairement à Twinkly, la lampe ne garde pas l'effet : Lumignon l'anime en direct.
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"net"
+	"strings"
+	"sync"
+	"time"
+)
+
+type govee struct {
+	ip   string
+	mu   sync.Mutex
+	stop chan struct{}
+	fini chan struct{}
+}
+
+type etatGovee struct {
+	Allume  bool
+	Lumiere int
+}
+
+type msgGovee struct {
+	Msg struct {
+		Cmd  string `json:"cmd"`
+		Data struct {
+			IP      string `json:"ip"`
+			Device  string `json:"device"`
+			SKU     string `json:"sku"`
+			OnOff   int    `json:"onOff"`
+			Lumiere int    `json:"brightness"`
+		} `json:"data"`
+	} `json:"msg"`
+}
+
+// Les réponses arrivent toutes sur le port 4002 : une seule écoute pour toute l'application.
+var (
+	ecouteMu    sync.Mutex
+	ecoute      *net.UDPConn
+	abonnes     = map[chan recuGovee]bool{}
+	erreurGovee string
+	portsGovee  = [3]int{4001, 4002, 4003}
+)
+
+type recuGovee struct {
+	de  string
+	msg msgGovee
+}
+
+func ouvrirEcoute() error {
+	ecouteMu.Lock()
+	defer ecouteMu.Unlock()
+	if ecoute != nil {
+		return nil
+	}
+	c, err := net.ListenUDP("udp4", &net.UDPAddr{Port: portsGovee[1]})
+	if err != nil {
+		erreurGovee = "Le port 4002 est déjà pris, sans doute par Govee Desktop ou un autre programme : les lampes Govee restent invisibles tant qu'il est ouvert."
+		return err
+	}
+	erreurGovee, ecoute = "", c
+	go func() {
+		buf := make([]byte, 4096)
+		for {
+			n, de, err := c.ReadFromUDP(buf)
+			if err != nil {
+				if errors.Is(err, net.ErrClosed) {
+					return
+				}
+				continue
+			}
+			var m msgGovee
+			if json.Unmarshal(buf[:n], &m) != nil {
+				continue
+			}
+			ecouteMu.Lock()
+			for ch := range abonnes {
+				select {
+				case ch <- recuGovee{de.IP.String(), m}:
+				default:
+				}
+			}
+			ecouteMu.Unlock()
+		}
+	}()
+	return nil
+}
+
+func abonner() (chan recuGovee, func()) {
+	ch := make(chan recuGovee, 64)
+	ecouteMu.Lock()
+	abonnes[ch] = true
+	ecouteMu.Unlock()
+	return ch, func() { ecouteMu.Lock(); delete(abonnes, ch); ecouteMu.Unlock() }
+}
+
+func trameGovee(cmd string, data any) []byte {
+	b, _ := json.Marshal(map[string]any{"msg": map[string]any{"cmd": cmd, "data": data}})
+	return b
+}
+
+func udp(ip string, port int, b []byte) error {
+	c, err := net.DialUDP("udp4", nil, &net.UDPAddr{IP: net.ParseIP(ip), Port: port})
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+	_, err = c.Write(b)
+	return err
+}
+
+// chercherGovee interroge le groupe multicast sur chaque carte réseau, et les adresses connues.
+func chercherGovee(ips []string, attente time.Duration) []*Appareil {
+	if ouvrirEcoute() != nil {
+		return nil
+	}
+	ch, fin := abonner()
+	defer fin()
+	scan := trameGovee("scan", map[string]string{"account_topic": "reserve"})
+	groupe := &net.UDPAddr{IP: net.IPv4(239, 255, 255, 250), Port: portsGovee[0]}
+	envoyer := func() {
+		ifs, _ := net.Interfaces()
+		for _, i := range ifs {
+			if i.Flags&net.FlagUp == 0 || i.Flags&net.FlagLoopback != 0 {
+				continue
+			}
+			ads, _ := i.Addrs()
+			for _, ad := range ads {
+				if n, ok := ad.(*net.IPNet); ok && n.IP.To4() != nil {
+					if c, err := net.DialUDP("udp4", &net.UDPAddr{IP: n.IP}, groupe); err == nil {
+						c.Write(scan)
+						c.Close()
+					}
+				}
+			}
+		}
+		for _, ip := range ips {
+			udp(ip, portsGovee[0], scan)
+		}
+	}
+	envoyer()
+	vus := map[string]*Appareil{}
+	fini := time.After(attente)
+	encore := time.After(attente / 2) // l'UDP peut se perdre : deux envois
+	for {
+		select {
+		case r := <-ch:
+			d := r.msg.Msg.Data
+			if r.msg.Msg.Cmd != "scan" || d.Device == "" {
+				continue
+			}
+			if d.IP == "" {
+				d.IP = r.de
+			}
+			vus[d.Device] = &Appareil{ID: "gv-" + strings.ToLower(d.Device), Marque: "govee", IP: d.IP, Modele: d.SKU,
+				NomUsine: "Govee " + d.SKU, Genre: "guirlande", Films: map[string]string{}}
+		case <-encore:
+			envoyer()
+		case <-fini:
+			var out []*Appareil
+			for _, a := range vus {
+				out = append(out, a)
+			}
+			return out
+		}
+	}
+}
+
+func (g *govee) envoyer(cmd string, data any) error {
+	if udp(g.ip, portsGovee[2], trameGovee(cmd, data)) != nil {
+		return errors.New("La lampe Govee ne répond pas.")
+	}
+	return nil
+}
+
+// etat demande à la lampe où elle en est.
+func (g *govee) etat() (etatGovee, bool) {
+	if ouvrirEcoute() != nil {
+		return etatGovee{}, false
+	}
+	ch, fin := abonner()
+	defer fin()
+	for essai := 0; essai < 3; essai++ {
+		g.envoyer("devStatus", struct{}{})
+		t := time.After(700 * time.Millisecond)
+	attente:
+		for {
+			select {
+			case r := <-ch:
+				if r.msg.Msg.Cmd == "devStatus" && r.de == g.ip {
+					return etatGovee{r.msg.Msg.Data.OnOff == 1, r.msg.Msg.Data.Lumiere}, true
+				}
+			case <-t:
+				break attente
+			}
+		}
+	}
+	return etatGovee{}, false
+}
+
+// envoyerVerifie s'assure d'abord que la lampe est là : l'UDP ne signale pas les échecs.
+func (g *govee) envoyerVerifie(cmd string, data any) error {
+	if _, ok := g.etat(); !ok {
+		if erreurGovee != "" {
+			return errors.New(erreurGovee)
+		}
+		return errors.New("La lampe Govee ne répond pas. Vérifiez que « Contrôle LAN » est activé dans l'appli Govee Home.")
+	}
+	return g.envoyer(cmd, data)
+}
+
+func (g *govee) arreter() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.stop != nil {
+		close(g.stop)
+		<-g.fini
+		g.stop = nil
+	}
+}
+
+// trameSegments : protocole non officiel (celui de Razer Chroma), une couleur par segment.
+func trameSegments(cmd byte, data []byte) string {
+	b := append([]byte{0xBB, 0x00, byte(len(data)), cmd}, data...)
+	var x byte
+	for _, v := range b {
+		x ^= v
+	}
+	return base64.StdEncoding.EncodeToString(append(b, x))
+}
+
+func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
+	if err := g.envoyerVerifie("turn", map[string]int{"value": 1}); err != nil {
+		return nil, err
+	}
+	seg := a.Segments
+	n := seg
+	if n < 1 {
+		n = 12 // calculé finement puis moyenné en une seule couleur
+	}
+	texte := a.Texte
+	f := nouvelleForme("guirlande", make([]coord, n), "linear", a.Inverser, false)
+	return func() error {
+		g.arreter()
+		g.mu.Lock()
+		stop, fini := make(chan struct{}), make(chan struct{})
+		g.stop, g.fini = stop, fini
+		g.mu.Unlock()
+		go func() {
+			defer close(fini)
+			g.animer(p, f, texte, seg, stop)
+		}()
+		return nil
+	}, nil
+}
+
+func (g *govee) animer(p piste, f forme, texte string, seg int, stop chan struct{}) {
+	cadence := 10
+	if seg < 1 {
+		cadence = 4 // une couleur unie à la fois : inutile d'inonder la lampe
+	}
+	activer := func(on byte) { g.envoyer("razer", map[string]string{"pt": trameSegments(0xB1, []byte{on})}) }
+	if seg > 0 {
+		activer(1)
+		defer activer(0)
+	}
+	tic := time.NewTicker(time.Second / time.Duration(cadence))
+	defer tic.Stop()
+	garde := time.Now()
+	var avant [3]byte
+	for k := 0; ; k = (k + 1) % len(p.effets) {
+		an := nouvelleAnimation(p.effets[k], f, texte, cadence)
+		debut := time.Now()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-tic.C:
+			}
+			pix := an.suivante()
+			if seg > 0 {
+				if time.Since(garde) > 20*time.Second { // le mode par segments s'éteint sans rappel
+					activer(1)
+					garde = time.Now()
+				}
+				data := []byte{1, byte(len(pix))}
+				for _, q := range pix {
+					c := rgb(q)
+					data = append(data, c[:]...)
+				}
+				g.envoyer("razer", map[string]string{"pt": trameSegments(0xB0, data)})
+			} else {
+				var s px
+				for _, q := range pix {
+					for i := range s {
+						s[i] += q[i] / float64(len(pix))
+					}
+				}
+				c := rgb(vif(s))
+				if c != avant {
+					avant = c
+					g.envoyer("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": 0})
+				}
+			}
+			if len(p.effets) > 1 && time.Since(debut) >= time.Duration(p.secondes[k])*time.Second {
+				break
+			}
+		}
+	}
+}
+
+// vif évite que la moyenne de plusieurs couleurs tourne au gris terne.
+func vif(q px) px {
+	m := max(q[0], q[1], q[2], q[3], 1)
+	return mul(q, min(255/m, 1.8))
+}
