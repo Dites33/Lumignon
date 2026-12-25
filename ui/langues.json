@@ -2953,5 +2953,15 @@
 "Suggested value for this model: {0}.",
 "Empfohlener Wert für dieses Modell: {0}.",
 "Valor recomendado para este modelo: {0}."
+],
+"Lettres, chiffres et ponctuation courante, ainsi que ♥. Les accents sont retirés.": [
+"Letters, digits and common punctuation, plus ♥. Accents are removed.",
+"Buchstaben, Ziffern und übliche Satzzeichen sowie ♥. Akzente entfallen.",
+"Letras, cifras y puntuación habitual, además de ♥. Los acentos se eliminan."
+],
+"Afficher ce texte": [
+"Show this text",
+"Diesen Text anzeigen",
+"Mostrar este texto"
 ]
 }

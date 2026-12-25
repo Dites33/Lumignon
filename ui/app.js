@@ -238,6 +238,20 @@ function jouer(contenu, ids) {
   ok.forEach(i => demande[i] = contenu);
   faire('jouer', {appareils: ok, contenu}, {tout: false});
 }
+// Le message se choisit au moment de lancer l'effet « Texte ».
+function ecrireTexte(a) {
+  const d = dialogue(`<h2>${tr('Texte qui défile')}</h2><p>${tr('Lettres, chiffres et ponctuation courante, ainsi que ♥. Les accents sont retirés.')}</p><form>
+    <input type="text" id="t-texte" value="${esc(a.texte)}" maxlength="80" required style="width:100%" aria-label="${tr('Texte qui défile')}">
+    <canvas id="t-ap" style="display:block;width:100%;height:230px;margin-top:16px;border-radius:14px;background:var(--nuit)" aria-hidden="true"></canvas>
+    <div class="actions"><button type="button" class="btn" data-fermer>${tr('Annuler')}</button><button class="btn fort">${ico('jouer')}${tr('Afficher ce texte')}</button></div></form>`);
+  const t = $('#t-texte', d), voir = () => { const c = $('#t-ap'); if (c) Apercus.poser(c, 'rideau/texte', {texte: t.value.trim(), leds: tailleRideau(a)}); };
+  let attente; t.oninput = () => { clearTimeout(attente); attente = setTimeout(voir, 350); }; voir(); t.select();
+  $('form', d).onsubmit = async e => {
+    e.preventDefault(); const texte = t.value.trim(); if (!texte) return;
+    d.close(); const x = app(a.id);
+    if (x && (texte === x.texte || await faire('texte', {id: x.id, texte}))) jouer({type: 'effet', id: 'rideau/texte'});
+  };
+}
 function contenuOnglet(a) {
   const z = $('#onglet');
   if (onglet === 'effets') {
@@ -248,7 +262,7 @@ function contenuOnglet(a) {
     if ($('#c-k')) { const v = () => { $('#c-kv').textContent = $('#c-k').value + ' K'; $('#c-kv').style.background = ecran('k' + $('#c-k').value); }; v(); $('#c-k').oninput = v; $('#c-ko').onclick = () => { memo.ecrire('kelvins', +$('#c-k').value); jouer({type: 'couleur', id: 'k' + $('#c-k').value}); }; }
     if (!f) { z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Musique')}</h2><div id="musique"></div>`); blocMusique(); }
     if ($('#c-ok')) $('#c-ok').onclick = () => { const id = $('#c-uni').value; memo.ecrire('couleur', id); jouer({type: 'couleur', id}); };
-    $$('[data-e]', z).forEach(b => b.onclick = () => jouer({type: 'effet', id: b.dataset.e}));
+    $$('[data-e]', z).forEach(b => b.onclick = () => b.dataset.e === 'rideau/texte' ? ecrireTexte(a) : jouer({type: 'effet', id: b.dataset.e}));
   } else if (onglet === 'playlists') {
     const l = E.playlists.filter(p => p.etapes.some(e => e[a.genre]));
     z.innerHTML = l.length ? `<div class="tuiles">${l.map(p => { const ef = p.etapes.map(e => e[a.genre]).filter(Boolean);

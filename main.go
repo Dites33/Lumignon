@@ -337,6 +337,25 @@ func routes() http.Handler {
 		}
 		return 0, ""
 	})
+	post("texte", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q struct{ ID, Texte string }
+		if !lire(&q) {
+			return 400, illisible
+		}
+		if len([]rune(q.Texte)) > 80 {
+			return 400, "Le texte est limité à 80 caractères."
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		a := appareilParID(q.ID)
+		if a == nil {
+			return 404, "Guirlande inconnue."
+		}
+		a.Texte = q.Texte
+		delete(precharges, a.ID)
+		enregistrer()
+		return 0, ""
+	})
 	post("appareil", func(r *http.Request, lire func(any) bool) (int, string) {
 		var q struct {
 			ID, Nom, Genre, Texte string
@@ -607,8 +626,12 @@ func routes() http.Handler {
 			return 400, err.Error()
 		}
 		mu.Lock()
+		avant := langueActive()
 		cfg.Langue = q.Langue
 		active := langueActive()
+		if active != avant {
+			suivreLangue(active)
+		}
 		auto := cfg.DemarrageAuto != q.DemarrageAuto
 		cfg.Apparence, cfg.Position, cfg.SourceSoleil = q.Apparence, q.Position, q.SourceSoleil
 		cfg.Reseaux, cfg.ArrierePlan, cfg.DemarrageAuto = res, q.ArrierePlan, q.DemarrageAuto
