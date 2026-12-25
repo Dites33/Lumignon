@@ -30,15 +30,24 @@ func TestImagesEtPartage(t *testing.T) {
 	if c, err = garderCreation(c); err != nil {
 		t.Fatal(err)
 	}
-	f := nouvelleForme("rideau", rideauSimule(10, 10), "2d", false, false)
+	f := nouvelleForme("rideau", rideauSimule(11, 16), "2d", false, false)
 	p := effetParID("rideau/"+c.ID).fn(f.leds, f.enr, 0, 6, nil)
 	for i, l := range f.leds {
-		if veut := map[[2]int]int{{0, 0}: 0, {9, 0}: 1, {0, 9}: 2}; l.c%9 == 0 && l.r%9 == 0 {
+		if veut := map[[2]int]int{{0, 0}: 0, {10, 0}: 1, {0, 15}: 2}; l.c%10 == 0 && l.r%15 == 0 {
 			if v, ok := veut[[2]int{l.c, l.r}]; ok && p[i][v] < 250 {
 				t.Errorf("coin %d,%d : %v", l.c, l.r, p[i])
 			} else if !ok && p[i][0] != 32 { // point vide : la couche du dessous
 				t.Errorf("transparence : %v", p[i])
 			}
+		}
+	}
+	// Une image pleine couvre tout le rideau, sans être étirée.
+	m := imageTest(1)
+	m.Points[15] = 255
+	f = nouvelleForme("rideau", rideauSimule(20, 20), "2d", false, false)
+	for _, l := range f.leds {
+		if _, a := (&calque{Couche: Couche{Motif: "image", Taille: 10}, img: &m}).dessin(l, "rideau", 0); a < 0.99 {
+			t.Fatalf("LED %d,%d hors de l'image", l.c, l.r)
 		}
 	}
 	// Un aller-retour par un fichier, sur un autre PC.

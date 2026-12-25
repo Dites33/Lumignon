@@ -303,7 +303,7 @@ func (d *twinkly) signature(a *Appareil, e *effet, texte string, fps int) string
 }
 
 // versionRendu : à augmenter quand le calcul d'un effet change.
-const versionRendu = 2
+const versionRendu = 3
 
 func (d *twinkly) envoyerFilm(a *Appareil, v filmVoulu, f forme, fps int) (filmTw, error) {
 	e := v.e

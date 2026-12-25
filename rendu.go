@@ -17,6 +17,8 @@ type led struct {
 	i    int
 	h, a float64
 	c, r int
+	x, y float64 // écarts réels au centre d'un rideau, le plus petit côté valant 1
+	cote float64 // le plus grand côté, dans la même unité
 }
 
 type state struct {
@@ -25,8 +27,32 @@ type state struct {
 	rideau bool
 	C, R   int
 	texte  string
-	feu    []float64
-	n      int
+	kx, ky float64 // largeur et hauteur réelles, le plus petit côté valant 1
+}
+
+// Les fils d'un rideau Twinkly sont à 15 cm l'un de l'autre, les LED d'un fil à 10 cm.
+const ecartFils = 1.5
+
+// proportions donne la largeur et la hauteur réelles d'un rideau, le plus petit côté valant 1.
+func proportions(C, R int) (float64, float64) {
+	l, h := ecartFils*float64(max(1, C-1)), float64(max(1, R-1))
+	return l / math.Min(l, h), h / math.Min(l, h)
+}
+
+// visible agrandit un point trop fin, qui disparaîtrait entre deux LED du rideau.
+func (st *state) visible(rh, ra float64) (float64, float64) {
+	if !st.rideau {
+		return rh, ra
+	}
+	return math.Max(rh, 0.55/float64(max(1, st.R-1))), math.Max(ra, 0.55/float64(max(1, st.C-1)))
+}
+
+// grain adapte au rideau un point prévu pour le sapin : plus fin et rond, mais jamais plus petit qu'une LED.
+func (st *state) grain(rh, ra float64) (float64, float64) {
+	if !st.rideau {
+		return rh, ra
+	}
+	return st.visible(0.65*rh/st.ky, 0.65*1.25*ra/st.kx)
 }
 
 type fxFunc func(leds []led, enr bool, t, T float64, st *state) []px
@@ -196,16 +222,30 @@ func nouvelleForme(genre string, coords []coord, source string, inverser, miroir
 	switch genre {
 	case "rideau":
 		if source == "linear" || len(coords) == 0 {
-			f.coords = rideauSimule(20, int(math.Max(2, math.Ceil(float64(len(coords))/20))))[:len(coords)]
+			f.coords = rideauSuppose(len(coords))
 		}
 		f.leds, _ = positions(f.coords, "2d", inverser)
 		f.C, f.R = grille(f.leds, miroir)
+		kx, ky := proportions(f.C, f.R)
+		for i := range f.leds {
+			f.leds[i].x, f.leds[i].y = (f.leds[i].a-0.5)*kx, (f.leds[i].h-0.5)*ky
+			f.leds[i].cote = math.Max(kx, ky)
+		}
 	case "guirlande":
 		f.leds, f.enr = positions(coords, "linear", inverser)
 	default:
 		f.leds, f.enr = positions(coords, source, inverser)
 	}
 	return f
+}
+
+// rideauSuppose : la grille des rideaux vendus par Twinkly, quand les positions sont inconnues.
+// 210 LED : 10 fils de 21 ; 400 LED : 20 fils de 20.
+func rideauSuppose(n int) []coord {
+	if n >= 42 && n%21 == 0 && n%20 != 0 {
+		return rideauSimule(n/21, 21)
+	}
+	return rideauSimule(20, max(2, (n+19)/20))[:n]
 }
 
 // rideauSimule : C fils de R LED, câblés en serpentin.
@@ -248,6 +288,83 @@ func proche(centres []float64, v float64) int {
 	return best
 }
 
+// pente : corrélation entre deux suites, de -1 à 1.
+func pente(n int, x, y func(int) float64) float64 {
+	var sx, sy, sxx, syy, sxy float64
+	for i := range n {
+		a, b := x(i), y(i)
+		sx, sy, sxx, syy, sxy = sx+a, sy+b, sxx+a*a, syy+b*b, sxy+a*b
+	}
+	k := float64(n)
+	d := (sxx - sx*sx/k) * (syy - sy*sy/k)
+	if d < 1e-12 {
+		return 0
+	}
+	return (sxy - sx*sy/k) / math.Sqrt(d)
+}
+
+// parFils retrouve la grille quand le relevé fait au téléphone est irrégulier : les LED se suivent le long de
+// chaque fil. Elle cherche la longueur de fil qui donne les plus belles verticales, puis remet tout d'équerre.
+func parFils(leds []led) (int, int) {
+	n, mieux, R := len(leds), 0.55, 0
+	rang := func(i int) float64 { return float64(i) }
+	for r := 5; r <= n/2; r++ {
+		if n%r != 0 {
+			continue
+		}
+		note := 0.0
+		for d := 0; d < n; d += r {
+			f := leds[d : d+r]
+			ha, hb, aa, ab := f[0].h, f[0].h, f[0].a, f[0].a
+			for _, l := range f {
+				ha, hb, aa, ab = math.Min(ha, l.h), math.Max(hb, l.h), math.Min(aa, l.a), math.Max(ab, l.a)
+			}
+			note += (math.Abs(pente(r, rang, func(i int) float64 { return f[i].h }))*(hb-ha) - 0.5*(ab-aa)) * float64(r) / float64(n)
+		}
+		if note > mieux {
+			mieux, R = note, r
+		}
+	}
+	if R == 0 {
+		return 0, 0
+	}
+	C := n / R
+	milieu := make([]float64, C)
+	for i, l := range leds {
+		milieu[i/R] += l.a / float64(R)
+	}
+	ordre := make([]int, C) // place de chaque fil, de gauche à droite
+	if s := pente(C, rang, func(k int) float64 { return milieu[k] }); math.Abs(s) > 0.9 {
+		for k := range ordre {
+			ordre[k] = k
+			if s < 0 {
+				ordre[k] = C - 1 - k
+			}
+		}
+	} else {
+		for k := range ordre {
+			for j := range milieu {
+				if milieu[j] < milieu[k] || milieu[j] == milieu[k] && j < k {
+					ordre[k]++
+				}
+			}
+		}
+	}
+	for k := range C {
+		f := leds[k*R : (k+1)*R]
+		monte := pente(R, rang, func(i int) float64 { return f[i].h }) > 0
+		for i := range f {
+			r := i
+			if monte {
+				r = R - 1 - i
+			}
+			f[i].c, f[i].r = ordre[k], r
+			f[i].a, f[i].h = float64(ordre[k])/float64(C-1), 1-float64(r)/float64(R-1)
+		}
+	}
+	return C, R
+}
+
 // grille attribue à chaque LED sa colonne et sa rangée.
 func grille(leds []led, miroir bool) (int, int) {
 	as, hs := make([]float64, len(leds)), make([]float64, len(leds))
@@ -255,6 +372,16 @@ func grille(leds []led, miroir bool) (int, int) {
 		as[i], hs[i] = l.a, l.h
 	}
 	cols, rows := grappes(as), grappes(hs)
+	if len(cols)*len(rows) != len(leds) {
+		if C, R := parFils(leds); C > 0 {
+			if miroir {
+				for i := range leds {
+					leds[i].c, leds[i].a = C-1-leds[i].c, 1-leds[i].a
+				}
+			}
+			return C, R
+		}
+	}
 	if len(cols) > 60 || len(rows) > 60 || len(cols) < 2 || len(rows) < 2 {
 		C := int(math.Max(2, math.Round(math.Sqrt(float64(len(leds))))))
 		R := int(math.Max(2, math.Ceil(float64(len(leds))/float64(C))))
@@ -314,7 +441,10 @@ func animationReglee(e *effet, f forme, texte string, fps int, vit float64) *ani
 		a.lum = v
 	}
 	a.nb = int(math.Max(1, math.Round(a.dur*float64(fps)/vit)))
-	a.st = &state{dt: vit / float64(fps), rideau: e.Genre == "rideau", C: f.C, R: f.R, texte: texte}
+	a.st = &state{dt: vit / float64(fps), rideau: e.Genre == "rideau", C: f.C, R: f.R, texte: texte, kx: 1.25, ky: 1}
+	if a.st.rideau {
+		a.st.kx, a.st.ky = proportions(f.C, f.R)
+	}
 	if e.prechauffe {
 		for k := 0; k < a.nb; k++ {
 			e.fn(f.leds, f.enr, float64(k)*vit/float64(fps), a.dur, a.st)

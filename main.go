@@ -4,12 +4,14 @@ import (
 	"embed"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"net/url"
 	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -108,7 +110,8 @@ var (
 	apercuCache = map[string][]byte{}
 )
 
-func apercu(id, texte string) []byte {
+// apercu dessine un effet ; leds est la taille du rideau affiché, 0 pour un rideau ordinaire.
+func apercu(id, texte string, leds int) []byte {
 	e := effetParID(id)
 	if e == nil {
 		return nil
@@ -116,14 +119,17 @@ func apercu(id, texte string) []byte {
 	if id != "rideau/texte" {
 		texte = ""
 	}
-	k := id + "|" + texte + "|" + e.recette
+	if e.Genre != "rideau" || leds < 40 || leds > 1500 {
+		leds = 400
+	}
+	k := fmt.Sprint(id, "|", texte, "|", e.recette, "|", leds)
 	apercuMu.Lock()
 	b, ok := apercuCache[k]
 	apercuMu.Unlock()
 	if ok {
 		return b
 	}
-	b = dessinerApercu(e, texte)
+	b = dessinerApercu(e, texte, leds)
 	apercuMu.Lock()
 	if len(apercuCache) > 120 {
 		apercuCache = map[string][]byte{}
@@ -133,11 +139,11 @@ func apercu(id, texte string) []byte {
 	return b
 }
 
-func dessinerApercu(e *effet, texte string) []byte {
+func dessinerApercu(e *effet, texte string, leds int) []byte {
 	var f forme
 	switch e.Genre {
 	case "rideau":
-		f = nouvelleForme("rideau", rideauSimule(20, 20), "2d", false, false)
+		f = nouvelleForme("rideau", rideauSuppose(leds), "2d", false, false)
 	case "guirlande":
 		f = nouvelleForme("guirlande", make([]coord, 60), "linear", false, false)
 	default:
@@ -155,7 +161,12 @@ func dessinerApercu(e *effet, texte string) []byte {
 	for i, c := range f.coords {
 		pts[i] = [3]float64{c.X, c.Y, c.Z}
 	}
-	b, _ := json.Marshal(map[string]any{"genre": e.Genre, "fps": 12, "leds": len(f.leds), "points": pts, "images": base64.StdEncoding.EncodeToString(img)})
+	ratio := 1.0 // largeur du rideau, en hauteurs
+	if e.Genre == "rideau" {
+		l, h := proportions(f.C, f.R)
+		ratio = l / h
+	}
+	b, _ := json.Marshal(map[string]any{"genre": e.Genre, "fps": 12, "leds": len(f.leds), "points": pts, "ratio": ratio, "images": base64.StdEncoding.EncodeToString(img)})
 	return b
 }
 
@@ -218,7 +229,8 @@ func routes() http.Handler {
 			refuser(w, 400, "Le texte est limité à 80 caractères.")
 			return
 		}
-		b := apercu(r.URL.Query().Get("id"), r.URL.Query().Get("texte"))
+		leds, _ := strconv.Atoi(r.URL.Query().Get("leds"))
+		b := apercu(r.URL.Query().Get("id"), r.URL.Query().Get("texte"), leds)
 		if b == nil {
 			refuser(w, 404, "Effet inconnu.")
 			return
@@ -242,7 +254,7 @@ func routes() http.Handler {
 		}
 		e := q.Creation.effet(q.Genre)
 		w.Header().Set("Content-Type", "application/json")
-		w.Write(dessinerApercu(&e, ""))
+		w.Write(dessinerApercu(&e, "", 400))
 	})
 	m.HandleFunc("GET /api/exporter", func(w http.ResponseWriter, r *http.Request) {
 		p := exporterCreation(r.URL.Query().Get("id"))

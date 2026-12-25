@@ -117,6 +117,7 @@ func fxNeige(leds []led, enr bool, t, T float64, st *state) []px {
 		reflet := 0.75 + 0.25*math.Sin(t*(2+3*hasard(i, 7))+6*hasard(i, 8))
 		ajoute(&p[i], blancNeige, couche*reflet)
 	}
+	rh, ra := st.visible(0.04, 0.03)
 	for f := 0; f < 28; f++ {
 		chutes := 2 + int(math.Floor(hasard(f, 1)*3))
 		phase := t/T*float64(chutes) + hasard(f, 2)
@@ -127,7 +128,7 @@ func fxNeige(leds []led, enr bool, t, T float64, st *state) []px {
 			continue
 		}
 		ap := hasard(f, 3+(n%chutes)) + 0.015*math.Sin(2*math.Pi*u*3+float64(f))
-		halo(p, leds, enr, hp, ap, 0.04, 0.03, blancNeige, 0.8)
+		halo(p, leds, enr, hp, ap, rh, ra, blancNeige, 0.8)
 	}
 	return p
 }
@@ -191,6 +192,13 @@ var fusees = []fusee{
 
 func fxFeu(leds []led, enr bool, t, T float64, st *state) []px {
 	p := vide(len(leds), px{0, 0, 4, 0})
+	th0, ta0 := st.grain(0.05, 0.035) // fusée
+	th1, ta1 := st.grain(0.15, 0.15)  // éclair
+	th2, ta2 := st.grain(0.05, 0.04)  // étincelles
+	gerbe := 1.0
+	if st.rideau {
+		gerbe = 0.7
+	}
 	for r, f := range fusees {
 		u := (t - f.t0) / 1.1
 		hb := 0.55 + 0.3*hasard(r, 1)
@@ -206,18 +214,18 @@ func fxFeu(leds []led, enr bool, t, T float64, st *state) []px {
 				if j == 0 {
 					col = blancChaud
 				}
-				halo(p, leds, enr, hj, a0+0.02*math.Sin(uj*9), 0.05, 0.035, col, math.Exp(-float64(j)/2))
+				halo(p, leds, enr, hj, a0+0.02*math.Sin(uj*9), th0, ta0, col, math.Exp(-float64(j)/2))
 			}
 		}
 		age := t - f.t0 - 1.1
 		if age > 0 && age < 2.6 {
-			halo(p, leds, enr, hb, a0, 0.15, 0.15, blancChaud, 1.5*math.Exp(-age/0.15))
+			halo(p, leds, enr, hb, a0, th1, ta1, blancChaud, 1.5*math.Exp(-age/0.15))
 			coeur := melange(blancChaud, f.col, age/0.35)
 			for q := 0; q < 40; q++ {
 				th := 2 * math.Pi * (float64(q) + hasard(r, q, 1)) / 40
-				v := 0.22 + 0.14*hasard(r, q, 2)
-				hp := hb + v*math.Sin(th)*age - 0.1*age*age
-				ap := a0 + v*math.Cos(th)*age*0.8
+				v := gerbe * (0.22 + 0.14*hasard(r, q, 2))
+				hp := hb + v*math.Sin(th)*age/st.ky - 0.1*age*age
+				ap := a0 + v*math.Cos(th)*age/st.kx
 				eclat := 1.6 * math.Exp(-age/1.0)
 				if age > 0.9 {
 					if hasard(r*100+q, int(math.Floor(t*14))) < 0.5 {
@@ -226,7 +234,7 @@ func fxFeu(leds []led, enr bool, t, T float64, st *state) []px {
 						eclat *= 0.1
 					}
 				}
-				halo(p, leds, enr, hp, ap, 0.05, 0.04, coeur, eclat)
+				halo(p, leds, enr, hp, ap, th2, ta2, coeur, eclat)
 			}
 		}
 	}
@@ -453,6 +461,8 @@ var tirs = []float64{0.2, 2.2, 4.0, 6.1, 8.0, 9.6}
 
 func fxConfettis(leds []led, enr bool, t, T float64, st *state) []px {
 	p := vide(len(leds), px{})
+	th0, ta0 := st.grain(0.1, 0.1)
+	th1, ta1 := st.grain(0.06, 0.05)
 	for r, t0 := range tirs {
 		for _, age := range []float64{t - t0, t + T - t0} {
 			if age <= 0 || age > 3.5 {
@@ -460,15 +470,15 @@ func fxConfettis(leds []led, enr bool, t, T float64, st *state) []px {
 			}
 			hb := 0.3 + 0.6*hasard(r, 1)
 			ab := hasard(r, 2)
-			halo(p, leds, enr, hb, ab, 0.1, 0.1, px{80, 80, 80, 255}, math.Exp(-age/0.1))
+			halo(p, leds, enr, hb, ab, th0, ta0, px{80, 80, 80, 255}, math.Exp(-age/0.1))
 			elan := (1 - math.Exp(-age*3)) / 3
 			for q := 0; q < 40; q++ {
 				th := 2 * math.Pi * hasard(r, q, 1)
 				v := 0.6 + 0.6*hasard(r, q, 2)
 				volte := 0.55 + 0.45*math.Sin(age*(6+10*hasard(r, q, 4))+float64(q))
 				fondu := 1 - doux((age-2.5)/1.0)
-				halo(p, leds, enr, hb+v*math.Sin(th)*elan-0.07*age, ab+v*math.Cos(th)*elan*0.8,
-					0.06, 0.05, hsvp(hasard(r, q, 3), 1, 1), 2.0*volte*fondu)
+				halo(p, leds, enr, hb+v*math.Sin(th)*elan/st.ky-0.07*age, ab+v*math.Cos(th)*elan/st.kx,
+					th1, ta1, hsvp(hasard(r, q, 3), 1, 1), 2.0*volte*fondu)
 			}
 		}
 	}
@@ -481,9 +491,9 @@ func fxPlasma(leds []led, enr bool, t, T float64, st *state) []px {
 	for i, l := range leds {
 		a, h := l.a, l.h
 		var v float64
-		if st.rideau { // grille : motifs plus grands et plus lents
-			v = math.Sin(w*(0.8*a+t/T)) + math.Sin(w*(1.1*h-t/T)) +
-				math.Sin(w*(0.5*a+0.7*h+t/T)) + math.Sin(w*(1.0*a-0.6*h-t/T))
+		if st.rideau { // grille : motifs plus lents
+			v = math.Sin(w*(1.4*a+t/T)) + math.Sin(w*(1.5*h-t/T)) +
+				math.Sin(w*(0.9*a+1.0*h+t/T)) + math.Sin(w*(1.6*a-0.9*h-t/T))
 		} else {
 			v = math.Sin(w*(2*a+t/T)) + math.Sin(w*(3*h-2*t/T)) +
 				math.Sin(w*(a+2*h+3*t/T)) + math.Sin(w*(3*a-2*h-t/T))
@@ -495,13 +505,14 @@ func fxPlasma(leds []led, enr bool, t, T float64, st *state) []px {
 
 func fxDisco(leds []led, enr bool, t, T float64, st *state) []px {
 	p := vide(len(leds), px{6, 0, 14, 0})
+	rh, ra := st.grain(0.1, 0.08)
 	for s := 0; s < 12; s++ {
 		sens := -1.0
 		if s%2 == 1 {
 			sens = 1
 		}
 		hs := 0.05 + 0.8*hasard(s, 60) + 0.05*math.Sin(2*math.Pi*2*t/T+float64(s))
-		halo(p, leds, enr, hs, fract(hasard(s, 61)+sens*t/T), 0.1, 0.08, hsvp(float64(s)/12, 1, 1), 1.4)
+		halo(p, leds, enr, hs, fract(hasard(s, 61)+sens*t/T), rh, ra, hsvp(float64(s)/12, 1, 1), 1.4)
 	}
 	for i := range leds {
 		if hasard(i, int(math.Floor(t*12))) < 0.03 {
