@@ -5118,5 +5118,45 @@
 "Status",
 "Status",
 "Estado"
+],
+"Aide": [
+"Help",
+"Hilfe",
+"Ayuda"
+],
+"Agrandir": [
+"Enlarge",
+"Vergrößern",
+"Ampliar"
+],
+"L’aide n’a pas pu être ouverte.": [
+"The help could not be opened.",
+"Die Hilfe konnte nicht geöffnet werden.",
+"No se ha podido abrir la ayuda."
+],
+"Rien trouvé dans l’aide.": [
+"Nothing found in the help.",
+"In der Hilfe nichts gefunden.",
+"No se ha encontrado nada en la ayuda."
+],
+"Ouvrir cet écran": [
+"Open this screen",
+"Diesen Bildschirm öffnen",
+"Abrir esta pantalla"
+],
+"Suite": [
+"Next",
+"Weiter",
+"Siguiente"
+],
+"Rechercher dans l’aide": [
+"Search the help",
+"Hilfe durchsuchen",
+"Buscar en la ayuda"
+],
+"Aide sur cet écran": [
+"Help about this screen",
+"Hilfe zu diesem Bildschirm",
+"Ayuda sobre esta pantalla"
 ]
 }

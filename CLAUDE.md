@@ -14,6 +14,8 @@ Application Windows (Go + WebView2, interface sans dépendance). L'interface et 
 - Quand un module entre dans l'exe, ajouter sa licence à `ui/licences.txt` (`TestLicences`).
 - Ne jamais effacer sans accord des effets que Lumignon n'a pas créés (`errMemoire`).
 - Tout texte affiché s'écrit en français et passe par `tr` dans `ui/app.js` ; ajouter ses traductions (anglais, allemand, espagnol) dans `ui/langues.json`. `TestLangues` signale les oublis, y compris pour les messages du moteur.
+- Quand un écran change, mettre à jour l'aide (`ui/aide/*.md`, les quatre langues) et ses captures. Un bouton cité s'écrit `[[Clé française]]`. `TestAide` compare les langues.
+- Notes de version en anglais dans `notes/<version>.md` : `publier.yml` les met dans la release.
 - La clé API du soleil ne ressort jamais de l'API locale en clair.
 
 ## Ce qu'on a appris du firmware Twinkly 2.11

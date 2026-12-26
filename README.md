@@ -65,6 +65,7 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 - **Gentle mode**: Lumignon measures how often each effect flashes. Above three flashes per second, it slows the effect down or smooths it, music included. Off by default, under Settings > Comfort and help. The effect creator also warns when an effect flashes too fast, and can calm it down.
 - **Light doctor**: when a light does not respond, "Find the cause" checks the network, the light and its brand, then gives the probable cause and what to try. The report can be copied; it contains no address, light name or key.
 - **Solid colour**, **adjustable white** from 2000 to 6500 K, and a **Find** button to tell which light is which.
+- **Built-in help** with screenshots, in the four languages. The "?" button opens the page about the current screen.
 - **Look**: light, dark or same as the system, six themes and your own themes.
 
 ## Good to know
@@ -133,7 +134,7 @@ go install github.com/tc-hib/go-winres@latest
 1. Change the number in `config.go` (`version`) and in `winres/winres.json` (`ProductVersion`, `FileVersion` and both four-part `version` fields), then run `go-winres` as above.
 2. Merge into `main`. GitHub tests, builds and publishes `Lumignon.exe` in the [releases](https://github.com/Dites33/Lumignon/releases).
 
-If the version already has its exe, nothing is published. A release created by hand without an exe gets one.
+If `notes/<version>.md` exists, it becomes the release notes. If the version already has its exe, nothing is published. A release created by hand without an exe gets one.
 
 ## Developing
 
@@ -167,6 +168,7 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface with fake lights of ea
 | `boutons.go`, `websocket.go`, `ui/boutons.js` | IKEA buttons and sensors: listening to the hub, actions |
 | `minuteur.go` | Time, countdown, stopwatch |
 | `soleil_blanc.go` | White that follows the sun |
+| `ui/aide.js`, `ui/aide/` | Built-in help: one text and one set of screenshots per language |
 | `ui/dessin.js` | Drawing workshop, PNG and GIF export |
 | `lifx_modeles.go` | Colour LIFX models, from the list published by LIFX |
 | `segments_govee.go` | Colours by segment on Govee strips |
