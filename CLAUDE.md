@@ -1,10 +1,10 @@
 # Lumignon : repères pour la suite
 
-Application Windows (Go + WebView2, interface sans dépendance). Tout est en français : interface, code, commits. Voir `README.md` pour les fichiers et les commandes.
+Application Windows (Go + WebView2, interface sans dépendance). L'interface et le code sont en français ; tout ce qui se publie sur GitHub est en anglais. Voir `README.md` pour les fichiers et les commandes.
 
 ## Règles
 
-- Le `README.md` présente Lumignon en anglais, puis en français : changer les deux. `SECURITY.md` aussi.
+- Publier en anglais seulement (demande de Christophe) : titres et textes des PR, messages de commit, notes de version, issues, commentaires, `README.md`, `SECURITY.md`, messages de `publier.yml`, captures du README.
 - Lancer `go test ./...` et `GOOS=windows go vet .` avant de livrer.
 - `php/twinkly-magie.php` est la référence du rendu sapin et rideau, validée sur de vraies guirlandes. Si un effet change en Go, le changer aussi en PHP, ou retirer l'effet de `TestIdentiqueAuPHP`.
 - Quand le calcul d'un effet change, augmenter `versionRendu` dans `twinkly.go`, sinon les guirlandes gardent l'ancien film.

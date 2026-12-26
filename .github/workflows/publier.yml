@@ -1,7 +1,7 @@
-name: Publier une version
+name: Publish a release
 
-# À chaque arrivée sur main, publie la version écrite dans winres/winres.json
-# si elle n'a pas encore son exe dans les releases. Sinon, teste et compile seulement.
+# On every push to main, publishes the version written in winres/winres.json
+# if its exe is not in the releases yet. Otherwise, only tests and builds.
 on:
   push:
     branches: [main]
@@ -23,26 +23,26 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Lire la version
+      - name: Read the version
         run: |
           version=$(jq -er '[.. | objects | .ProductVersion? // empty] | first' winres/winres.json)
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::ProductVersion doit avoir la forme 2.0.0 (lu : $version)"
+            echo "::error::ProductVersion must look like 2.0.0 (read: $version)"
             exit 1
           fi
           if ! grep -qxF "const version = \"$version\"" config.go; then
-            echo "::error::La version de config.go diffère de celle de winres.json ($version)"
+            echo "::error::The version in config.go differs from the one in winres.json ($version)"
             exit 1
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
-      - name: Tester
+      - name: Test
         run: |
           GOOS=windows go vet .
           php --version
           go test ./...
 
-      - name: Compiler pour Windows
+      - name: Build for Windows
         env:
           GOOS: windows
           GOARCH: amd64
@@ -51,19 +51,19 @@ jobs:
           go build -trimpath -ldflags "-s -w -H windowsgui" -o Lumignon.exe .
           sha256sum Lumignon.exe > Lumignon.exe.sha256
 
-      - name: Publier la release
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
             --jq '.[] | .tag_name as $t | $t, (.assets[] | "\($t)/\(.name)")')
           if grep -qxF "v$VERSION/Lumignon.exe" <<< "$releases"; then
-            echo "::notice::La version $VERSION est déjà publiée, rien à faire."
+            echo "::notice::Version $VERSION is already published, nothing to do."
           elif grep -qxF "v$VERSION" <<< "$releases"; then
-            # Release créée à la main, sans l'exe : on l'ajoute si le code est le même.
+            # Release created by hand, without the exe: add it if the code is the same.
             git fetch --depth 1 origin "refs/tags/v$VERSION"
             if ! git diff --quiet FETCH_HEAD HEAD -- . ':!README.md' ':!CLAUDE.md' ':!.github'; then
-              echo "::error::Le code a changé depuis v$VERSION : augmentez le numéro de version."
+              echo "::error::The code has changed since v$VERSION: increase the version number."
               exit 1
             fi
             gh release upload "v$VERSION" Lumignon.exe Lumignon.exe.sha256 --clobber
