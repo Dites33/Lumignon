@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const version = "1.3.0"
+const version = "1.4.0"
 
 // empreinte distingue deux fichiers qui portent le même numéro de version.
 var empreinte = sync.OnceValue(func() string {
@@ -50,6 +50,7 @@ type Config struct {
 	DemarrageAuto bool                `json:"demarrageAuto"`
 	Applique      map[string]applique `json:"applique"`
 	RetardSon     int                 `json:"retardSon"` // ms, lumières retardées pour tomber avec le son
+	ModeDoux      bool                `json:"modeDoux"`  // réduire les éclats
 	Telephone     bool                `json:"telephone"` // accès depuis un téléphone du réseau local
 	Telephones    []Telephone         `json:"telephones"`
 }
@@ -132,6 +133,7 @@ func charger() {
 	os.MkdirAll(dossier, 0o755)
 	cfg = configParDefaut()
 	publierCreations(nil)
+	modeDoux.Store(false)
 	reglagesIllisibles = false
 	b, err := os.ReadFile(fichierConfig())
 	if err != nil {
@@ -164,6 +166,7 @@ func charger() {
 			a.Joue = a.Dernier
 		}
 	}
+	modeDoux.Store(c.ModeDoux)
 	cfg = c
 }
 

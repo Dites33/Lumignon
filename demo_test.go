@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"os"
 	"strings"
 	"testing"
@@ -48,6 +49,8 @@ func TestDemo(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	reseauxLocaux = func() []netip.Prefix { return []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")} }
+	explorer = rafraichir
 	go boucleProgrammation()
 	fmt.Println(http.ListenAndServe("127.0.0.1:48631", routes()))
 }

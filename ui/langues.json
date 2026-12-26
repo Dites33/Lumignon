@@ -3808,5 +3808,635 @@
 "LED drivers",
 "LED-Treiber",
 "Transformadores LED"
+],
+"Bon": [
+"Good",
+"In Ordnung",
+"Bien"
+],
+"Cause probable": [
+"Probable cause",
+"Wahrscheinliche Ursache",
+"Causa probable"
+],
+"Ce qui a été vérifié": [
+"What was checked",
+"Was geprüft wurde",
+"Lo que se ha comprobado"
+],
+"Ce réglage rend les lumières plus calmes. Ce n’est pas une protection médicale : une personne photosensible doit suivre l’avis de son médecin.": [
+"This setting makes the lights calmer. It is not medical protection: a photosensitive person should follow their doctor’s advice.",
+"Diese Einstellung macht das Licht ruhiger. Sie ist kein medizinischer Schutz: Wer fotosensibel ist, sollte ärztlichem Rat folgen.",
+"Este ajuste hace las luces más tranquilas. No es una protección médica: una persona fotosensible debe seguir el consejo de su médico."
+],
+"Cet effet peut clignoter trop vite : jusqu’à {0} éclats par seconde.": [
+"This effect may flash too fast: up to {0} flashes per second.",
+"Dieser Effekt kann zu schnell blinken: bis zu {0} Blitze pro Sekunde.",
+"Este efecto puede parpadear demasiado rápido: hasta {0} destellos por segundo."
+],
+"Cette lampe ne répond pas.": [
+"This light is not responding.",
+"Diese Lampe antwortet nicht.",
+"Esta lámpara no responde."
+],
+"Commencer": [
+"Start",
+"Starten",
+"Empezar"
+],
+"Copier le rapport": [
+"Copy the report",
+"Bericht kopieren",
+"Copiar el informe"
+],
+"Effet ralenti : il reste sous trois éclats par seconde.": [
+"Effect slowed down: it stays under three flashes per second.",
+"Effekt verlangsamt: Er bleibt unter drei Blitzen pro Sekunde.",
+"Efecto ralentizado: queda por debajo de tres destellos por segundo."
+],
+"Effet ralenti, mais encore vif. Le mode doux, dans les réglages, l’adoucira.": [
+"Effect slowed down, but still lively. Gentle mode, in the settings, will soften it.",
+"Effekt verlangsamt, aber noch lebhaft. Der sanfte Modus in den Einstellungen macht ihn ruhiger.",
+"Efecto ralentizado, pero aún vivo. El modo suave, en los ajustes, lo calmará."
+],
+"Elle n’est pas dans la liste": [
+"It is not in the list",
+"Sie ist nicht in der Liste",
+"No está en la lista"
+],
+"La copie a échoué.": [
+"Copying failed.",
+"Kopieren fehlgeschlagen.",
+"No se pudo copiar."
+],
+"Lampe": [
+"Light",
+"Lampe",
+"Lámpara"
+],
+"Le calmer": [
+"Calm it down",
+"Beruhigen",
+"Calmarlo"
+],
+"Le rapport ne contient ni adresse, ni nom de lampe, ni clé.": [
+"The report contains no address, light name or key.",
+"Der Bericht enthält weder Adresse noch Lampennamen noch Schlüssel.",
+"El informe no contiene direcciones, nombres de lámparas ni claves."
+],
+"Les Twinkly allumées rechargent leur effet s’il change : cela peut prendre une minute.": [
+"Twinkly lights that are on reload their effect if it changes: this can take a minute.",
+"Eingeschaltete Twinkly laden ihren Effekt neu, wenn er sich ändert: Das kann eine Minute dauern.",
+"Las Twinkly encendidas recargan su efecto si cambia: puede tardar un minuto."
+],
+"Lumignon interroge la lampe, puis le réseau si elle ne répond pas. Cela prend moins d’une minute.": [
+"Lumignon queries the light, then the network if it does not answer. This takes less than a minute.",
+"Lumignon fragt die Lampe ab, dann das Netzwerk, falls sie nicht antwortet. Das dauert weniger als eine Minute.",
+"Lumignon consulta la lámpara y, si no responde, la red. Tarda menos de un minuto."
+],
+"Lumignon mesure chaque effet. Ceux qui dépassent trois éclats par seconde sont ralentis ou adoucis, la musique aussi. Les autres ne changent pas.": [
+"Lumignon measures every effect. Those above three flashes per second are slowed down or softened, music included. The others do not change.",
+"Lumignon misst jeden Effekt. Was über drei Blitzen pro Sekunde liegt, wird verlangsamt oder weicher, auch bei Musik. Die anderen bleiben gleich.",
+"Lumignon mide cada efecto. Los que superan tres destellos por segundo se ralentizan o suavizan, también con música. Los demás no cambian."
+],
+"Lumignon vérifie le réseau, la lampe et sa marque, puis donne la cause probable et le geste à essayer.": [
+"Lumignon checks the network, the light and its brand, then gives the probable cause and what to try.",
+"Lumignon prüft das Netzwerk, die Lampe und ihre Marke und nennt dann die wahrscheinliche Ursache und was zu tun ist.",
+"Lumignon comprueba la red, la lámpara y su marca, y luego da la causa probable y qué probar."
+],
+"Mode doux activé.": [
+"Gentle mode is on.",
+"Sanfter Modus eingeschaltet.",
+"Modo suave activado."
+],
+"Mode doux désactivé.": [
+"Gentle mode is off.",
+"Sanfter Modus ausgeschaltet.",
+"Modo suave desactivado."
+],
+"Mode doux": [
+"Gentle mode",
+"Sanfter Modus",
+"Modo suave"
+],
+"Quelle lampe pose problème ?": [
+"Which light has a problem?",
+"Welche Lampe macht Probleme?",
+"¿Qué lámpara da problemas?"
+],
+"Rapport copié.": [
+"Report copied.",
+"Bericht kopiert.",
+"Informe copiado."
+],
+"Recommencer": [
+"Check again",
+"Erneut prüfen",
+"Volver a comprobar"
+],
+"Réduire les éclats": [
+"Reduce flashes",
+"Blitze verringern",
+"Reducir los destellos"
+],
+"Trouver la cause": [
+"Find the cause",
+"Ursache finden",
+"Buscar la causa"
+],
+"Une lampe ne répond pas ?": [
+"A light is not responding?",
+"Eine Lampe antwortet nicht?",
+"¿Una lámpara no responde?"
+],
+"Vérification en cours…": [
+"Checking…",
+"Prüfung läuft…",
+"Comprobando…"
+],
+"Vérification impossible": [
+"Check failed",
+"Prüfung nicht möglich",
+"Comprobación imposible"
+],
+"Vérifier cette lampe": [
+"Check this light",
+"Diese Lampe prüfen",
+"Comprobar esta lámpara"
+],
+"{0} segments": [
+"{0} segments",
+"{0} Segmente",
+"{0} segmentos"
+],
+"À essayer": [
+"What to try",
+"Was Sie tun können",
+"Qué probar"
+],
+"À noter": [
+"Note",
+"Hinweis",
+"A tener en cuenta"
+],
+"Activez-le, attendez une minute, puis recommencez.": [
+"Turn it on, wait a minute, then check again.",
+"Schalten Sie sie ein, warten Sie eine Minute und prüfen Sie erneut.",
+"Actívalo, espera un minuto y vuelve a comprobar."
+],
+"Attendez la fin du chargement. Un grand rideau peut demander une minute.": [
+"Wait until loading is done. A large curtain can take a minute.",
+"Warten Sie, bis das Laden fertig ist. Ein großer Vorhang kann eine Minute brauchen.",
+"Espera a que termine la carga. Una cortina grande puede tardar un minuto."
+],
+"Aucune autre lampe ne répond non plus.": [
+"No other light responds either.",
+"Auch keine andere Lampe antwortet.",
+"Tampoco responde ninguna otra lámpara."
+],
+"Ce PC est relié à plusieurs réseaux : un VPN ou une machine virtuelle peut gêner la recherche.": [
+"This PC is connected to several networks: a VPN or a virtual machine can get in the way of the search.",
+"Dieser PC ist mit mehreren Netzwerken verbunden: Ein VPN oder eine virtuelle Maschine kann die Suche stören.",
+"Este PC está conectado a varias redes: una VPN o una máquina virtual puede dificultar la búsqueda."
+],
+"Ce PC n'est relié à aucun réseau local.": [
+"This PC is not connected to any local network.",
+"Dieser PC ist mit keinem lokalen Netzwerk verbunden.",
+"Este PC no está conectado a ninguna red local."
+],
+"Cliquez sur l'appareil sous « À associer », dans la liste des guirlandes.": [
+"Click the device under “To pair”, in the list of lights.",
+"Klicken Sie auf das Gerät unter „Zu koppeln“ in der Liste der Lichterketten.",
+"Haz clic en el aparato bajo «Por vincular», en la lista de guirnaldas."
+],
+"Coupez le VPN, vérifiez que Windows autorise Lumignon sur les réseaux privés, puis redémarrez la box.": [
+"Turn off the VPN, check that Windows allows Lumignon on private networks, then restart the router.",
+"Schalten Sie das VPN aus, prüfen Sie, ob Windows Lumignon in privaten Netzwerken zulässt, und starten Sie den Router neu.",
+"Desactiva la VPN, comprueba que Windows permite Lumignon en redes privadas y reinicia el router."
+],
+"D'autres lampes de cette marque sont déjà dans la liste.": [
+"Other lights of this brand are already in the list.",
+"Andere Lampen dieser Marke sind bereits in der Liste.",
+"Ya hay otras lámparas de esta marca en la lista."
+],
+"Débranchez la lampe dix secondes, rebranchez-la, attendez une minute, puis recommencez.": [
+"Unplug the light for ten seconds, plug it back in, wait a minute, then check again.",
+"Ziehen Sie den Stecker der Lampe für zehn Sekunden, stecken Sie ihn wieder ein, warten Sie eine Minute und prüfen Sie erneut.",
+"Desenchufa la lámpara diez segundos, vuelve a enchufarla, espera un minuto y comprueba de nuevo."
+],
+"Elle affiche autre chose que l'effet demandé.": [
+"It is showing something other than the requested effect.",
+"Sie zeigt etwas anderes als den gewünschten Effekt.",
+"Muestra algo distinto del efecto pedido."
+],
+"Elle est éteinte.": [
+"It is off.",
+"Sie ist ausgeschaltet.",
+"Está apagada."
+],
+"Elle répond de nouveau après une recherche.": [
+"It responds again after a search.",
+"Nach einer Suche antwortet sie wieder.",
+"Vuelve a responder tras una búsqueda."
+],
+"Elle répond vite et sans perte.": [
+"It responds quickly, with nothing lost.",
+"Sie antwortet schnell und ohne Verluste.",
+"Responde rápido y sin pérdidas."
+],
+"Fermez Govee Desktop ou l'autre programme qui pilote vos lampes Govee, puis recommencez.": [
+"Close Govee Desktop or the other program that controls your Govee lights, then check again.",
+"Schließen Sie Govee Desktop oder das andere Programm, das Ihre Govee-Lampen steuert, und prüfen Sie erneut.",
+"Cierra Govee Desktop o el otro programa que controla tus lámparas Govee y vuelve a comprobar."
+],
+"Fermez cette fenêtre, puis choisissez-lui un effet.": [
+"Close this window, then choose an effect for it.",
+"Schließen Sie dieses Fenster und wählen Sie einen Effekt für sie.",
+"Cierra esta ventana y elige un efecto para ella."
+],
+"Fermez l'appli Twinkly sur tous les téléphones, attendez dix secondes, puis relancez l'effet.": [
+"Close the Twinkly app on every phone, wait ten seconds, then start the effect again.",
+"Schließen Sie die Twinkly-App auf allen Handys, warten Sie zehn Sekunden und starten Sie den Effekt erneut.",
+"Cierra la aplicación Twinkly en todos los teléfonos, espera diez segundos y vuelve a lanzar el efecto."
+],
+"Fermez l'autre application, puis relancez l'effet.": [
+"Close the other app, then start the effect again.",
+"Schließen Sie die andere App und starten Sie den Effekt erneut.",
+"Cierra la otra aplicación y vuelve a lanzar el efecto."
+],
+"Il manque seulement l'association.": [
+"Only the pairing is missing.",
+"Es fehlt nur noch die Kopplung.",
+"Solo falta la vinculación."
+],
+"L'appareil répond, mais refuse Lumignon.": [
+"The device responds, but refuses Lumignon.",
+"Das Gerät antwortet, lehnt Lumignon aber ab.",
+"El aparato responde, pero rechaza Lumignon."
+],
+"L'association a été effacée.": [
+"The pairing was erased.",
+"Die Kopplung wurde gelöscht.",
+"La vinculación se ha borrado."
+],
+"La Dirigera est débranchée ou n'est plus reliée à la box.": [
+"The Dirigera is unplugged or no longer connected to the router.",
+"Die Dirigera ist ausgesteckt oder nicht mehr mit dem Router verbunden.",
+"La Dirigera está desenchufada o ya no está conectada al router."
+],
+"La Dirigera n'arrive pas à joindre cette lampe.": [
+"The Dirigera cannot reach this light.",
+"Die Dirigera erreicht diese Lampe nicht.",
+"La Dirigera no consigue comunicarse con esta lámpara."
+],
+"La Dirigera ne connaît plus cette lampe.": [
+"The Dirigera no longer knows this light.",
+"Die Dirigera kennt diese Lampe nicht mehr.",
+"La Dirigera ya no conoce esta lámpara."
+],
+"La Dirigera répond.": [
+"The Dirigera responds.",
+"Die Dirigera antwortet.",
+"La Dirigera responde."
+],
+"La box avait donné une nouvelle adresse à la lampe. Lumignon l'a retrouvée.": [
+"The router had given the light a new address. Lumignon found it again.",
+"Der Router hatte der Lampe eine neue Adresse gegeben. Lumignon hat sie wiedergefunden.",
+"El router había dado una dirección nueva a la lámpara. Lumignon la ha encontrado de nuevo."
+],
+"La guirlande accepte les commandes de Lumignon.": [
+"The lights accept Lumignon’s commands.",
+"Die Lichterkette nimmt Befehle von Lumignon an.",
+"La guirnalda acepta las órdenes de Lumignon."
+],
+"La guirlande est occupée : un effet se charge.": [
+"The lights are busy: an effect is loading.",
+"Die Lichterkette ist beschäftigt: Ein Effekt wird geladen.",
+"La guirnalda está ocupada: se está cargando un efecto."
+],
+"La guirlande refuse les commandes de Lumignon.": [
+"The lights refuse Lumignon’s commands.",
+"Die Lichterkette lehnt Befehle von Lumignon ab.",
+"La guirnalda rechaza las órdenes de Lumignon."
+],
+"La lampe est allumée, mais presque invisible.": [
+"The light is on, but almost invisible.",
+"Die Lampe ist an, aber fast unsichtbar.",
+"La lámpara está encendida, pero casi no se ve."
+],
+"La lampe est bloquée, ou un autre appareil a pris son adresse.": [
+"The light is stuck, or another device has taken its address.",
+"Die Lampe hängt, oder ein anderes Gerät hat ihre Adresse übernommen.",
+"La lámpara está bloqueada u otro aparato ha tomado su dirección."
+],
+"La lampe est maintenant dans la liste.": [
+"The light is now in the list.",
+"Die Lampe ist jetzt in der Liste.",
+"La lámpara ya está en la lista."
+],
+"La lampe est sur un autre réseau, ou son pilotage local est coupé.": [
+"The light is on another network, or its local control is off.",
+"Die Lampe ist in einem anderen Netzwerk, oder ihre lokale Steuerung ist aus.",
+"La lámpara está en otra red o su control local está desactivado."
+],
+"La lampe met plus d'une seconde à répondre.": [
+"The light takes more than a second to respond.",
+"Die Lampe braucht mehr als eine Sekunde für eine Antwort.",
+"La lámpara tarda más de un segundo en responder."
+],
+"La lampe n'a pas de courant, ou elle a perdu le Wi-Fi.": [
+"The light has no power, or it lost the Wi-Fi.",
+"Die Lampe hat keinen Strom oder das WLAN verloren.",
+"La lámpara no tiene corriente o ha perdido el wifi."
+],
+"La lampe n'a plus de courant, ou elle est trop loin de la Dirigera.": [
+"The light has no power, or it is too far from the Dirigera.",
+"Die Lampe hat keinen Strom oder ist zu weit von der Dirigera entfernt.",
+"La lámpara no tiene corriente o está demasiado lejos de la Dirigera."
+],
+"La lampe ne donne pas son état pendant une animation. Certains modèles se taisent, même quand tout va bien.": [
+"The light does not report its state during an animation. Some models stay silent even when all is well.",
+"Die Lampe meldet ihren Zustand während einer Animation nicht. Manche Modelle schweigen, auch wenn alles in Ordnung ist.",
+"La lámpara no indica su estado durante una animación. Algunos modelos callan aunque todo vaya bien."
+],
+"La lampe ne répond pas à sa dernière adresse connue.": [
+"The light does not respond at its last known address.",
+"Die Lampe antwortet nicht an ihrer letzten bekannten Adresse.",
+"La lámpara no responde en su última dirección conocida."
+],
+"La lampe répond maintenant : le problème était passager.": [
+"The light responds now: the problem was temporary.",
+"Die Lampe antwortet jetzt: Das Problem war vorübergehend.",
+"La lámpara responde ahora: el problema era pasajero."
+],
+"La lampe répond.": [
+"The light responds.",
+"Die Lampe antwortet.",
+"La lámpara responde."
+],
+"La lampe va bien, elle est seulement éteinte.": [
+"The light is fine, it is just off.",
+"Die Lampe ist in Ordnung, sie ist nur ausgeschaltet.",
+"La lámpara está bien, solo está apagada."
+],
+"La liaison est instable : la lampe a répondu au second essai.": [
+"The connection is unstable: the light responded on the second try.",
+"Die Verbindung ist instabil: Die Lampe hat erst beim zweiten Versuch geantwortet.",
+"La conexión es inestable: la lámpara respondió al segundo intento."
+],
+"La mémoire de la guirlande est pleine d'effets venus d'une autre application.": [
+"The lights’ memory is full of effects from another app.",
+"Der Speicher der Lichterkette ist voll mit Effekten aus einer anderen App.",
+"La memoria de la guirnalda está llena de efectos de otra aplicación."
+],
+"La recherche a trouvé une nouvelle lampe.": [
+"The search found a new light.",
+"Die Suche hat eine neue Lampe gefunden.",
+"La búsqueda ha encontrado una lámpara nueva."
+],
+"La recherche n'a trouvé aucune nouvelle lampe de cette marque.": [
+"The search found no new light of this brand.",
+"Die Suche hat keine neue Lampe dieser Marke gefunden.",
+"La búsqueda no ha encontrado ninguna lámpara nueva de esta marca."
+],
+"Lancez un effet, ou vérifiez vos horaires.": [
+"Start an effect, or check your schedules.",
+"Starten Sie einen Effekt oder prüfen Sie Ihre Zeitpläne.",
+"Lanza un efecto o revisa tus horarios."
+],
+"Le PC est relié au réseau local.": [
+"The PC is connected to the local network.",
+"Der PC ist mit dem lokalen Netzwerk verbunden.",
+"El PC está conectado a la red local."
+],
+"Le PC et la lampe sont sur deux réseaux différents : Wi-Fi invité, répéteur ou seconde box.": [
+"The PC and the light are on two different networks: guest Wi-Fi, repeater or second router.",
+"PC und Lampe sind in zwei verschiedenen Netzwerken: Gäste-WLAN, Repeater oder zweiter Router.",
+"El PC y la lámpara están en dos redes distintas: wifi de invitados, repetidor o segundo router."
+],
+"Le PC n'est pas sur le réseau de la maison.": [
+"The PC is not on your home network.",
+"Der PC ist nicht im Heimnetz.",
+"El PC no está en la red de casa."
+],
+"Le Wi-Fi arrive mal jusqu'à la lampe.": [
+"The Wi-Fi signal barely reaches the light.",
+"Das WLAN erreicht die Lampe schlecht.",
+"El wifi llega mal a la lámpara."
+],
+"Le dernier effet demandé n'a pas pu être lancé.": [
+"The last requested effect could not be started.",
+"Der zuletzt gewünschte Effekt konnte nicht gestartet werden.",
+"No se pudo lanzar el último efecto pedido."
+],
+"Le nouvel effet n'a pas de place dans la guirlande.": [
+"There is no room for the new effect in the lights.",
+"Der neue Effekt hat in der Lichterkette keinen Platz.",
+"El efecto nuevo no cabe en la guirnalda."
+],
+"Le pilotage local est probablement coupé dans l'appli de la marque.": [
+"Local control is probably off in the brand’s app.",
+"Die lokale Steuerung ist in der App der Marke wahrscheinlich ausgeschaltet.",
+"El control local está probablemente desactivado en la aplicación de la marca."
+],
+"Le port 4002, par lequel les lampes Govee répondent, est pris par un autre programme.": [
+"Port 4002, which Govee lights use to respond, is taken by another program.",
+"Port 4002, über den Govee-Lampen antworten, wird von einem anderen Programm belegt.",
+"El puerto 4002, por el que responden las lámparas Govee, está ocupado por otro programa."
+],
+"Le problème vient sans doute du réseau ou du PC, pas de cette lampe.": [
+"The problem probably comes from the network or the PC, not from this light.",
+"Das Problem liegt wohl am Netzwerk oder am PC, nicht an dieser Lampe.",
+"El problema viene seguramente de la red o del PC, no de esta lámpara."
+],
+"Le réseau laisse passer cette marque : le problème vient plutôt de la lampe.": [
+"The network lets this brand through: the problem is more likely the light itself.",
+"Das Netzwerk lässt diese Marke durch: Das Problem liegt eher an der Lampe.",
+"La red deja pasar esta marca: el problema viene más bien de la lámpara."
+],
+"Les autres lampes répondent : {0} sur {1}.": [
+"The other lights respond: {0} of {1}.",
+"Die anderen Lampen antworten: {0} von {1}.",
+"Las otras lámparas responden: {0} de {1}."
+],
+"Lumignon est en train de charger un effet.": [
+"Lumignon is loading an effect.",
+"Lumignon lädt gerade einen Effekt.",
+"Lumignon está cargando un efecto."
+],
+"Lumignon l'anime en {0} segments.": [
+"Lumignon animates it in {0} segments.",
+"Lumignon animiert sie in {0} Segmenten.",
+"Lumignon la anima en {0} segmentos."
+],
+"Lumignon peut recevoir les réponses des lampes Govee.": [
+"Lumignon can receive responses from Govee lights.",
+"Lumignon kann die Antworten der Govee-Lampen empfangen.",
+"Lumignon puede recibir las respuestas de las lámparas Govee."
+],
+"Mettez-les sur le même réseau. Si c'est voulu, ajoutez l'autre réseau dans les réglages, page « Réseau ».": [
+"Put them on the same network. If this is intended, add the other network in the settings, “Network” page.",
+"Bringen Sie beide ins selbe Netzwerk. Falls das so gewollt ist, fügen Sie das andere Netzwerk in den Einstellungen unter „Netzwerk“ hinzu.",
+"Ponlos en la misma red. Si es intencionado, añade la otra red en los ajustes, página «Red»."
+],
+"Montez la luminosité avec le curseur, ou vérifiez les fondus de vos horaires.": [
+"Turn the brightness up with the slider, or check the fades in your schedules.",
+"Erhöhen Sie die Helligkeit mit dem Regler oder prüfen Sie die Überblendungen Ihrer Zeitpläne.",
+"Sube el brillo con el control o revisa los fundidos de tus horarios."
+],
+"Rapprochez la lampe de la box, ou éloignez-la des meubles métalliques et des transformateurs.": [
+"Move the light closer to the router, or away from metal furniture and transformers.",
+"Stellen Sie die Lampe näher an den Router oder weg von Metallmöbeln und Netzteilen.",
+"Acerca la lámpara al router o aléjala de muebles metálicos y transformadores."
+],
+"Rapprochez-la de la box ou d'un répéteur. Évitez de la poser derrière un radiateur, un miroir ou un appareil électrique.": [
+"Move it closer to the router or a repeater. Avoid placing it behind a radiator, a mirror or an appliance.",
+"Stellen Sie sie näher an den Router oder einen Repeater. Vermeiden Sie Plätze hinter Heizkörpern, Spiegeln oder Elektrogeräten.",
+"Acércala al router o a un repetidor. Evita ponerla detrás de un radiador, un espejo o un aparato eléctrico."
+],
+"Relancez l'effet. Pour que cela n'arrive plus, réservez une adresse fixe à la lampe dans les réglages de votre box.": [
+"Start the effect again. To avoid this in future, reserve a fixed address for the light in your router settings.",
+"Starten Sie den Effekt erneut. Damit das nicht wieder passiert, reservieren Sie der Lampe im Router eine feste Adresse.",
+"Vuelve a lanzar el efecto. Para que no se repita, reserva una dirección fija para la lámpara en los ajustes del router."
+],
+"Relancez l'effet.": [
+"Start the effect again.",
+"Starten Sie den Effekt erneut.",
+"Vuelve a lanzar el efecto."
+],
+"Reliez le PC à votre box, par câble ou en Wi-Fi, puis recommencez.": [
+"Connect the PC to your router, by cable or Wi-Fi, then check again.",
+"Verbinden Sie den PC per Kabel oder WLAN mit Ihrem Router und prüfen Sie erneut.",
+"Conecta el PC al router, por cable o wifi, y vuelve a comprobar."
+],
+"Rien ne prouve une panne : ce modèle se tait pendant une animation.": [
+"Nothing points to a fault: this model stays silent during an animation.",
+"Nichts deutet auf einen Defekt hin: Dieses Modell schweigt während einer Animation.",
+"Nada indica una avería: este modelo calla durante una animación."
+],
+"Rien ne répond à son adresse.": [
+"Nothing responds at its address.",
+"An ihrer Adresse antwortet nichts.",
+"Nada responde en su dirección."
+],
+"Réponses perdues : {0} sur 4.": [
+"Lost responses: {0} of 4.",
+"Verlorene Antworten: {0} von 4.",
+"Respuestas perdidas: {0} de 4."
+],
+"Sa dernière adresse n'est pas sur le réseau de ce PC.": [
+"Its last address is not on this PC’s network.",
+"Ihre letzte Adresse gehört nicht zum Netzwerk dieses PCs.",
+"Su última dirección no está en la red de este PC."
+],
+"Sa luminosité est réglée à {0} %.": [
+"Its brightness is set to {0}%.",
+"Ihre Helligkeit steht auf {0} %.",
+"Su brillo está al {0} %."
+],
+"Si la lampe n'affiche pas l'effet, relancez-le. Si elle reste figée, débranchez-la dix secondes.": [
+"If the light does not show the effect, start it again. If it stays frozen, unplug it for ten seconds.",
+"Zeigt die Lampe den Effekt nicht, starten Sie ihn erneut. Bleibt sie stehen, ziehen Sie für zehn Sekunden den Stecker.",
+"Si la lámpara no muestra el efecto, vuelve a lanzarlo. Si sigue bloqueada, desenchúfala diez segundos."
+],
+"Si la lampe ne bouge plus, éteignez-la d'ici, attendez dix secondes, puis relancez l'effet.": [
+"If the light no longer moves, turn it off from here, wait ten seconds, then start the effect again.",
+"Bewegt sich nichts mehr, schalten Sie die Lampe hier aus, warten Sie zehn Sekunden und starten Sie den Effekt erneut.",
+"Si la lámpara ya no se mueve, apágala desde aquí, espera diez segundos y vuelve a lanzar el efecto."
+],
+"Si le ruban reste noir ou si seul un bout s'anime, changez le nombre de segments dans les réglages de la lampe. Essayez d'abord un nombre plus petit.": [
+"If the strip stays dark or only one end moves, change the number of segments in the light’s settings. Try a smaller number first.",
+"Bleibt das Band dunkel oder bewegt sich nur ein Ende, ändern Sie die Zahl der Segmente in den Einstellungen der Lampe. Versuchen Sie zuerst eine kleinere Zahl.",
+"Si la tira queda apagada o solo se anima un extremo, cambia el número de segmentos en los ajustes de la lámpara. Prueba primero un número menor."
+],
+"Son signal Wi-Fi est correct : {0} dBm.": [
+"Its Wi-Fi signal is fine: {0} dBm.",
+"Ihr WLAN-Signal ist gut genug: {0} dBm.",
+"Su señal wifi es correcta: {0} dBm."
+],
+"Son signal Wi-Fi est faible : {0} dBm.": [
+"Its Wi-Fi signal is weak: {0} dBm.",
+"Ihr WLAN-Signal ist schwach: {0} dBm.",
+"Su señal wifi es débil: {0} dBm."
+],
+"Sur la page de la guirlande, cliquez sur « Effacer et charger », ou supprimez des effets dans l'appli Twinkly.": [
+"On the page of these lights, click “Erase and load”, or delete effects in the Twinkly app.",
+"Klicken Sie auf der Seite der Lichterkette auf „Löschen und laden“ oder löschen Sie Effekte in der Twinkly-App.",
+"En la página de la guirnalda, haz clic en «Borrar y cargar» o elimina efectos en la aplicación Twinkly."
+],
+"Tout fonctionne.": [
+"Everything works.",
+"Alles funktioniert.",
+"Todo funciona."
+],
+"Un appareil de cette marque attend d'être associé.": [
+"A device of this brand is waiting to be paired.",
+"Ein Gerät dieser Marke wartet auf die Kopplung.",
+"Un aparato de esta marca espera ser vinculado."
+],
+"Un appareil répond à son adresse, mais pas aux commandes de Lumignon.": [
+"A device responds at its address, but not to Lumignon’s commands.",
+"An ihrer Adresse antwortet ein Gerät, aber nicht auf Befehle von Lumignon.",
+"Un aparato responde en su dirección, pero no a las órdenes de Lumignon."
+],
+"Un autre programme parle déjà aux lampes Govee.": [
+"Another program is already talking to the Govee lights.",
+"Ein anderes Programm spricht bereits mit den Govee-Lampen.",
+"Otro programa ya se comunica con las lámparas Govee."
+],
+"Une autre application a repris la lampe.": [
+"Another app has taken over the light.",
+"Eine andere App hat die Lampe übernommen.",
+"Otra aplicación ha tomado el control de la lámpara."
+],
+"Une autre application la pilote : elle n'accepte qu'une application à la fois.": [
+"Another app is controlling them: they accept only one app at a time.",
+"Eine andere App steuert sie: Sie akzeptiert nur eine App gleichzeitig.",
+"Otra aplicación la controla: solo acepta una aplicación a la vez."
+],
+"Une recherche l'a retrouvée à une autre adresse.": [
+"A search found it at another address.",
+"Eine Suche hat sie an einer anderen Adresse gefunden.",
+"Una búsqueda la ha encontrado en otra dirección."
+],
+"Une recherche sur tout le réseau ne l'a pas retrouvée.": [
+"A search of the whole network did not find it.",
+"Eine Suche im ganzen Netzwerk hat sie nicht gefunden.",
+"Una búsqueda en toda la red no la ha encontrado."
+],
+"Vérifiez l'interrupteur mural : il doit rester allumé. Sinon, rapprochez la lampe, ou placez une autre lampe ou prise IKEA entre les deux.": [
+"Check the wall switch: it must stay on. Otherwise, move the light closer, or place another IKEA light or plug in between.",
+"Prüfen Sie den Wandschalter: Er muss eingeschaltet bleiben. Sonst stellen Sie die Lampe näher oder setzen eine weitere IKEA-Lampe oder -Steckdose dazwischen.",
+"Comprueba el interruptor de la pared: debe quedar encendido. Si no, acerca la lámpara o coloca otra lámpara o enchufe IKEA entre las dos."
+],
+"Vérifiez la prise et l'interrupteur. Débranchez-la dix secondes, rebranchez-la et attendez une minute. Si l'appli de la marque ne la voit pas non plus, il faut la relier de nouveau au Wi-Fi.": [
+"Check the plug and the switch. Unplug it for ten seconds, plug it back in and wait a minute. If the brand’s app does not see it either, it must be connected to the Wi-Fi again.",
+"Prüfen Sie Stecker und Schalter. Ziehen Sie für zehn Sekunden den Stecker, stecken Sie ihn wieder ein und warten Sie eine Minute. Sieht auch die App der Marke sie nicht, muss sie neu mit dem WLAN verbunden werden.",
+"Comprueba el enchufe y el interruptor. Desenchúfala diez segundos, vuelve a enchufarla y espera un minuto. Si la aplicación de la marca tampoco la ve, hay que conectarla de nuevo al wifi."
+],
+"Vérifiez qu'elle est branchée, et qu'elle marche dans l'appli de sa marque, sur le même Wi-Fi que les autres.": [
+"Check that it is plugged in, and that it works in its brand’s app, on the same Wi-Fi as the others.",
+"Prüfen Sie, ob sie eingesteckt ist und in der App ihrer Marke im selben WLAN wie die anderen funktioniert.",
+"Comprueba que está enchufada y que funciona en la aplicación de su marca, en el mismo wifi que las demás."
+],
+"Vérifiez qu'elle est toujours dans l'appli IKEA Home smart. Si elle y a été ajoutée de nouveau, relancez une recherche.": [
+"Check that it is still in the IKEA Home smart app. If it was added there again, run a new search.",
+"Prüfen Sie, ob sie noch in der App IKEA Home smart ist. Wurde sie dort neu hinzugefügt, starten Sie eine neue Suche.",
+"Comprueba que sigue en la aplicación IKEA Home smart. Si se añadió de nuevo, lanza otra búsqueda."
+],
+"Vérifiez que l'appli de la marque la voit, que le PC et la lampe sont sur la même box et hors du Wi-Fi invité, et que Windows autorise Lumignon sur les réseaux privés.": [
+"Check that the brand’s app sees it, that the PC and the light are on the same router and not on guest Wi-Fi, and that Windows allows Lumignon on private networks.",
+"Prüfen Sie, ob die App der Marke sie sieht, ob PC und Lampe am selben Router und nicht im Gäste-WLAN sind und ob Windows Lumignon in privaten Netzwerken zulässt.",
+"Comprueba que la aplicación de la marca la ve, que el PC y la lámpara están en el mismo router y fuera del wifi de invitados, y que Windows permite Lumignon en redes privadas."
+],
+"Vérifiez son câble et son voyant, attendez une minute, puis recommencez.": [
+"Check its cable and light, wait a minute, then check again.",
+"Prüfen Sie Kabel und Kontrollleuchte, warten Sie eine Minute und prüfen Sie erneut.",
+"Comprueba su cable y su luz, espera un minuto y vuelve a comprobar."
+],
+"Confort et dépannage": [
+"Comfort and help",
+"Komfort und Hilfe",
+"Confort y ayuda"
 ]
 }

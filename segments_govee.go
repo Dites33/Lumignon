@@ -176,9 +176,16 @@ func regrouper(p []px, k int) []px {
 // saison savent se réduire à un seul point : leurs couleurs passent l'une après l'autre au lieu de se mélanger en gris.
 func formeUnie(e *effet, inverser bool) forme {
 	if !e.nouveau() {
-		return nouvelleForme("guirlande", make([]coord, pointsUni), "linear", inverser, false)
+		return formePoints(inverser)
 	}
 	f := nouvelleForme("guirlande", make([]coord, 1), "linear", inverser, false)
-	f.leds[0].h = 0.5
+	f.leds[0].h, f.uni = 0.5, true
+	return f
+}
+
+// formePoints : des points calculés puis moyennés, pour une lampe d'une seule couleur.
+func formePoints(inverser bool) forme {
+	f := nouvelleForme("guirlande", make([]coord, pointsUni), "linear", inverser, false)
+	f.uni = true
 	return f
 }

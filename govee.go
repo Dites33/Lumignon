@@ -293,11 +293,10 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 	g.teinte.Store(int32(a.Teinte))
 	seg := a.Segments
 	texte := p.texte
-	n := seg
-	if n < 1 {
-		n = pointsUni
+	f := formePoints(a.Inverser)
+	if seg > 0 {
+		f = nouvelleForme("guirlande", make([]coord, seg), "linear", a.Inverser, false)
 	}
-	f := nouvelleForme("guirlande", make([]coord, n), "linear", a.Inverser, false)
 	if p.musique {
 		return func() error { return g.lancerMusique(a, f, seg, p.source) }, nil
 	}
@@ -363,7 +362,8 @@ func derouler(a *Appareil, p piste, texte string, cadence int, stop chan struct{
 		vit, sat := a.rendu(p.effets[k])
 		mu.Unlock()
 		f, montrer := preparer(p.effets[k])
-		an := animationReglee(p.effets[k], f, texte, cadence, vit)
+		doux := modeDoux.Load()
+		an := animationDouce(p.effets[k], f, texte, cadence, vit, doux)
 		debut := time.Now()
 		depart := p.depart
 		if depart.IsZero() {
@@ -374,6 +374,9 @@ func derouler(a *Appareil, p piste, texte string, cadence int, stop chan struct{
 			case <-stop:
 				return true
 			case <-tic.C:
+			}
+			if x := modeDoux.Load(); x != doux { // réglage changé pendant l'effet
+				doux, an = x, animationDouce(p.effets[k], f, texte, cadence, vit, x)
 			}
 			if p.effets[k].cle() == "decompte" { // calé sur l'horloge : une image perdue ne décale pas minuit
 				an.i = min(max(int(horloge().Sub(depart).Seconds()*float64(cadence)), 0), an.nb-1)

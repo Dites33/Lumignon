@@ -758,7 +758,7 @@ func TestLangues(t *testing.T) {
 	}
 	// Messages du moteur
 	fichiers, _ := filepath.Glob("*.go")
-	msg := regexp.MustCompile(`(?:errors\.New|fmt\.Errorf|etape|return [45]\d\d,|refuser\(w, \d+,)\(? ?("(?:[^"\\]|\\.)*")( \+)?`)
+	msg := regexp.MustCompile(`(?:errors\.New|\bdit|fmt\.Errorf|etape|return [45]\d\d,|refuser\(w, \d+,)\(? ?("(?:[^"\\]|\\.)*")( \+)?`)
 	for _, f := range fichiers {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
@@ -771,8 +771,13 @@ func TestLangues(t *testing.T) {
 			}
 			for i := 0; strings.Contains(s, "%"); i++ {
 				j := strings.Index(s, "%")
+				if s[j+1] == '%' { // un vrai signe pour cent
+					s, i = s[:j]+"\x00"+s[j+2:], i-1
+					continue
+				}
 				s = s[:j] + "{" + strconv.Itoa(i) + "}" + s[j+2:]
 			}
+			s = strings.ReplaceAll(s, "\x00", "%")
 			if x[2] != "" {
 				ok := false
 				for k := range m {

@@ -184,3 +184,11 @@ html[data-sombre=""] #decor i{background:#9db4d8}
 .reglettes .reglette>span:first-child{width:62px}.reglettes .reglette input{flex:1}
 .teinte{position:relative;display:inline-block}.teinte button{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--panneau);border:1px solid var(--bord);font-size:13px;line-height:1}
 .licences{max-height:56vh;overflow:auto;margin:14px 0;font-size:12.5px;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+.eclats:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;color:#ffd38a;font-size:14px}
+
+/* Docteur */
+.constats{list-style:none;padding:0;margin:8px 0 0;max-height:38vh;overflow:auto}
+.constats li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14.5px}
+.constats span{color:var(--accent2);line-height:0;flex:none}.constats .attention span{color:var(--accent)}.constats .probleme span{color:var(--alerte)}
+.champ[hidden]{display:none}
+.atelier .btn{color:var(--texte)}

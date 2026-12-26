@@ -22,6 +22,7 @@ type reponseWiz struct {
 		State   bool   `json:"state"`
 		Dimming int    `json:"dimming"`
 		Success bool   `json:"success"`
+		RSSI    int    `json:"rssi"` // signal Wi-Fi, en dBm
 	} `json:"result"`
 	Error json.RawMessage `json:"error"`
 }

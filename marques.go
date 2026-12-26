@@ -86,17 +86,7 @@ func nouvelleDirecte(a *Appareil) *directe {
 }
 
 func (d *directe) joue() bool {
-	d.direct.mu.Lock()
-	defer d.direct.mu.Unlock()
-	if d.direct.stop == nil {
-		return false
-	}
-	select {
-	case <-d.direct.fini:
-		return false
-	default:
-		return true
-	}
+	return !d.direct.libre()
 }
 
 func (d *directe) regler(v int) error {
@@ -254,7 +244,7 @@ func (d *directe) lancerMusique(a *Appareil, z zones, source string) error {
 	var fo forme
 	var index []int
 	if z.n < 2 {
-		genre, fo = "guirlande", nouvelleForme("guirlande", make([]coord, pointsUni), "linear", false, false)
+		genre, fo = "guirlande", formePoints(false)
 	} else {
 		fo, index = z.forme(genre, inverser, miroir)
 	}
