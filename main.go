@@ -218,11 +218,14 @@ func routes() http.Handler {
 	})
 	m.HandleFunc("GET /api/etat", func(w http.ResponseWriter, r *http.Request) { repondre(w, etatComplet()) })
 	m.HandleFunc("GET /api/catalogue", func(w http.ResponseWriter, r *http.Request) {
-		ac := map[string]map[string]string{}
+		ac, nv := map[string]map[string]string{}, []string{}
 		for i := range effets {
 			ac[effets[i].ID] = ligneAccordee(effets[i].ID)
+			if effets[i].nouveau() {
+				nv = append(nv, effets[i].ID)
+			}
 		}
-		repondre(w, map[string]any{"effets": effets, "genres": genres, "categories": categories, "accords": ac, "segments": segmentsGovee, "version": version, "go": runtime.Version(), "claudeCode": claudeCode})
+		repondre(w, map[string]any{"effets": effets, "genres": genres, "categories": categories, "accords": ac, "segments": segmentsConnus(), "produits": produits, "nouveaux": nv, "version": version, "go": runtime.Version(), "claudeCode": claudeCode})
 	})
 	m.HandleFunc("GET /api/apercu", func(w http.ResponseWriter, r *http.Request) {
 		if len([]rune(r.URL.Query().Get("texte"))) > 80 {

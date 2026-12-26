@@ -89,7 +89,7 @@ func TestIdentiqueAuPHP(t *testing.T) {
 		}
 		for i := range effets {
 			e := &effets[i]
-			if e.Genre != g.go_ || e.cle() == "decompte" { // propre à Lumignon
+			if e.Genre != g.go_ || e.cle() == "decompte" || e.nouveau() { // propre à Lumignon
 				continue
 			}
 			d := t.TempDir()
@@ -738,7 +738,8 @@ func TestLangues(t *testing.T) {
 	tel, _ := os.ReadFile("ui/telephone.js")
 	lec, _ := os.ReadFile("ui/lecteur.js")
 	cre, _ := os.ReadFile("ui/createur.js")
-	js = append(append(append(js, tel...), lec...), cre...)
+	pro, _ := os.ReadFile("ui/produits.js")
+	js = append(append(append(append(js, tel...), lec...), cre...), pro...)
 	for _, x := range regexp.MustCompile(`\['[a-z]+', '([A-Z][^']+)'\]`).FindAllStringSubmatch(string(cre), -1) { // noms des motifs
 		verifier(x[1], "createur.js")
 	}

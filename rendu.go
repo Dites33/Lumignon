@@ -33,9 +33,16 @@ type state struct {
 // Les fils d'un rideau Twinkly sont à 15 cm l'un de l'autre, les LED d'un fil à 10 cm.
 const ecartFils = 1.5
 
+// matrice reconnaît les panneaux Matrix de Twinkly : 24 fils de 20 ou 10 fils de 50.
+func matrice(leds int) bool { return leds == 480 || leds == 500 }
+
 // proportions donne la largeur et la hauteur réelles d'un rideau, le plus petit côté valant 1.
 func proportions(C, R int) (float64, float64) {
-	l, h := ecartFils*float64(max(1, C-1)), float64(max(1, R-1))
+	e := ecartFils
+	if matrice(C * R) {
+		e = 1 // les LED d'un panneau Matrix sont à 5 cm dans les deux sens
+	}
+	l, h := e*float64(max(1, C-1)), float64(max(1, R-1))
 	return l / math.Min(l, h), h / math.Min(l, h)
 }
 
@@ -240,8 +247,14 @@ func nouvelleForme(genre string, coords []coord, source string, inverser, miroir
 }
 
 // rideauSuppose : la grille des rideaux vendus par Twinkly, quand les positions sont inconnues.
-// 210 LED : 10 fils de 21 ; 400 LED : 20 fils de 20.
+// 210 LED : 10 fils de 21 ; 400 LED : 20 fils de 20 ; panneaux Matrix : 24 fils de 20 ou 10 fils de 50.
 func rideauSuppose(n int) []coord {
+	switch n {
+	case 480:
+		return rideauSimule(24, 20)
+	case 500:
+		return rideauSimule(10, 50)
+	}
 	if n >= 42 && n%21 == 0 && n%20 != 0 {
 		return rideauSimule(n/21, 21)
 	}

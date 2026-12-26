@@ -8,6 +8,7 @@ package main
 
 import (
 	"encoding/base64"
+	"maps"
 	"slices"
 	"time"
 )
@@ -20,6 +21,23 @@ var segmentsGovee = map[string]int{"H16C0": 7, "H6056": 12, "H608B": 15, "H610A"
 
 // sansRazer : modèles que Govee déclare sans « razer ». Ils ignorent ce flux sans le dire.
 var sansRazer = map[string]bool{"H618A": true}
+
+// segmentsConseilles : nombres de govee-local-api, qui colore ces modèles par masque. Proposés dans les réglages de la
+// lampe et sur l'écran des produits, jamais appliqués d'office : aucun n'a été vu par nous.
+var segmentsConseilles = map[string]int{"H6046": 10, "H6047": 10, "H6048": 15, "H6069": 15, "H6076": 7, "H60A1": 13, "H60A4": 11, "H60B2": 3,
+	"H60C1": 3, "H619C": 10, "H619E": 10, "H61B3": 15, "H61B5": 15, "H61B8": 15, "H61F5": 10, "H61F6": 15, "H6640": 14, "H6641": 14, "H7025": 15,
+	"H7026": 15, "H702A": 15, "H7039": 15, "H705D": 9, "H705E": 15, "H7076": 15, "H7093": 2, "H70A1": 15, "H70C4": 10, "H70C5": 10, "H70C7": 10,
+	"H70D1": 10, "H70D2": 10}
+
+// segmentsConnus réunit les nombres appliqués d'office et ceux seulement conseillés.
+func segmentsConnus() map[string]int {
+	l := maps.Clone(segmentsConseilles)
+	maps.Copy(l, segmentsGovee)
+	return l
+}
+
+// parMasque : modèles à colorer par masque plutôt que par le flux « razer ».
+func parMasque(modele string) bool { return sansRazer[modele] || segmentsConseilles[modele] > 0 }
 
 // armementGovee : la lampe ignore les couleurs qui suivent de trop près l'ouverture du flux.
 var armementGovee = 400 * time.Millisecond
@@ -152,4 +170,15 @@ func regrouper(p []px, k int) []px {
 		}
 	}
 	return out
+}
+
+// formeUnie donne la forme à calculer pour une lampe qui n'a qu'une couleur à la fois. Les effets de fête et de
+// saison savent se réduire à un seul point : leurs couleurs passent l'une après l'autre au lieu de se mélanger en gris.
+func formeUnie(e *effet, inverser bool) forme {
+	if !e.nouveau() {
+		return nouvelleForme("guirlande", make([]coord, pointsUni), "linear", inverser, false)
+	}
+	f := nouvelleForme("guirlande", make([]coord, 1), "linear", inverser, false)
+	f.leds[0].h = 0.5
+	return f
 }
