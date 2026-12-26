@@ -6,12 +6,16 @@ import (
 	"strconv"
 )
 
-// Un contenu « couleur » est une couleur (#rrggbb) ou un blanc réglable (k2700, en kelvins).
+// Un contenu « couleur » est une couleur (#rrggbb), un blanc réglable (k2700, en kelvins) ou « soleil ».
 var blancs = regexp.MustCompile(`^k\d{4}$`)
 
 const blancMin, blancMax = 2000, 6500
 
+// kelvins : 0 si ce n'est pas un blanc. « soleil » donne celui du moment.
 func kelvins(s string) int {
+	if s == blancSoleil {
+		return max(blancMin, int(kelvinsSoleil.Load()))
+	}
 	if !blancs.MatchString(s) {
 		return 0
 	}

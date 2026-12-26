@@ -338,16 +338,46 @@ func tramesDirect(jeton []byte, image []byte) (out [][]byte) {
 }
 
 // lancerMusique passe la guirlande en temps réel. a.op est tenu.
-func (d *twinkly) lancerMusique(a *Appareil, f forme, source string) (err error) {
-	if err = ouvrirSource(source); err != nil {
+func (d *twinkly) lancerMusique(a *Appareil, f forme, source string) error {
+	if err := ouvrirSource(source); err != nil {
 		return err
 	}
-	defer func() {
-		if err != nil {
-			fermerSource(source)
+	genre := a.Genre
+	err := d.enDirect(a, func(stop chan struct{}, montrer func([]px) bool) {
+		defer fermerSource(source)
+		if suivreMusique(source, genre, f, cadenceMusique, stop, montrer) {
+			go finirMusique(a)
 		}
-	}()
-	if err = d.appel("POST", "led/mode", map[string]string{"mode": "rt"}, nil); err != nil {
+	})
+	if err != nil {
+		fermerSource(source)
+	}
+	return err
+}
+
+const cadenceDirect = 10 // images par seconde d'un compteur
+
+// lancerDirect joue un effet qui suit l'horloge. a.op est tenu.
+func (d *twinkly) lancerDirect(a *Appareil, p piste, f forme) error {
+	return d.enDirect(a, func(stop chan struct{}, montrer func([]px) bool) {
+		derouler(a, p, p.texte, cadenceDirect, stop, func(e *effet) (forme, func([]px, float64) bool) {
+			return f, func(pix []px, sat float64) bool {
+				for i := range pix {
+					if e.recette != "" { // comme dans filmRegle
+						pix[i] = versLED(pix[i])
+					}
+					pix[i] = saturer(pix[i], sat)
+				}
+				return montrer(pix)
+			}
+		})
+	})
+}
+
+// enDirect ouvre le mode temps réel, puis confie à jouer de quoi montrer ses images. montrer renvoie faux quand la
+// guirlande a été éteinte ou reprise ailleurs. a.op est tenu.
+func (d *twinkly) enDirect(a *Appareil, jouer func(stop chan struct{}, montrer func([]px) bool)) error {
+	if err := d.appel("POST", "led/mode", map[string]string{"mode": "rt"}, nil); err != nil {
 		return err
 	}
 	jeton, err := base64.StdEncoding.DecodeString(d.jeton)
@@ -362,12 +392,11 @@ func (d *twinkly) lancerMusique(a *Appareil, f forme, source string) (err error)
 	if err != nil {
 		return errAbsente
 	}
-	genre, rgbw := a.Genre, d.rgbw
+	rgbw := d.rgbw
 	d.direct.demarrer(func(stop chan struct{}) {
-		defer fermerSource(source)
 		defer conn.Close()
 		controle := time.Now()
-		if suivreMusique(source, genre, f, cadenceMusique, stop, func(p []px) bool {
+		jouer(stop, func(p []px) bool {
 			img := make([]byte, 0, len(p)*4)
 			for _, q := range p {
 				if rgbw {
@@ -396,9 +425,7 @@ func (d *twinkly) lancerMusique(a *Appareil, f forme, source string) (err error)
 				jeton = j // la session a pu être renouvelée
 			}
 			return true
-		}) {
-			go finirMusique(a)
-		}
+		})
 	})
 	return nil
 }

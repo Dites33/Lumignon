@@ -265,6 +265,11 @@ func (g *govee) arreter() {
 	}
 }
 
+func (g *govee) blanc(k int) error {
+	c := octets(blanc(k))
+	return g.envoyer("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": k})
+}
+
 func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 	avant, ok := g.etat()
 	if !ok && g.arme.Load() {
@@ -275,10 +280,9 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 		return nil, err
 	}
 	if k := kelvins(p.couleur); k > 0 { // la lampe a son propre réglage de blanc
-		c := octets(blanc(k))
 		return func() error {
 			g.arreter()
-			return g.envoyer("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": k})
+			return g.blanc(k)
 		}, nil
 	}
 	if p.couleur != "" {

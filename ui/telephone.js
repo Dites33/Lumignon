@@ -4,7 +4,10 @@ let E = null, F = [], MOTS = {}, occupe = 0;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const langue = () => E?.langue || (['fr', 'en', 'de', 'es'].find(l => navigator.language.startsWith(l)) || 'en');
-const tr = s => MOTS[s]?.[['en', 'de', 'es'].indexOf(langue())] ?? s;
+function tr(s, ...v) { // comme dans app.js : tr('texte') ou tr`texte ${valeur}`
+  const k = typeof s === 'string' ? s : s.reduce((a, x, i) => a + (i ? `{${i - 1}}` : '') + x, '');
+  return (MOTS[k]?.[['en', 'de', 'es'].indexOf(langue())] ?? k).replace(/\{(\d)\}/g, (x, i) => v[i] ?? x);
+}
 function avis(t) { const d = document.createElement('div'); d.textContent = t; $('#avis').append(d); setTimeout(() => d.remove(), 4000); }
 
 async function api(route, corps) {
@@ -30,7 +33,7 @@ function associer() {
   };
 }
 
-const effet = id => F.find(e => e.ID === id);
+const effet = id => F.find(e => e.ID === id.replace(/[@=].*$/, '')); // un compteur porte son réglage
 const nomEffet = e => e.ID.includes('/perso-') ? e.Nom : tr(e.Nom); // les noms choisis par l'utilisateur ne se traduisent pas
 const nomPl = p => ['noel', 'doux', 'waouh', 'voyage'].includes(p.id) ? tr(p.nom) : p.nom;
 function etat(a) {
@@ -39,7 +42,7 @@ function etat(a) {
   if (!a.enLigne) return tr('Hors ligne');
   if (!a.allume) return tr('Éteinte');
   const p = a.joue.type === 'playlist' && E.playlists.find(p => p.id === a.joue.id);
-  return p ? nomPl(p) : a.joue.type === 'couleur' ? (a.joue.id[0] === 'k' ? tr`Blanc ${+a.joue.id.slice(1)} K` : tr('Couleur unie')) : a.joue.type === 'musique' ? tr('Musique') : effet(a.joue.id)?.Genre === a.genre ? nomEffet(effet(a.joue.id)) : tr('Allumée');
+  return p ? nomPl(p) : a.joue.type === 'inventaire' ? tr('Inventaire') : a.joue.type === 'couleur' ? (a.joue.id === 'soleil' ? tr('Blanc qui suit le soleil') : a.joue.id[0] === 'k' ? tr`Blanc ${+a.joue.id.slice(1)} K` : tr('Couleur unie')) : a.joue.type === 'musique' ? tr('Musique') : effet(a.joue.id)?.Genre === a.genre ? nomEffet(effet(a.joue.id)) : tr('Allumée');
 }
 function choix(id, genre, nom) {
   const pl = E.playlists.filter(p => genre ? p.genres.includes(genre) : p.genres.length), l = genre ? F.filter(e => e.Genre === genre) : [];

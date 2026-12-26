@@ -161,6 +161,9 @@ func animationDouce(e *effet, f forme, texte string, fps int, vit float64, doux 
 		fps = e.FPS
 	}
 	r := reglageDoux{vit: 1}
+	if e.direct() { // il suit l'horloge : ni ralenti, ni mesuré d'avance
+		r.lisser, doux = doux, false
+	}
 	if doux {
 		r = calmer(e, f, texte, vit)
 	}
@@ -240,7 +243,7 @@ func rejouer() {
 	mu.Lock()
 	clear(precharges)
 	for _, a := range cfg.Appareils {
-		if a.Marque == "twinkly" && a.EnLigne && a.Allume && a.Etape == "" && a.LumiereARendre == 0 && a.Joue != contenuDecompte &&
+		if a.Marque == "twinkly" && a.EnLigne && a.Allume && a.Etape == "" && a.LumiereARendre == 0 && a.Joue != contenuDecompte && !effetDirect(a.Joue) &&
 			(a.Joue.Type == "effet" || a.Joue.Type == "playlist") {
 			l = append(l, cible{a: a, contenu: a.Joue, texte: a.texteJoue, date: true, programme: true}) // « Reprendre » ne change pas
 		}

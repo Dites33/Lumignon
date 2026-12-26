@@ -16,6 +16,8 @@ import (
 
 const (
 	coteImage  = 32 // assez pour un rideau
+	dessinMax  = coteImage * coteImage
+	longMax    = 250 // un dessin en ligne, pour une guirlande
 	maxDessins = 60
 )
 
@@ -36,7 +38,7 @@ var (
 func dossierImages() string { return filepath.Join(dossier, "images") }
 
 func (m *Image) valide() bool {
-	return m.L >= 1 && m.L <= coteImage && m.H >= 1 && m.H <= coteImage && m.N >= 1 && m.N <= maxDessins && len(m.Points) == m.L*m.H*m.N*4
+	return m.L >= 1 && m.L <= longMax && m.H >= 1 && m.H <= longMax && m.L*m.H <= dessinMax && m.N >= 1 && m.N <= maxDessins && len(m.Points) == m.L*m.H*m.N*4
 }
 
 // garderImage enregistre une image et renvoie son identifiant, tiré de son contenu.

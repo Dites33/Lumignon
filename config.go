@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const version = "1.4.1"
+const version = "1.5.0"
 
 // empreinte distingue deux fichiers qui portent le même numéro de version.
 var empreinte = sync.OnceValue(func() string {
@@ -49,6 +49,9 @@ type Config struct {
 	ArrierePlan   bool                `json:"arrierePlan"`
 	DemarrageAuto bool                `json:"demarrageAuto"`
 	Applique      map[string]applique `json:"applique"`
+	Declencheurs  []Declencheur       `json:"declencheurs"`          // boutons et capteurs IKEA
+	SoleilChaud   int                 `json:"soleilChaud,omitempty"` // bornes du blanc qui suit le soleil, en kelvins
+	SoleilFroid   int                 `json:"soleilFroid,omitempty"`
 	RetardSon     int                 `json:"retardSon"` // ms, lumières retardées pour tomber avec le son
 	ModeDoux      bool                `json:"modeDoux"`  // réduire les éclats
 	Telephone     bool                `json:"telephone"` // accès depuis un téléphone du réseau local
@@ -168,6 +171,7 @@ func charger() {
 	}
 	modeDoux.Store(c.ModeDoux)
 	cfg = c
+	calculerBlanc(time.Now())
 }
 
 // enregistrer écrit la configuration ; mu doit être tenu.

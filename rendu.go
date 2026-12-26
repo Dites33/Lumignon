@@ -252,16 +252,21 @@ func nouvelleForme(genre string, coords []coord, source string, inverser, miroir
 // rideauSuppose : la grille des rideaux vendus par Twinkly, quand les positions sont inconnues.
 // 210 LED : 10 fils de 21 ; 400 LED : 20 fils de 20 ; panneaux Matrix : 24 fils de 20 ou 10 fils de 50.
 func rideauSuppose(n int) []coord {
-	switch n {
-	case 480:
-		return rideauSimule(24, 20)
-	case 500:
-		return rideauSimule(10, 50)
+	C, R := grilleSupposee(n)
+	return rideauSimule(C, R)[:n]
+}
+
+// grilleSupposee : les fils et les LED par fil d'un rideau de n LED.
+func grilleSupposee(n int) (C, R int) {
+	switch {
+	case n == 480:
+		return 24, 20
+	case n == 500:
+		return 10, 50
+	case n >= 42 && n%21 == 0 && n%20 != 0:
+		return n / 21, 21
 	}
-	if n >= 42 && n%21 == 0 && n%20 != 0 {
-		return rideauSimule(n/21, 21)
-	}
-	return rideauSimule(20, max(2, (n+19)/20))[:n]
+	return 20, max(2, (n+19)/20)
 }
 
 // rideauSimule : C fils de R LED, câblés en serpentin.

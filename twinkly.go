@@ -423,6 +423,10 @@ func voulirFilm(e *effet, texte string) filmVoulu {
 	return filmVoulu{e, texte}
 }
 
+func (d *twinkly) couleur(c [3]byte) error {
+	return d.appel("POST", "led/color", map[string]int{"red": int(c[0]), "green": int(c[1]), "blue": int(c[2])}, nil)
+}
+
 // preparer met les effets dans la guirlande et renvoie la fonction qui les lance.
 // La réserve est chargée sans être lancée, pour qu'une date puisse démarrer à la seconde.
 func (d *twinkly) preparer(a *Appareil, p piste, reserve []piste, o prep) (func() error, error) {
@@ -432,7 +436,7 @@ func (d *twinkly) preparer(a *Appareil, p piste, reserve []piste, o prep) (func(
 			c = octets(versLED(blanc(k)))
 		}
 		return func() error {
-			if err := d.appel("POST", "led/color", map[string]int{"red": int(c[0]), "green": int(c[1]), "blue": int(c[2])}, nil); err != nil {
+			if err := d.couleur(c); err != nil {
 				return err
 			}
 			return d.appel("POST", "led/mode", map[string]string{"mode": "color"}, nil)
@@ -445,6 +449,9 @@ func (d *twinkly) preparer(a *Appareil, p piste, reserve []piste, o prep) (func(
 	f := nouvelleForme(a.Genre, d.coords, d.source, a.Inverser, a.Miroir)
 	if p.musique {
 		return func() error { return d.lancerMusique(a, f, p.source) }, nil
+	}
+	if len(p.effets) > 0 && p.effets[0].direct() {
+		return func() error { return d.lancerDirect(a, p, f) }, nil
 	}
 	m, err := d.films()
 	if err != nil {

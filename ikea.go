@@ -161,13 +161,19 @@ func nouveauBoitierIkea(cle string) *boitierIkea {
 	b.client = &http.Client{Timeout: 5 * time.Second, CheckRedirect: sansRedirection, Transport: &http.Transport{
 		DialContext:         (&net.Dialer{Timeout: 3 * time.Second}).DialContext,
 		TLSHandshakeTimeout: 4 * time.Second,
-		// Le nom du certificat ne correspond pas à l'adresse : la vérification se fait dans verifier.
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true, VerifyConnection: b.verifier},
-		MaxConnsPerHost: 4,
-		IdleConnTimeout: 3 * time.Second, // le boîtier ferme les connexions inactives après 5 s environ
+		TLSClientConfig:     configTLSIkea(b),
+		MaxConnsPerHost:     4,
+		IdleConnTimeout:     3 * time.Second, // le boîtier ferme les connexions inactives après 5 s environ
 	}}
 	return b
 }
+
+// configTLSIkea : le nom du certificat ne correspond pas à l'adresse, la vérification se fait dans verifier.
+func configTLSIkea(b *boitierIkea) *tls.Config {
+	return &tls.Config{InsecureSkipVerify: true, VerifyConnection: b.verifier}
+}
+
+func hoteIkea(ip string) string { return net.JoinHostPort(ip, strconv.Itoa(portIkea)) }
 
 func boitierDe(cle string) *boitierIkea {
 	boitiersIkeaMu.Lock()
@@ -204,7 +210,7 @@ func patienter(d time.Duration, stop chan struct{}) bool {
 }
 
 func (b *boitierIkea) envoyer(methode, ip, chemin, genre string, corps []byte, out any) (int, error) {
-	req, err := http.NewRequest(methode, "https://"+net.JoinHostPort(ip, strconv.Itoa(portIkea))+"/v1/"+chemin, bytes.NewReader(corps))
+	req, err := http.NewRequest(methode, "https://"+hoteIkea(ip)+"/v1/"+chemin, bytes.NewReader(corps))
 	if err != nil {
 		return 0, err
 	}

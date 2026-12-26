@@ -147,13 +147,7 @@ func (d *directe) preparer(a *Appareil, p piste) (func() error, error) {
 		}
 		return func() error {
 			d.direct.arreter()
-			if err := d.lampe.fixe(c, k); err != errFlux {
-				return err
-			}
-			q := px{float64(c[0]), float64(c[1]), float64(c[2])}
-			return d.lancer(a, func(f flux, stop chan struct{}) bool {
-				return d.tenir(vide(max(1, z.n), q), f, stop)
-			})
+			return d.poserCouleur(a, z, c, k)
 		}, nil
 	}
 	if p.musique {
@@ -162,6 +156,17 @@ func (d *directe) preparer(a *Appareil, p piste) (func() error, error) {
 	return func() error {
 		return d.lancer(a, func(f flux, stop chan struct{}) bool { return d.animer(a, p, z, f, stop) })
 	}, nil
+}
+
+// poserCouleur affiche une couleur unie, par le flux si la lampe ne sait pas la garder.
+func (d *directe) poserCouleur(a *Appareil, z zones, c [3]byte, k int) error {
+	if err := d.lampe.fixe(c, k); err != errFlux {
+		return err
+	}
+	q := px{float64(c[0]), float64(c[1]), float64(c[2])}
+	return d.lancer(a, func(f flux, stop chan struct{}) bool {
+		return d.tenir(vide(max(1, z.n), q), f, stop)
+	})
 }
 
 // lancer ouvre le flux puis anime. jouer renvoie faux si la lampe a été éteinte ou reprise ailleurs.

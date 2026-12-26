@@ -1,6 +1,6 @@
 'use strict';
 // --- Créateur d'effets : des motifs en couches, dessinés par le moteur comme les autres effets ---
-const MOTIFS = [['uni', 'Couleur qui change'], ['degrade', 'Dégradé'], ['bandes', 'Bandes'], ['vague', 'Vague'], ['comete', 'Comètes'], ['spirale', 'Spirale'], ['anneaux', 'Anneaux'], ['scintille', 'Scintillement'], ['flamme', 'Flammes'], ['plasma', 'Plasma'], ['pluie', 'Pluie'], ['image', 'Image ou GIF'], ['texte', 'Texte']];
+const MOTIFS = [['uni', 'Couleur qui change'], ['degrade', 'Dégradé'], ['bandes', 'Bandes'], ['vague', 'Vague'], ['comete', 'Comètes'], ['spirale', 'Spirale'], ['anneaux', 'Anneaux'], ['scintille', 'Scintillement'], ['flamme', 'Flammes'], ['plasma', 'Plasma'], ['pluie', 'Pluie'], ['image', 'Image ou GIF'], ['texte', 'Texte'], ['compteur', 'Heure ou compteur']];
 const SENS = [['haut', 'Vers le haut'], ['bas', 'Vers le bas'], ['droite', 'Vers la droite'], ['gauche', 'Vers la gauche']];
 const MELANGES = [['normal', 'Par-dessus'], ['ajout', 'Lumières ajoutées'], ['clair', 'Garder le plus clair'], ['filtre', 'Filtre de couleur']];
 const PALETTES = [['#ff9632', '#ffd27a', '#ff5a1f'], ['#ff2a2a', '#1fbf4a', '#ffffff'], ['#2a5cff', '#8fd0ff', '#ffffff'], ['#ff2ad4', '#7a2aff', '#2ae0ff'], ['#ff0000', '#ffc800', '#00d060', '#0090ff', '#a000ff'], ['#ffb347', '#ff3b6b', '#5b2bff'], ['#00e5a0', '#0077ff', '#b0ff5a']];
@@ -37,9 +37,19 @@ async function mesurer(n) {
     avis(d.eclats <= d.max ? tr('Effet ralenti : il reste sous trois éclats par seconde.') : tr('Effet ralenti, mais encore vif. Le mode doux, dans les réglages, l’adoucira.'));
   };
 }
+// Couche « Heure ou compteur » : la fin d'un compte à rebours est une date, ou « +600 » secondes à partir du lancement.
+const champsCompteur = (k, i) => `<div class="rang" style="margin-top:14px"><select data-kc="${i}" aria-label="${tr('Afficher')}">${[['heure', tr('L’heure')], ['rebours', tr('Un compte à rebours')], ['chrono', tr('Un chronomètre')]].map(([v, n]) => `<option value="${v}" ${v === k.compteur ? 'selected' : ''}>${n}</option>`).join('')}</select>
+  ${k.compteur !== 'rebours' ? '' : `<select data-kd="${i}" aria-label="${tr('Fin du compte à rebours')}"><option value="">${tr('Pendant')}</option><option value="1" ${k.but[0] === '+' ? '' : 'selected'}>${tr('Jusqu’au')}</option></select>${k.but[0] === '+' ? `<input type="number" data-km="${i}" min="1" max="5999" value="${Math.round(k.but.slice(1) / 60)}" style="width:100px" aria-label="${tr('Minutes')}"> min` : `<input type="datetime-local" data-kt="${i}" value="${esc(k.but)}" aria-label="${tr('Date et heure')}">`}`}</div>
+  <p class="doux petit" style="margin-top:8px">${tr('Une couleur par chiffre. L’affichage se lit sur un rideau, et Lumignon doit rester ouvert. Un compteur part quand vous lancez l’effet.')}</p>`;
+function lierCompteurs(c, ch) {
+  $$('[data-kc]').forEach(x => x.onchange = () => { c.couches[x.dataset.kc].compteur = x.value; c.couches[x.dataset.kc].but ||= '+600'; ch(true); });
+  $$('[data-kd]').forEach(x => x.onchange = () => { c.couches[x.dataset.kd].but = x.value ? versDate(new Date(Date.now() + 864e5)) + 'T00:00' : '+600'; ch(true); });
+  $$('[data-km]').forEach(x => x.onchange = () => { x.value = Math.min(5999, Math.max(1, Math.round(+x.value || 10))); c.couches[x.dataset.km].but = '+' + x.value * 60; ch(); });
+  $$('[data-kt]').forEach(x => x.onchange = () => { if (x.value) { c.couches[x.dataset.kt].but = x.value.slice(0, 16); ch(); } });
+}
 async function quitterAtelier() {
-  if (modifie && !await confirmer(tr('Abandonner les changements ?'), tr('Cet effet n’est pas enregistré.'), tr('Abandonner'))) return false;
-  modifie = false; return true;
+  if ((modifie || dessin?.modifie) && !await confirmer(tr('Abandonner les changements ?'), tr('Cet effet n’est pas enregistré.'), tr('Abandonner'))) return false;
+  modifie = false; dessin = null; return true;
 }
 function vueCreateur() {
   const l = E.creations;
@@ -51,7 +61,7 @@ function vueCreateur() {
   $$('[data-k]').forEach(b => b.onclick = async () => { if (await quitterAtelier()) { atelier = copie(l.find(c => c.id === b.dataset.k)); rendre(); } });
   $('#plus').onclick = async () => { if (await quitterAtelier()) { atelier = neuve(); rendre(); $('#k-nom').select(); } };
   $('#k-imp').onclick = importer;
-  dessinerAtelier();
+  dessin ? dessinerDessin() : dessinerAtelier();
 }
 function dessinerAtelier() {
   const c = atelier, page = $('#page'), opt = (l, v) => l.map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${tr(n)}</option>`).join('');
@@ -61,10 +71,10 @@ function dessinerAtelier() {
       <label class="reglette"><span>${tr('Durée')}</span><input type="range" id="k-dur" min="4" max="20" value="${c.duree}"><span class="num">${c.duree} s</span></label><button class="btn" id="k-hasard">${ico('melange')}${tr('Surprise')}</button></div><p class="doux petit" id="ap-err" role="alert"></p><div class="eclats" id="ap-vif" role="status"></div></div>
     ${c.couches.map((k, i) => `<div class="carte couche"><div class="rang" style="justify-content:space-between"><div class="rang"><b>${i ? tr`Couche ${i + 1}` : tr('Fond')}</b><select data-s="${i},motif" aria-label="${tr('Motif')}">${opt(MOTIFS, k.motif)}</select>${i ? `<select data-s="${i},melange" aria-label="${tr('Mélange')}">${opt(MELANGES, k.melange)}</select>` : ''}</div>
       <div class="rang"><button class="rond" data-mv="${i},-1" ${i ? '' : 'disabled'} aria-label="${tr('Monter')}">${ico('haut')}</button><button class="rond" data-mv="${i},1" ${i < c.couches.length - 1 ? '' : 'disabled'} aria-label="${tr('Descendre')}">${ico('bas')}</button><button class="rond" data-sup="${i}" ${c.couches.length > 1 ? '' : 'disabled'} aria-label="${tr('Retirer la couche')}">${ico('poubelle')}</button></div></div>
-      ${k.motif === 'image' ? `<div class="rang" style="margin-top:14px"><button class="btn" data-img="${i}">${ico('dossier')}${k.image ? tr('Changer d’image') : tr('Choisir une image ou un GIF')}</button><select data-cadre aria-label="${tr('Cadrage')}">${opt([['remplir', 'Remplir'], ['entiere', 'Image entière']], memo.lire('cadre', 'remplir'))}</select><span class="doux petit">${tr('Le rendu est le plus net sur un rideau. Les images simples et contrastées passent le mieux.')}</span></div>`
-        : `${k.motif === 'texte' ? `<div class="rang" style="margin-top:14px"><input type="text" data-tx="${i}" value="${esc(k.texte)}" maxlength="80" style="flex:1;min-width:240px" aria-label="${tr('Texte qui défile')}"></div><p class="doux petit" style="margin-top:8px">${tr('Une couleur par lettre. Le texte se lit sur un rideau ; ailleurs, seules ses couleurs passent.')}</p>` : ''}<div class="groupe" style="margin-top:14px">${k.couleurs.map((x, j) => `<span class="teinte"><input type="color" data-cl="${i},${j}" value="${esc(x)}" aria-label="${tr`Couleur ${j + 1}`}">${k.couleurs.length > 1 ? `<button data-cs="${i},${j}" aria-label="${tr`Retirer la couleur ${j + 1}`}">×</button>` : ''}</span>`).join('')}${k.couleurs.length < 6 ? `<button class="rond" data-cp="${i}" title="${tr('Ajouter une couleur')}" aria-label="${tr('Ajouter une couleur')}">${ico('plus')}</button>` : ''}</div>`}
-      <div class="reglettes">${curseur(i, 'vitesse', tr('Vitesse'), 0, 10, k.vitesse, tr('0 : immobile'))}${['uni', 'flamme', 'texte'].includes(k.motif) ? '' : curseur(i, 'taille', tr('Taille'), 1, 10, k.taille)}${curseur(i, 'force', tr('Force'), 5, 100, k.force)}
-      ${['uni', 'scintille', 'flamme', 'plasma', 'texte'].includes(k.motif) ? '' : `<label class="reglette"><span>${tr('Sens')}</span><select data-s="${i},sens">${opt(SENS, k.sens)}</select></label>`}</div></div>`).join('')}
+      ${k.motif === 'image' ? `<div class="rang" style="margin-top:14px"><button class="btn" data-img="${i}">${ico('dossier')}${k.image ? tr('Changer d’image') : tr('Choisir une image ou un GIF')}</button><button class="btn" data-des="${i}">${ico('pinceau')}${tr('Dessiner')}</button>${k.image ? `<button class="btn" data-rep="${i}">${tr('Modifier le dessin')}</button>` : ''}<select data-cadre aria-label="${tr('Cadrage')}">${opt([['remplir', 'Remplir'], ['entiere', 'Image entière']], memo.lire('cadre', 'remplir'))}</select><span class="doux petit">${tr('Le rendu est le plus net sur un rideau. Les images simples et contrastées passent le mieux.')}</span></div>`
+        : `${k.motif === 'texte' ? `<div class="rang" style="margin-top:14px"><input type="text" data-tx="${i}" value="${esc(k.texte)}" maxlength="80" style="flex:1;min-width:240px" aria-label="${tr('Texte qui défile')}"></div><p class="doux petit" style="margin-top:8px">${tr('Une couleur par lettre. Le texte se lit sur un rideau ; ailleurs, seules ses couleurs passent.')}</p>` : ''}${k.motif === 'compteur' ? champsCompteur(k, i) : ''}<div class="groupe" style="margin-top:14px">${k.couleurs.map((x, j) => `<span class="teinte"><input type="color" data-cl="${i},${j}" value="${esc(x)}" aria-label="${tr`Couleur ${j + 1}`}">${k.couleurs.length > 1 ? `<button data-cs="${i},${j}" aria-label="${tr`Retirer la couleur ${j + 1}`}">×</button>` : ''}</span>`).join('')}${k.couleurs.length < 6 ? `<button class="rond" data-cp="${i}" title="${tr('Ajouter une couleur')}" aria-label="${tr('Ajouter une couleur')}">${ico('plus')}</button>` : ''}</div>`}
+      <div class="reglettes">${k.motif === 'compteur' ? '' : curseur(i, 'vitesse', tr('Vitesse'), 0, 10, k.vitesse, tr('0 : immobile'))}${['uni', 'flamme', 'texte', 'compteur'].includes(k.motif) ? '' : curseur(i, 'taille', tr('Taille'), 1, 10, k.taille)}${curseur(i, 'force', tr('Force'), 5, 100, k.force)}
+      ${['uni', 'scintille', 'flamme', 'plasma', 'texte', 'compteur'].includes(k.motif) ? '' : `<label class="reglette"><span>${tr('Sens')}</span><select data-s="${i},sens">${opt(SENS, k.sens)}</select></label>`}</div></div>`).join('')}
     <button class="btn" id="k-couche" ${c.couches.length >= 5 ? 'disabled' : ''}>${ico('plus')}${tr('Ajouter une couche')}</button>
     ${E.appareils.length ? `<div class="carte" style="margin-top:20px"><h2>${tr('Lancer sur')}</h2><div class="rang" style="margin-top:14px;justify-content:space-between"><div class="groupe">${E.appareils.map(a => `<button class="puce" data-c="${esc(a.id)}" aria-pressed="${a.id === choixApp || E.appareils.length === 1}">${esc(a.nom)}</button>`).join('')}</div><button class="btn fort" id="k-go">${ico('jouer')}${tr('Enregistrer et lancer')}</button></div></div>` : '<br><br>'}
     <div class="rang" style="justify-content:space-between"><div class="rang">${c.id ? `<button class="btn danger" id="k-sup">${ico('poubelle')}${tr('Supprimer')}</button><button class="btn" id="k-dup">${tr('Dupliquer')}</button><button class="btn" id="k-exp">${tr('Partager')}</button>` : ''}</div><button class="btn fort" id="k-ok">${tr('Enregistrer')}</button></div>
@@ -77,7 +87,8 @@ function dessinerAtelier() {
   $('#k-hasard').onclick = () => { surprise(); ch(true); };
   $$('[data-vg]').forEach(b => b.onclick = () => { vueGenre = b.dataset.vg; $$('[data-vg]').forEach(x => x.setAttribute('aria-pressed', x === b)); apercuAtelier(true); });
   $$('[data-n]').forEach(x => x.oninput = () => { const [i, k] = ij(x.dataset.n); c.couches[i][k] = +x.value; x.nextElementSibling.textContent = x.value; ch(); });
-  $$('#page [data-s]').forEach(x => x.onchange = () => { const [i, k] = ij(x.dataset.s), l = c.couches[i]; l[k] = x.value; if (k === 'motif') { if (x.value === 'image') Object.assign(l, {taille: 10, vitesse: 1}); if (x.value === 'texte') { Object.assign(l, {texte: l.texte || tr('JOYEUX NOEL'), vitesse: 3, melange: 'normal', force: 100}); vueGenre = 'rideau'; } } ch(k === 'motif'); });
+  $$('#page [data-s]').forEach(x => x.onchange = () => { const [i, k] = ij(x.dataset.s), l = c.couches[i]; l[k] = x.value; if (k === 'motif') { if (x.value === 'image') Object.assign(l, {taille: 10, vitesse: 1}); if (x.value === 'texte') { Object.assign(l, {texte: l.texte || tr('JOYEUX NOEL'), vitesse: 3, melange: 'normal', force: 100}); vueGenre = 'rideau'; } if (x.value === 'compteur') { Object.assign(l, {compteur: l.compteur || 'heure', but: l.but || '+600', melange: 'normal', force: 100}); vueGenre = 'rideau'; } } ch(k === 'motif'); });
+  lierCompteurs(c, ch);
   $$('[data-tx]').forEach(x => x.oninput = () => { c.couches[x.dataset.tx].texte = x.value; ch(); });
   $$('[data-cl]').forEach(x => x.oninput = () => { const [i, j] = ij(x.dataset.cl); c.couches[i].couleurs[j] = x.value; ch(); });
   $$('[data-cs]').forEach(x => x.onclick = () => { const [i, j] = ij(x.dataset.cs); c.couches[i].couleurs.splice(j, 1); ch(true); });
@@ -88,9 +99,10 @@ function dessinerAtelier() {
   $$('[data-img]').forEach(x => x.onclick = async () => {
     const f = await fichier('image/*'); if (!f) return;
     x.disabled = true; $('#ap-err').textContent = tr('Conversion…');
-    try { const r = await convertir(f, memo.lire('cadre', 'remplir')); Object.assign(c.couches[+x.dataset.img], {image: r.id}, r.n > 1 ? {vitesse: r.tours} : {}); if (r.n > 1) c.duree = r.duree; ch(true); }
+    try { const r = await convertir(f, memo.lire('cadre', 'remplir')); Object.assign(c.couches[+x.dataset.img], {image: r.id, grille: false}, r.n > 1 ? {vitesse: r.tours} : {}); if (r.n > 1) c.duree = r.duree; ch(true); }
     catch { $('#ap-err').textContent = tr('Cette image est illisible.'); x.disabled = false; }
   });
+  $$('[data-des]').forEach(x => x.onclick = () => nouveauDessin(+x.dataset.des)); $$('[data-rep]').forEach(x => x.onclick = () => reprendreDessin(+x.dataset.rep));
   $('#k-couche').onclick = () => { c.couches.push(couche('scintille', ['#ffffff'], {vitesse: 2, melange: 'ajout'})); ch(true); };
   $$('[data-c]').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
   const garder = async () => {
@@ -131,10 +143,14 @@ async function importer() {
   const avant = new Set(E.creations.map(x => x.id));
   if (await faire('importer', p, {tout: false})) { atelier = copie(E.creations.find(x => !avant.has(x.id))); rendre(); avis(tr`Effet « ${atelier.nom} » ajouté.`); }
 }
-// convertir réduit une image, ou les dessins d'un GIF, à 32 points de côté.
-async function convertir(f, cadre) {
-  const L = 32, MAX = 60, z = new OffscreenCanvas(L, L), x = z.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high';
-  const poser = (s, l, h) => { const k = Math[cadre === 'entiere' ? 'min' : 'max'](L / l, L / h); x.clearRect(0, 0, L, L); x.drawImage(s, (L - l * k) / 2, (L - h * k) / 2, l * k, h * k); return x.getImageData(0, 0, L, L).data; };
+// decouper réduit une image, ou les dessins d'un GIF, à L × H points. ratio : largeur d'un point, pour garder les proportions.
+async function decouper(f, cadre, L, H, ratio = 1) {
+  const MAX = 60, z = new OffscreenCanvas(L, H), x = z.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high';
+  const poser = (s, l, h) => {
+    x.clearRect(0, 0, L, H); x.imageSmoothingEnabled = l !== L * 16 || h !== H * 16; // un dessin exporté d'ici revient point pour point
+    if (!x.imageSmoothingEnabled) { x.drawImage(s, 0, 0, L, H); return x.getImageData(0, 0, L, H).data; }
+    const k = Math[cadre === 'entiere' ? 'min' : 'max'](L * ratio / l, H / h), w = l * k / ratio; x.drawImage(s, (L - w) / 2, (H - h * k) / 2, w, h * k); return x.getImageData(0, 0, L, H).data;
+  };
   if (f.size > 40e6) throw 0;
   const l = []; let secondes = 0;
   if (window.ImageDecoder && await ImageDecoder.isTypeSupported(f.type)) {
@@ -147,8 +163,16 @@ async function convertir(f, cadre) {
     }
     d.close();
   } else { const b = await createImageBitmap(f); l.push(poser(b, b.width, b.height)); b.close(); }
-  const o = new Uint8Array(l.length * L * L * 4); l.forEach((p, i) => o.set(p, i * L * L * 4));
+  return {images: l, secondes};
+}
+async function garderPoints(l, L, H) {
+  const o = new Uint8Array(l.length * L * H * 4); l.forEach((p, i) => o.set(p, i * L * H * 4));
   let s = ''; for (let i = 0; i < o.length; i += 8192) s += String.fromCharCode(...o.subarray(i, i + 8192));
-  const {id} = await api('image', {l: L, h: L, n: l.length, points: btoa(s)}), tours = Math.min(10, Math.max(1, Math.ceil(4 / (secondes || 4))));
-  return {id, n: l.length, tours, duree: Math.min(20, Math.max(4, Math.round(secondes * tours)))};
+  return (await api('image', {l: L, h: H, n: l.length, points: btoa(s)})).id;
+}
+// rythme : une boucle dure de 4 à 20 s, l'animation y passe un nombre entier de fois.
+const rythme = secondes => { const tours = Math.min(10, Math.max(1, Math.ceil(4 / (secondes || 4)))); return {tours, duree: Math.min(20, Math.max(4, Math.round((secondes || 4) * tours)))}; };
+async function convertir(f, cadre) {
+  const {images, secondes} = await decouper(f, cadre, 32, 32);
+  return {id: await garderPoints(images, 32, 32), n: images.length, ...rythme(secondes)};
 }
