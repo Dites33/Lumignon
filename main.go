@@ -61,6 +61,7 @@ type reglages struct {
 	Reseaux       []string  `json:"reseaux"`
 	ArrierePlan   bool      `json:"arrierePlan"`
 	DemarrageAuto bool      `json:"demarrageAuto"`
+	ModeDoux      bool      `json:"modeDoux"`
 }
 
 const cleMasquee = "••••••••"
@@ -83,7 +84,7 @@ func etatComplet() etatApp {
 	for _, a := range cfg.Appareils {
 		e.Appareils = append(e.Appareils, vue(a))
 	}
-	e.Reglages = reglages{cfg.Apparence, cfg.Langue, cfg.Position, cfg.SourceSoleil, "", append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto}
+	e.Reglages = reglages{cfg.Apparence, cfg.Langue, cfg.Position, cfg.SourceSoleil, "", append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto, cfg.ModeDoux}
 	if cfg.CleSoleil != "" {
 		e.Reglages.CleSoleil = cleMasquee
 	}
@@ -123,7 +124,7 @@ func apercu(id, texte string, leds int) []byte {
 	if e.Genre != "rideau" || leds < 40 || leds > 1500 {
 		leds = 400
 	}
-	k := fmt.Sprint(id, "|", texte, "|", e.recette, "|", leds)
+	k := fmt.Sprint(id, "|", texte, "|", e.recette, "|", leds, modeDoux.Load())
 	apercuMu.Lock()
 	b, ok := apercuCache[k]
 	apercuMu.Unlock()
@@ -140,17 +141,20 @@ func apercu(id, texte string, leds int) []byte {
 	return b
 }
 
-func dessinerApercu(e *effet, texte string, leds int) []byte {
-	var f forme
-	switch e.Genre {
+// formeApercu simule une guirlande ; leds est la taille d'un rideau.
+func formeApercu(genre string, leds int) forme {
+	switch genre {
 	case "rideau":
-		f = nouvelleForme("rideau", rideauSuppose(leds), "2d", false, false)
+		return nouvelleForme("rideau", rideauSuppose(leds), "2d", false, false)
 	case "guirlande":
-		f = nouvelleForme("guirlande", make([]coord, 60), "linear", false, false)
-	default:
-		f = nouvelleForme("arbre", sapinSimule(170), "3d", false, false)
+		return nouvelleForme("guirlande", make([]coord, 60), "linear", false, false)
 	}
-	an := nouvelleAnimation(e, f, texte, 12)
+	return nouvelleForme("arbre", sapinSimule(170), "3d", false, false)
+}
+
+func dessinerApercu(e *effet, texte string, leds int) []byte {
+	f := formeApercu(e.Genre, leds)
+	an := animationDouce(e, f, texte, 12, 1, modeDoux.Load())
 	img := make([]byte, 0, an.nb*len(f.leds)*3)
 	for i := 0; i < an.nb; i++ {
 		for _, q := range an.suivante() {
@@ -259,6 +263,47 @@ func routes() http.Handler {
 		e := q.Creation.effet(q.Genre)
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(dessinerApercu(&e, "", 400))
+	})
+	m.HandleFunc("POST /api/eclats", func(w http.ResponseWriter, r *http.Request) { // le brouillon clignote-t-il trop ?
+		var q struct {
+			Creation Creation
+			Adoucir  bool
+		}
+		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&q) != nil {
+			refuser(w, 400, "Demande illisible.")
+			return
+		}
+		c, nom := q.Creation, q.Creation.Nom
+		c.Nom = "Aperçu"
+		if err := c.verifier(); err != nil {
+			refuser(w, 400, err.Error())
+			return
+		}
+		n := c.eclats()
+		if q.Adoucir {
+			c, n = c.adoucir(n)
+		}
+		c.Nom = nom
+		repondre(w, map[string]any{"eclats": n, "max": eclatsMax, "creation": c})
+	})
+	m.HandleFunc("POST /api/docteur", func(w http.ResponseWriter, r *http.Request) {
+		var q struct{ ID, Marque string }
+		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&q) != nil {
+			refuser(w, 400, "Demande illisible.")
+			return
+		}
+		if q.ID == "" {
+			repondre(w, examinerMarque(q.Marque))
+			return
+		}
+		mu.Lock()
+		a := appareilParID(q.ID)
+		mu.Unlock()
+		if a == nil {
+			refuser(w, 404, "Guirlande inconnue.")
+			return
+		}
+		repondre(w, examiner(a))
 	})
 	m.HandleFunc("GET /api/exporter", func(w http.ResponseWriter, r *http.Request) {
 		p := exporterCreation(r.URL.Query().Get("id"))
@@ -610,7 +655,7 @@ func routes() http.Handler {
 	})
 	post("reglages", func(r *http.Request, lire func(any) bool) (int, string) {
 		mu.Lock()
-		q := reglages{cfg.Apparence, cfg.Langue, cfg.Position, cfg.SourceSoleil, cleMasquee, append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto}
+		q := reglages{cfg.Apparence, cfg.Langue, cfg.Position, cfg.SourceSoleil, cleMasquee, append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto, cfg.ModeDoux}
 		mu.Unlock()
 		q.Apparence.Themes = nil
 		if !lire(&q) {
@@ -645,6 +690,9 @@ func routes() http.Handler {
 		auto := cfg.DemarrageAuto != q.DemarrageAuto
 		cfg.Apparence, cfg.Position, cfg.SourceSoleil = q.Apparence, q.Position, q.SourceSoleil
 		cfg.Reseaux, cfg.ArrierePlan, cfg.DemarrageAuto = res, q.ArrierePlan, q.DemarrageAuto
+		change := cfg.ModeDoux != q.ModeDoux
+		cfg.ModeDoux = q.ModeDoux
+		modeDoux.Store(q.ModeDoux)
 		if q.CleSoleil != cleMasquee {
 			cfg.CleSoleil = strings.TrimSpace(q.CleSoleil)
 		}
@@ -652,6 +700,9 @@ func routes() http.Handler {
 		enregistrer()
 		mu.Unlock()
 		surLangue(active)
+		if change {
+			rejouer()
+		}
 		if auto {
 			if err := demarrageAuto(q.DemarrageAuto); err != nil {
 				mu.Lock()

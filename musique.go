@@ -246,6 +246,7 @@ func suivreMusique(source, genre string, f forme, cadence int, stop chan struct{
 	tic := time.NewTicker(time.Second / time.Duration(cadence))
 	defer tic.Stop()
 	var lisse niveaux
+	doux := nouveauLissage(cadence, f.uni)
 	monte, baisse := 1-math.Pow(0.5, 20/float64(cadence)), 1-math.Pow(0.88, 20/float64(cadence))
 	for {
 		select {
@@ -273,7 +274,11 @@ func suivreMusique(source, genre string, f forme, cadence int, stop chan struct{
 			}
 			lisse[i] += (n[i] - lisse[i]) * k
 		}
-		if !montrer(dessinerMusique(genre, f, lisse, time.Since(debut).Seconds())) {
+		p := dessinerMusique(genre, f, lisse, time.Since(debut).Seconds())
+		if modeDoux.Load() {
+			p = doux.appliquer(p)
+		}
+		if !montrer(p) {
 			return true
 		}
 	}

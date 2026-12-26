@@ -56,6 +56,8 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 - **Fades**: gradual on and off, from 5 to 60 minutes. Any manual change stops them.
 - **Phone**: from your home Wi-Fi, start an effect or a playlist, turn off, set the brightness. Off by default; turn it on under Settings > Phone, then pair with a six-digit code.
 - **Music** (experimental): the lights follow what the PC is playing (Spotify, Deezer, YouTube, a film…), a music folder played by Lumignon (MP3, FLAC, WAV, OGG, Opus, M4A, AAC) or the microphone. A setting delays the lights for Bluetooth speakers.
+- **Gentle mode**: Lumignon measures how often each effect flashes. Above three flashes per second, it slows the effect down or smooths it, music included. Off by default, under Settings > Comfort and help. The effect creator also warns when an effect flashes too fast, and can calm it down.
+- **Light doctor**: when a light does not respond, "Find the cause" checks the network, the light and its brand, then gives the probable cause and what to try. The report can be copied; it contains no address, light name or key.
 - **Solid colour**, **adjustable white** from 2000 to 6500 K, and a **Find** button to tell which light is which.
 - **Look**: light, dark or same as the system, six themes and your own themes.
 
@@ -72,7 +74,7 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 - Lumignon corrects colours for Govee LEDs. Whites and warm tones still vary between models: the "Tint" slider in the light's settings corrects them live.
 - Schedules and dates need Lumignon running and the PC on, not asleep. They follow the Windows clock.
 - In the ten minutes before a date, Lumignon loads the effects into the Twinkly lights: the current effect may stop for a moment. Create the date at least ten minutes ahead.
-- Music needs Twinkly firmware 2.4.14 or later. For a folder or the microphone, keep the window open, even minimised. A speaker that plays by itself (Spotify Connect, for example) does not go through the PC: use the microphone. The lights change quickly: avoid this near anyone who is photosensitive.
+- Music needs Twinkly firmware 2.4.14 or later. For a folder or the microphone, keep the window open, even minimised. A speaker that plays by itself (Spotify Connect, for example) does not go through the PC: use the microphone. The lights change quickly: avoid this near anyone who is photosensitive. Gentle mode reduces flashes, but it is not medical protection.
 - Twinkly lights accept one session at a time: close the Twinkly app while an effect is loading.
 - Twinkly lights hold up to 16 effects. Lumignon asks before deleting effects it did not create.
 
@@ -142,6 +144,8 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface with fake lights of ea
 | `creations.go`, `images.go`, `ui/createur.js` | User effects: layers, images, sharing |
 | `blancs.go` | Whites in kelvins, colour intensity |
 | `essai.go` | One-minute trial of a schedule |
+| `doux.go` | Gentle mode: measures flashes, slows down or smooths |
+| `docteur.go` | Light doctor: checks, probable cause, what to try |
 | `fondu.go` | Gradual on and off |
 | `musique.go`, `ui/musique.js` | Music: sound analysis, live drawing, Twinkly real time |
 | `son_windows.go` | Captures the sound played by the PC (WASAPI) |

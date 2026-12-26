@@ -18,9 +18,22 @@ function apercuAtelier(vite) {
   clearTimeout(tAp); const n = ++demandeAp;
   if (atelier.couches.some(k => k.motif === 'image' && !k.image)) { $('#ap-err').textContent = tr('Choisir une image ou un GIF'); return; }
   tAp = setTimeout(async () => {
-    try { const d = await api('apercu', {creation: atelier, genre: vueGenre}); if (n === demandeAp && $('#ap')) { Apercus.montrer($('#ap'), d); $('#ap-err').textContent = ''; } }
+    try { const d = await api('apercu', {creation: atelier, genre: vueGenre}); if (n === demandeAp && $('#ap')) { Apercus.montrer($('#ap'), d); $('#ap-err').textContent = ''; mesurer(n); } }
     catch (e) { if (n === demandeAp && $('#ap-err')) $('#ap-err').textContent = e.message; }
   }, vite ? 0 : 160);
+}
+// mesurer prévient quand le brouillon clignote trop vite, et propose de le calmer.
+async function mesurer(n) {
+  const z = $('#ap-vif'); let r; try { r = await api('eclats', {creation: atelier}); } catch { return; }
+  if (n !== demandeAp || !z.isConnected) return;
+  z.innerHTML = r.eclats <= r.max ? '' : `<span>${tr`Cet effet peut clignoter trop vite : jusqu’à ${r.eclats} éclats par seconde.`}</span><button class="btn p" id="ap-doux">${tr('Le calmer')}</button>`;
+  if ($('#ap-doux')) $('#ap-doux').onclick = async () => {
+    $('#ap-doux').disabled = true; let d; try { d = await api('eclats', {creation: atelier, adoucir: true}); } catch (e) { return avis(e.message); }
+    if (n !== demandeAp || !z.isConnected) return; // modifié pendant le calcul
+    atelier.duree = d.creation.duree; atelier.couches.forEach((k, i) => k.vitesse = d.creation.couches[i].vitesse);
+    modifie = true; const h = $('#page').scrollTop; dessinerAtelier(); $('#page').scrollTop = h;
+    avis(d.eclats <= d.max ? tr('Effet ralenti : il reste sous trois éclats par seconde.') : tr('Effet ralenti, mais encore vif. Le mode doux, dans les réglages, l’adoucira.'));
+  };
 }
 async function quitterAtelier() {
   if (modifie && !await confirmer(tr('Abandonner les changements ?'), tr('Cet effet n’est pas enregistré.'), tr('Abandonner'))) return false;
@@ -43,7 +56,7 @@ function dessinerAtelier() {
   const curseur = (i, k, n, min, max, v, aide = '') => `<label class="reglette" title="${aide}"><span>${n}</span><input type="range" data-n="${i},${k}" min="${min}" max="${max}" value="${v}"><span class="num">${v}</span></label>`;
   page.innerHTML = `<div class="dedans"><input class="titre-edit" type="text" id="k-nom" value="${esc(c.nom)}" maxlength="40" aria-label="${tr('Nom de l’effet')}">
     <div class="atelier"><canvas id="ap" aria-hidden="true"></canvas><div class="rang"><div class="seg">${C.genres.map(g => `<button data-vg="${g.id}" aria-pressed="${g.id === vueGenre}">${esc(g.nom)}</button>`).join('')}</div>
-      <label class="reglette"><span>${tr('Durée')}</span><input type="range" id="k-dur" min="4" max="20" value="${c.duree}"><span class="num">${c.duree} s</span></label><button class="btn" id="k-hasard">${ico('melange')}${tr('Surprise')}</button></div><p class="doux petit" id="ap-err" role="alert"></p></div>
+      <label class="reglette"><span>${tr('Durée')}</span><input type="range" id="k-dur" min="4" max="20" value="${c.duree}"><span class="num">${c.duree} s</span></label><button class="btn" id="k-hasard">${ico('melange')}${tr('Surprise')}</button></div><p class="doux petit" id="ap-err" role="alert"></p><div class="eclats" id="ap-vif" role="status"></div></div>
     ${c.couches.map((k, i) => `<div class="carte couche"><div class="rang" style="justify-content:space-between"><div class="rang"><b>${i ? tr`Couche ${i + 1}` : tr('Fond')}</b><select data-s="${i},motif" aria-label="${tr('Motif')}">${opt(MOTIFS, k.motif)}</select>${i ? `<select data-s="${i},melange" aria-label="${tr('Mélange')}">${opt(MELANGES, k.melange)}</select>` : ''}</div>
       <div class="rang"><button class="rond" data-mv="${i},-1" ${i ? '' : 'disabled'} aria-label="${tr('Monter')}">${ico('haut')}</button><button class="rond" data-mv="${i},1" ${i < c.couches.length - 1 ? '' : 'disabled'} aria-label="${tr('Descendre')}">${ico('bas')}</button><button class="rond" data-sup="${i}" ${c.couches.length > 1 ? '' : 'disabled'} aria-label="${tr('Retirer la couche')}">${ico('poubelle')}</button></div></div>
       ${k.motif === 'image' ? `<div class="rang" style="margin-top:14px"><button class="btn" data-img="${i}">${ico('dossier')}${k.image ? tr('Changer d’image') : tr('Choisir une image ou un GIF')}</button><select data-cadre aria-label="${tr('Cadrage')}">${opt([['remplir', 'Remplir'], ['entiere', 'Image entière']], memo.lire('cadre', 'remplir'))}</select><span class="doux petit">${tr('Le rendu est le plus net sur un rideau. Les images simples et contrastées passent le mieux.')}</span></div>`

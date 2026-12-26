@@ -50,6 +50,7 @@ const I = {
   pause: '<path d="M8.500 6v12M15.500 6v12"/>', precedent: '<path d="M18 6v12l-9-6zM6 6v12"/>', suivant: '<path d="M6 6v12l9-6zM18 6v12"/>', fermer: '<path d="m7 7 10 10M17 7 7 17"/>',
   melange: '<path d="M4 7h3.500l8 10H20M4 17h3.500l2.200-2.800M13.300 9.800 15.500 7H20"/><path d="m17.500 4.500 2.500 2.500-2.500 2.500M17.500 14.500 20 17l-2.500 2.500"/>', volume: '<path d="M5 10v4h3l4 3.500v-11L8 10zM15.500 9.500a4 4 0 0 1 0 5M18 7a7.500 7.500 0 0 1 0 10"/>',
   dossier: '<path d="M3.500 18V6.500h6l2 2.500h9v9z"/>',
+  ok: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', soin: '<path d="M12 20s-7.500-4.500-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.500-7.500 10-7.500 10z"/><path d="M12 10.500v4M10 12.500h4"/>',
   info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.800h.01"/>',
   liste: '<path d="M9 7h11M9 12h11M9 17h11"/><path d="m3.500 7 1.200 1.200L7 5.800M3.500 12l1.200 1.200L7 10.800M3.500 17l1.200 1.200L7 15.800"/>',
   langue: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
@@ -204,8 +205,8 @@ function vueGuirlandes() {
   const a = app(choixApp), page = $('#page');
   if (!a) {
     page.innerHTML = `<div class="rien"><h2>${E.recherche ? tr('Recherche des guirlandes…') : tr('Aucune guirlande trouvée')}</h2><p style="max-width:52ch">${tr('Le PC doit être sur le même réseau que les guirlandes. Pour une lampe Govee ou Yeelight, activez « Contrôle LAN » dans l’appli de la marque.')}</p>${aAssocier()}
-      <div class="rang"><button class="btn fort" id="c2">${ico('tour')}${tr('Chercher')}</button><button class="btn" id="p2">${ico('plus')}${tr('Ajouter par adresse')}</button></div></div>`;
-    $('#c2').onclick = chercher; $('#p2').onclick = () => ajouter(); lierAssocier(); return;
+      <div class="rang"><button class="btn fort" id="c2">${ico('tour')}${tr('Chercher')}</button><button class="btn" id="p2">${ico('plus')}${tr('Ajouter par adresse')}</button><button class="btn" id="doc2">${ico('soin')}${tr('Trouver la cause')}</button></div></div>`;
+    $('#c2').onclick = chercher; $('#p2').onclick = () => ajouter(); $('#doc2').onclick = () => docteur(); lierAssocier(); return;
   }
   const autres = E.appareils.filter(x => x.id !== a.id);
   page.innerHTML = `<div class="dedans"><section class="hero" data-hero="${esc(a.id)}"><canvas data-ap="" data-grand data-centre=".77" aria-hidden="true"></canvas><div class="txt">
@@ -227,8 +228,10 @@ function vueGuirlandes() {
   if (a.code === 'memoire') {
     al.innerHTML = `<div class="note"><span>${esc(tr`${trs(a.erreur)} Il faut tous les effacer pour charger celui-ci.`)}</span><button class="btn p" id="forcer">${tr('Effacer et charger')}</button></div>`;
     $('#forcer').onclick = () => faire('jouer', {appareils: [a.id], contenu: demande[a.id] || a.dernier, forcer: true});
-  } else if (a.erreur) al.innerHTML = `<div class="note err">${esc(trs(a.erreur))}</div>`;
+  } else if (a.erreur) al.innerHTML = `<div class="note err"><span>${esc(trs(a.erreur))}</span><button class="btn p" id="doc">${ico('soin')}${tr('Trouver la cause')}</button></div>`;
+  else if (!a.enLigne && !E.recherche && !a.etape) al.innerHTML = `<div class="note"><span>${tr('Cette lampe ne répond pas.')}</span><button class="btn p" id="doc">${ico('soin')}${tr('Trouver la cause')}</button></div>`;
   else if (a.marque !== 'twinkly') al.innerHTML = `<div class="note"><span>${a.marque === 'wled' ? tr('Lumignon anime ces LED en direct. Si vous le quittez, WLED reprend son propre effet. Fermer la fenêtre n’arrête rien : Lumignon continue près de l’horloge.') : a.marque === 'ikea' ? (a.blanc ? tr('Cette lampe ne fait que du blanc. Un effet y devient un blanc fixe, plus chaud ou plus froid selon ses couleurs, si la lampe sait le régler. La luminosité, les horaires et les fondus fonctionnent.') : tr('Cette lampe suit les couleurs de l’effet lentement, en fondu, car la Dirigera relaie chaque ordre par radio. Pour animer la pièce, Lumignon doit rester ouvert.')) : ['yeelight', 'wiz'].includes(a.marque) ? tr('Lumignon anime cette lampe en direct. Éteignez-la d’ici : si vous l’éteignez avec une autre appli, l’animation la rallume. Fermer la fenêtre ne l’arrête pas.') : tr('Lumignon anime cette lampe en direct. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation. Fermer la fenêtre ne l’arrête pas : il continue près de l’horloge.')}</span></div>`;
+  if ($('#doc')) $('#doc').onclick = () => docteur(a.id);
   contenuOnglet(a);
 }
 const demande = {}; // dernier contenu demandé, pour le relancer après accord
@@ -319,12 +322,13 @@ function reglagesAppareil(z, a) {
     <div class="champ"><div>${tr('Vitesse des effets')}<small>${tr('L’effet en cours est relancé avec ce réglage. L’aperçu ne change pas.')}</small></div><label class="reglette"><input type="range" id="a-vit" data-relance min="50" max="200" step="10" value="${a.vitesse || 100}" aria-label="${tr('Vitesse des effets')}"><span class="num">${a.vitesse || 100} %</span></label></div>
     <div class="champ"><div>${tr('Intensité des couleurs')}<small>${tr('À gauche plus pastel, à droite plus vives.')}</small></div><label class="reglette"><input type="range" id="a-sat" data-relance min="50" max="150" step="10" value="${a.saturation || 100}" aria-label="${tr('Intensité des couleurs')}"><span class="num">${a.saturation || 100} %</span></label></div>
     <div class="champ"><div>${tr('Repérer cette guirlande')}<small>${tr('Sa lumière baisse et remonte trois fois.')}</small></div><button class="btn" id="a-rep">${tr('Repérer')}</button></div>
-    </div><button class="btn danger" id="a-ret">${ico('poubelle')}${tr('Retirer de Lumignon')}</button>`;
+    </div><div class="rang"><button class="btn" id="a-doc">${ico('soin')}${tr('Vérifier cette lampe')}</button><button class="btn danger" id="a-ret">${ico('poubelle')}${tr('Retirer de Lumignon')}</button></div>`;
   const sauver = () => { const v = i => $('#' + i, z); return faire('appareil', {id: a.id, nom: v('a-nom').value, genre: v('a-genre').value, texte: v('a-texte')?.value ?? a.texte, inverser: v('a-inv').checked,
     miroir: v('a-mir')?.checked ?? a.miroir, faireDePlace: v('a-place')?.checked ?? a.faireDePlace, segments: +(v('a-seg')?.value ?? a.segments), teinte: +(v('a-teinte')?.value ?? a.teinte), vitesse: +v('a-vit').value, saturation: +v('a-sat').value}); };
   $$('input,select', z).forEach(i => i.onchange = sauver);
   $$('[data-relance]', z).forEach(i => { i.oninput = () => { if (i.type === 'range') i.nextElementSibling.textContent = i.value + ' %'; }; i.onchange = async () => { const j = {...a.joue}; if (await sauver() && a.allume && ['effet', 'playlist'].includes(j.type)) jouer(j, [a.id]); }; });
   $('#a-rep').onclick = async e => { const b = e.currentTarget; b.disabled = true; await faire('reperer', {id: a.id}, {tout: false}); b.disabled = false; };
+  $('#a-doc').onclick = () => docteur(a.id);
   $('#a-ret').onclick = async () => { if (await confirmer(tr`Retirer « ${a.nom} » ?`, tr('Elle disparaît de la liste et des horaires. Une recherche la retrouvera si elle est allumée.'), tr('Retirer'))) faire('retirer', {id: a.id}); };
 }
 const aideMarque = m => ({
@@ -355,6 +359,36 @@ function ajouter(marque = 'twinkly', ip = '') {
     e.preventDefault(); const b = $('.fort', d); b.disabled = true; $('#n-err').textContent = $('#n-m').value === 'ikea' ? tr('Appuyez maintenant sur le bouton placé sous la Dirigera…') : tr('Connexion…');
     try { const avant = new Set(E.appareils.map(a => a.id)); recevoir(await api('ajouter', {marque: $('#n-m').value, ip: $('#n-ip').value})); choixApp = E.appareils.find(a => !avant.has(a.id))?.id || choixApp; d.close(); rendre(); }
     catch (x) { $('#n-err').textContent = x.message; b.disabled = false; }
+  };
+}
+// Docteur : sans lampe, il demande d'abord laquelle.
+function docteur(id) {
+  if (!id) {
+    const d = dialogue(`<h2>${tr('Quelle lampe pose problème ?')}</h2><form><div class="champ" style="border:0"><div>${tr('Lampe')}</div><select id="d-a" class="long" aria-label="${tr('Lampe')}">${E.appareils.map(a => `<option value="${esc(a.id)}">${esc(a.nom)}</option>`).join('')}<option value="">${tr('Elle n’est pas dans la liste')}</option></select></div>
+      <div class="champ" id="d-l"><div>${tr('Marque')}</div><select id="d-m" class="long" aria-label="${tr('Marque')}">${Object.entries(MARQUES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
+      <div class="actions"><button type="button" class="btn" data-fermer>${tr('Annuler')}</button><button class="btn fort">${tr('Commencer')}</button></div></form>`);
+    const v = () => $('#d-l').hidden = !!$('#d-a').value; $('#d-a').onchange = v; v();
+    $('form', d).onsubmit = e => { e.preventDefault(); $('#d-a').value ? docteur($('#d-a').value) : examiner({marque: $('#d-m').value}); };
+    return;
+  }
+  examiner({id});
+}
+async function examiner(q) {
+  const a = q.id && app(q.id), marque = a ? a.marque : q.marque, tour = {};
+  const d = dialogue(`<h2>${tr('Vérification en cours…')}</h2><p role="status">${tr('Lumignon interroge la lampe, puis le réseau si elle ne répond pas. Cela prend moins d’une minute.')}</p><div class="actions"><button class="btn" data-fermer>${tr('Annuler')}</button></div>`);
+  d._tour = tour; d.addEventListener('close', () => { if (d._tour === tour) d._tour = null; rendre(); }, {once: true});
+  let r, erreur; try { r = await api('docteur', q); } catch (e) { erreur = e.message; }
+  if (d._tour !== tour) return; // fenêtre fermée entre-temps
+  if (!r) { dialogue(`<h2>${tr('Vérification impossible')}</h2><p>${esc(erreur)}</p><div class="actions"><button class="btn" data-fermer>${tr('Fermer')}</button></div>`); return; }
+  const signe = {ok: ['ok', tr('Bon')], attention: ['info', tr('À noter')], probleme: ['fermer', tr('Problème')]};
+  dialogue(`<h2>${esc(trs(r.cause))}</h2><p><b>${tr('À essayer')}</b><br>${esc(trs(r.geste))}</p>${r.aide ? `<p>${aideMarque(marque)}</p>` : ''}
+    <h3 class="doux petit">${tr('Ce qui a été vérifié')}</h3><ul class="constats">${r.etapes.map(x => `<li class="${x.etat}"><span role="img" aria-label="${signe[x.etat][1]}">${ico(signe[x.etat][0])}</span>${esc(trs(x.texte))}</li>`).join('')}</ul>
+    <div class="actions"><button class="btn" id="d-copier">${tr('Copier le rapport')}</button><button class="btn" id="d-encore">${ico('tour')}${tr('Recommencer')}</button><button class="btn fort" data-fermer>${tr('Fermer')}</button></div><p class="doux petit" style="margin:12px 0 0">${tr('Le rapport ne contient ni adresse, ni nom de lampe, ni clé.')}</p>`);
+  $('#d-encore').onclick = () => examiner(q);
+  $('#d-copier').onclick = async () => {
+    const l = ['Lumignon ' + C.version, [MARQUES[marque], a && a.modele, a && a.leds ? a.leds + ' LED' : '', a && a.segments ? tr`${a.segments} segments` : ''].filter(Boolean).join(', '), '',
+      ...r.etapes.map(x => `- ${signe[x.etat][1]} : ${trs(x.texte)}`), '', `${tr('Cause probable')} : ${trs(r.cause)}`, `${tr('À essayer')} : ${trs(r.geste)}`];
+    try { await navigator.clipboard.writeText(l.join('\n')); avis(tr('Rapport copié.')); } catch { avis(tr('La copie a échoué.')); }
   };
 }
 // Met à jour ce qui bouge, sans reconstruire la page.
@@ -565,7 +599,7 @@ function vueProgramme() {
 }
 
 // --- Réglages ---
-const SECTIONS = [['apparence', 'Apparence', 'palette'], ['langue', 'Langue', 'langue'], ['soleil', 'Lieu et soleil', 'lieu'], ['reseau', 'Réseau', 'reseau'], ['telephone', 'Téléphone', 'telephone'], ['application', 'Application', 'fenetre'], ['apropos', 'À propos', 'info']];
+const SECTIONS = [['apparence', 'Apparence', 'palette'], ['langue', 'Langue', 'langue'], ['soleil', 'Lieu et soleil', 'lieu'], ['reseau', 'Réseau', 'reseau'], ['telephone', 'Téléphone', 'telephone'], ['confort', 'Confort et dépannage', 'soin'], ['application', 'Application', 'fenetre'], ['apropos', 'À propos', 'info']];
 const regler = (x, q = '') => faire('reglages' + q, {...copie(E.reglages), ...x});
 function vueReglages() {
   $('#panneau').innerHTML = `<div class="ptete"><h1>${tr('Réglages')}</h1></div><div class="liste">${SECTIONS.map(([k, n, i]) => `<button class="ligne" data-s="${k}" ${section === k ? 'aria-current="true"' : ''}>${ico(i)}<span class="t"><b>${tr(n)}</b></span></button>`).join('')}</div>`;
@@ -619,6 +653,13 @@ function vueReglages() {
       ${R.sourceSoleil === 'libre' ? `<p style="margin:16px 0 0">${tr`Données solaires : ${'<a href="https://sunrise-sunset.org/" data-lien style="color:var(--accent2)">Sunrise-Sunset.org</a>'}`}</p>` : ''}</div></div>`;
     $('#l-ch').onclick = () => demanderLieu(); $$('[data-src]').forEach(b => b.onclick = () => regler({sourceSoleil: b.dataset.src}, '?soleil=1'));
     if ($('#l-test')) $('#l-test').onclick = async () => { if (await regler({cleSoleil: $('#l-cle').value}, '?soleil=1')) avis(trs(E.soleil.erreur) || (E.reglages.position.connue ? tr('La clé fonctionne.') : tr('Clé enregistrée. Indiquez le lieu pour la vérifier.'))); };
+  } else if (section === 'confort') {
+    page.innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Mode doux')}</h2><p>${tr('Lumignon mesure chaque effet. Ceux qui dépassent trois éclats par seconde sont ralentis ou adoucis, la musique aussi. Les autres ne changent pas.')}</p>
+      <div class="champ"><div>${tr('Réduire les éclats')}<small>${tr('Les Twinkly allumées rechargent leur effet s’il change : cela peut prendre une minute.')}</small></div>${inter('c-doux', R.modeDoux, tr('Réduire les éclats'))}</div>
+      <p class="petit" style="margin:14px 0 0">${tr('Ce réglage rend les lumières plus calmes. Ce n’est pas une protection médicale : une personne photosensible doit suivre l’avis de son médecin.')}</p></div>
+      <div class="carte"><h2>${tr('Une lampe ne répond pas ?')}</h2><p>${tr('Lumignon vérifie le réseau, la lampe et sa marque, puis donne la cause probable et le geste à essayer.')}</p><button class="btn fort" id="c-doc">${ico('soin')}${tr('Trouver la cause')}</button></div></div>`;
+    $('#c-doux').onchange = async e => { const v = e.target.checked; if (await regler({modeDoux: v})) { Apercus.oublier(''); avis(v ? tr('Mode doux activé.') : tr('Mode doux désactivé.')); } };
+    $('#c-doc').onclick = () => docteur();
   } else if (section === 'reseau') {
     const l = R.reseaux || [], masques = [[24, '255.255.255.0'], [23, '255.255.254.0'], [22, '255.255.252.0'], [25, '255.255.255.128'], [26, '255.255.255.192'], [27, '255.255.255.224'], [28, '255.255.255.240']];
     page.innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Réseaux explorés')}</h2><p>${tr('Lumignon cherche les guirlandes sur le réseau de ce PC. Si elles sont sur un autre réseau, ajoutez-le : votre box ou votre routeur doit laisser passer les échanges entre les deux.')}</p>

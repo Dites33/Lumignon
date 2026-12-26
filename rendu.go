@@ -27,6 +27,7 @@ type state struct {
 	rideau bool
 	C, R   int
 	texte  string
+	uni    bool    // lampe d'une seule couleur : elle montre la moyenne des LED
 	kx, ky float64 // largeur et hauteur réelles, le plus petit côté valant 1
 }
 
@@ -222,6 +223,7 @@ type forme struct {
 	enr    bool
 	C, R   int
 	coords []coord // positions brutes, pour l'aperçu
+	uni    bool    // lampe d'une seule couleur : elle montre la moyenne des LED
 	kx, ky float64 // largeur et hauteur connues, le plus petit côté valant 1 ; 0 : déduites de la grille
 }
 
@@ -439,7 +441,8 @@ type animation struct {
 	dur  float64
 	fond px
 	lum  float64
-	vit  float64 // 2 : deux fois plus vite
+	vit  float64  // 2 : deux fois plus vite
+	doux *lissage // mode doux ; nil : rien à lisser
 }
 
 func nouvelleAnimation(e *effet, f forme, texte string, fps int) *animation {
@@ -479,6 +482,9 @@ func (a *animation) suivante() []px {
 			p[i][c] = math.Min(255, math.Max(p[i][c], a.fond[c])*a.lum)
 		}
 	}
+	if a.doux != nil {
+		return a.doux.appliquer(p)
+	}
 	return p
 }
 
@@ -486,11 +492,11 @@ func octet(v float64) byte { return byte(math.Min(255, math.Max(0, math.Round(v)
 
 // film calcule toutes les images d'un effet, au format du contrôleur Twinkly.
 func film(e *effet, f forme, texte string, rgbw bool, lum float64, fps int) ([]byte, int) {
-	return filmRegle(e, f, texte, rgbw, lum, fps, 1, 1)
+	return filmRegle(e, f, texte, rgbw, lum, fps, 1, 1, false)
 }
 
-func filmRegle(e *effet, f forme, texte string, rgbw bool, lum float64, fps int, vit, sat float64) ([]byte, int) {
-	a := animationReglee(e, f, texte, fps, vit)
+func filmRegle(e *effet, f forme, texte string, rgbw bool, lum float64, fps int, vit, sat float64, doux bool) ([]byte, int) {
+	a := animationDouce(e, f, texte, fps, vit, doux)
 	a.lum *= lum
 	per := 3
 	if rgbw {

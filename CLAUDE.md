@@ -74,6 +74,14 @@ Application Windows (Go + WebView2, interface sans dépendance). L'interface et 
 - Wine ne connaît pas le mode loopback : le reste de `son_windows.go` s'y vérifie avec une entrée ordinaire (eCapture, sans l'option).
 - Pas de compte Spotify ni Deezer : Spotify interdit aux applications connectées d'analyser sa musique, Deezer n'ouvre plus d'accès aux particuliers (vérifié en décembre 2026).
 
+## Mode doux et docteur
+
+- `doux.go` : `calmer` mesure les éclats (seuil de 10 % par couleur, un quart des LED, trois par seconde au plus), ralentit jusqu'à la moitié, sinon lisse (`lissage`). Mode éteint : le rendu ne change pas d'un octet. Dire « réduit les éclats », jamais « sans danger pour l'épilepsie ».
+- La signature d'un film Twinkly ne change que pour les effets adoucis. Si `lissage` ou `calmer` change, augmenter `versionRendu`.
+- Une image en direct passe par `animationDouce` ou, pour la musique, par `lissage` : ne pas créer d'autre chemin.
+- `docteur.go` ne change rien à la lampe. Ses textes passent par `dit` (vérifiés par `TestLangues`) et ne contiennent ni adresse, ni nom, ni jeton. Un texte ne commence pas par `%d` : `trs` ne le traduirait pas. Toujours parler de cause probable.
+- Le docteur n'a servi que sur des lampes simulées : à confirmer sur de vraies pannes.
+
 ## Idées
 
 - « Annuler » après une suppression.

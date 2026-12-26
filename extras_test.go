@@ -108,7 +108,7 @@ func TestVitesseEtCouleurs(t *testing.T) {
 		a.Vitesse = x.vitesse
 		v, s := a.rendu(e)
 		fps := min(30, int(math.Round(20*v)))
-		if _, nb := filmRegle(e, f, "", false, 1, fps, v, s); fps != x.images || math.Abs(float64(nb)/float64(fps)-x.duree) > 0.1 {
+		if _, nb := filmRegle(e, f, "", false, 1, fps, v, s, false); fps != x.images || math.Abs(float64(nb)/float64(fps)-x.duree) > 0.1 {
 			t.Errorf("vitesse %d : %d images à %d", x.vitesse, nb, fps)
 		}
 	}

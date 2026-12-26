@@ -38,6 +38,7 @@ type twinkly struct {
 	expire time.Time
 
 	direct direct // images envoyées en temps réel
+	doux   bool   // mode doux, relevé au début du chargement
 
 	touche, efface bool // le dernier préchargement a coupé l'effet, ou vidé la mémoire
 }
@@ -315,6 +316,12 @@ func (d *twinkly) signature(a *Appareil, e *effet, texte string, fps int) string
 	if a.Genre == "rideau" && matrice(len(d.coords)) {
 		serre = "|serre"
 	}
+	if d.doux { // seuls les effets calmés changent de film
+		vit, _ := a.rendu(e)
+		if r := calmer(e, nouvelleForme(a.Genre, d.coords, d.source, a.Inverser, a.Miroir), texte, vit); r.vit != 1 || r.lisser {
+			regle += "|doux"
+		}
+	}
 	c, _ := json.Marshal(d.coords)
 	h := sha1.Sum([]byte(fmt.Sprint(versionRendu, e.ID, fps, a.Genre, a.Inverser, a.Miroir, texte, d.rgbw, d.source, string(c)) + e.recette + regle + serre))
 	return fmt.Sprintf("%x", h[:8])
@@ -327,8 +334,12 @@ func (d *twinkly) envoyerFilm(a *Appareil, v filmVoulu, f forme, fps int) (filmT
 	e := v.e
 	d.touche = true
 	vit, sat := a.rendu(e)
-	images := min(30, max(5, int(math.Round(float64(fps)*vit)))) // par seconde : la vitesse ne prend pas plus de mémoire
-	bin, nb := filmRegle(e, f, v.texte, d.rgbw, 1, images, vit, sat)
+	reel := vit
+	if d.doux {
+		reel *= calmer(e, f, v.texte, vit).vit
+	}
+	images := min(30, max(5, int(math.Round(float64(fps)*reel)))) // par seconde : la vitesse ne prend pas plus de mémoire
+	bin, nb := filmRegle(e, f, v.texte, d.rgbw, 1, images, vit, sat, d.doux)
 	desc := "rgb_raw"
 	if d.rgbw {
 		desc = "rgbw_raw"
@@ -415,6 +426,7 @@ func (d *twinkly) preparer(a *Appareil, p piste, reserve []piste, o prep) (func(
 	if err := d.lireDisposition(a); err != nil {
 		return nil, err
 	}
+	d.doux = modeDoux.Load()
 	f := nouvelleForme(a.Genre, d.coords, d.source, a.Inverser, a.Miroir)
 	if p.musique {
 		return func() error { return d.lancerMusique(a, f, p.source) }, nil
