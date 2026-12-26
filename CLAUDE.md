@@ -30,14 +30,14 @@ Application Windows (Go + WebView2, interface sans dépendance). L'interface et 
 - Charger un film coupe l'effet en cours : `precharger` le fait dans les dix minutes avant, puis remet l'effet.
 - À confirmer sur de vraies guirlandes : le film repart-il de sa première image quand une autre était en cours ?
 
-## Effets en direct, boutons, soleil, inventaire, dessin
+## Effets en direct, boutons, soleil, dessin
 
-- Un film Twinkly boucle : l'heure, les compteurs (`minuteur.go`) et l'inventaire passent par `enDirect` (`rt`, comme la musique). `e.direct()` : catégorie « Heure et compteurs », ou recette qui commence par `direct|`. Jamais dans une playlist.
+- Un film Twinkly boucle : l'heure et les compteurs (`minuteur.go`) passent par `enDirect` (`rt`, comme la musique). `e.direct()` : catégorie « Heure et compteurs », ou recette qui commence par `direct|`. Jamais dans une playlist.
 - Le réglage d'un compteur suit l'identifiant : `rideau/chrono@<ms>` (marche), `rideau/chrono=<s>` (pause). `effetParID` et `accorde` l'ignorent ; en JS, passer par `base(id)`.
 - `boutons.go` : une écoute WebSocket par clé de Dirigera (`wss://ip:8443/v1`), rouverte seule. `isOn` d'un détecteur ne compte que s'il n'annonce pas `isDetected`. Messages lus dans les projets de lpgera et de Leggin : à confirmer sur les vrais boutons de Christophe.
 - Un effet lancé « pour un moment » passe par `passages`, qui remet l'état d'avant, sauf si la lampe a été changée à la main.
 - Blanc du soleil : contenu `couleur` d'identifiant `soleil`. `suivreSoleil` ne rallume jamais une lampe éteinte ailleurs.
-- Inventaire : `inventaires.json` et son verrou `invMu`, à part. Ne jamais prendre `mu` en tenant `invMu`. Un code inconnu est relu comme si le lecteur était en clavier américain sur un PC en français (`azerty`).
+- Le mur d'inventaire est retiré de cette version depuis la 1.5.1 : il est réservé à la version Premium (dépôt privé). `inventaires.json` reste sur le PC, sans y toucher.
 - Dessin : une couche `image` avec `Grille`, un point par LED (`surGrille`, `TestDessinSurGrille`). 1024 points au plus, 250 de côté. Le GIF exporté est agrandi 16 fois : rouvert dans l'atelier, il revient point pour point.
 - Une nouvelle page JS s'ajoute à `ui/index.html` et à la liste de `TestLangues`.
 

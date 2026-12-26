@@ -42,7 +42,7 @@ function etat(a) {
   if (!a.enLigne) return tr('Hors ligne');
   if (!a.allume) return tr('Éteinte');
   const p = a.joue.type === 'playlist' && E.playlists.find(p => p.id === a.joue.id);
-  return p ? nomPl(p) : a.joue.type === 'inventaire' ? tr('Inventaire') : a.joue.type === 'couleur' ? (a.joue.id === 'soleil' ? tr('Blanc qui suit le soleil') : a.joue.id[0] === 'k' ? tr`Blanc ${+a.joue.id.slice(1)} K` : tr('Couleur unie')) : a.joue.type === 'musique' ? tr('Musique') : effet(a.joue.id)?.Genre === a.genre ? nomEffet(effet(a.joue.id)) : tr('Allumée');
+  return p ? nomPl(p) : a.joue.type === 'couleur' ? (a.joue.id === 'soleil' ? tr('Blanc qui suit le soleil') : a.joue.id[0] === 'k' ? tr`Blanc ${+a.joue.id.slice(1)} K` : tr('Couleur unie')) : a.joue.type === 'musique' ? tr('Musique') : effet(a.joue.id)?.Genre === a.genre ? nomEffet(effet(a.joue.id)) : tr('Allumée');
 }
 function choix(id, genre, nom) {
   const pl = E.playlists.filter(p => genre ? p.genres.includes(genre) : p.genres.length), l = genre ? F.filter(e => e.Genre === genre) : [];

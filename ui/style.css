@@ -198,18 +198,6 @@ html[data-sombre=""] #decor i{background:#9db4d8}
 @media (max-height:760px){.atelier canvas{height:150px}}
 @media (max-height:560px){.atelier{position:static}}
 
-/* Inventaire */
-.inv-nb{font:650 26px var(--titre)}
-.jauge{height:10px;border-radius:6px;background:var(--bord);margin-top:14px;overflow:hidden}.jauge i{display:block;height:100%;background:var(--ok);transition:width .2s}
-.lu{min-height:32px;font-size:18px;font-weight:600;margin-bottom:12px;overflow-wrap:anywhere}.lu.ok{color:var(--ok)}.lu.inconnu{color:var(--alerte)}.lu.deja{color:var(--doux)}
-.mur{display:grid;grid-template-columns:repeat(auto-fill,minmax(16px,1fr));gap:4px;background:var(--nuit);border-radius:16px;padding:14px;max-height:260px;overflow:auto}
-.mur i{aspect-ratio:1;border-radius:4px;background:#6b3a10}.mur .vu{background:#22b45e}.mur .ici{outline:2px solid #fff}
-.articles{max-height:420px;overflow:auto}
-.article{display:flex;align-items:center;gap:14px;padding:8px 4px;border-top:1px solid var(--bord);content-visibility:auto;contain-intrinsic-height:54px}
-.article>span:not(.petit){flex:1;min-width:0}.article b,.article small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.article small{color:var(--doux)}
-.article input{width:20px;height:20px;accent-color:var(--accent);flex:none}
-textarea{width:100%;margin:12px 0;border-radius:12px;border:1px solid var(--bord);background:var(--carte);color:inherit;padding:12px 14px;font:14px/1.5 Consolas,monospace;resize:vertical;-webkit-user-select:text;user-select:text}
-
 /* Atelier de dessin */
 .outils{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:18px 0 14px}.outils .seg button{padding:7px 12px;display:grid;place-items:center;min-width:42px;min-height:36px}
 .outils .ep{display:block;border-radius:2px;background:currentColor}.outils .rond:disabled{opacity:.4}

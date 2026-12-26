@@ -37,8 +37,8 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 | ![Effect creator](captures/create-en.jpg) | ![Schedules](captures/schedule-en.jpg) |
 | **Supported products** | **Effects for a product** |
 | ![Supported products](captures/products-en.jpg) | ![Effects suggested for a curtain](captures/product-effects-en.jpg) |
-| **Drawing workshop** | **Inventory wall** |
-| ![Drawing workshop](captures/drawing-en.jpg) | ![Inventory wall](captures/inventory-en.jpg) |
+| **Drawing workshop** | |
+| ![Drawing workshop](captures/drawing-en.jpg) | |
 
 ## What it does
 
@@ -51,7 +51,6 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 - **Drawing workshop**, under "Create": make a picture at the size of your light, one dot per LED, from its number of LEDs or a width and height. Pencil, eraser, fill, lines, rectangles, undo, and several frames to animate it. Export it as PNG or GIF, or use it as a layer.
 - **IKEA buttons and sensors**: a short, double or long press, motion, a door opening or a leak starts an effect on any light of any brand, for a while or until you change it, and only at night if you wish. Needs a paired Dirigera hub.
 - **White that follows the sun**: warm at night, cooler at midday, between two limits you choose.
-- **Inventory wall**: paste a list or open a CSV file, then scan barcodes. Each item has its place on the curtain and turns green once scanned; missing ones stay orange and can pulse. Unknown codes are kept, and the result exports as CSV.
 - **Images and GIFs**: converted to 32 × 32 points and 60 frames at most. They look sharpest on a curtain.
 - **Sharing**: save an effect as a small `.lumignon` file that someone else opens under "Create".
 - **Effect speed and colour intensity**, set for each light.
@@ -71,7 +70,7 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 ## Good to know
 
 - A Twinkly effect is stored in the lights: it keeps playing when the app is closed.
-- The time, countdowns, the stopwatch, the inventory wall and the white that follows the sun are sent live: Lumignon has to keep running, whatever the brand. Playlists cannot contain the first four. On a panel too small for digits, only their colour shows.
+- The time, countdowns, the stopwatch and the white that follows the sun are sent live: Lumignon has to keep running, whatever the brand. Playlists cannot contain the first three. On a panel too small for digits, only their colour shows.
 - IKEA buttons keep what the IKEA app makes them do: Lumignon acts in addition.
 - A Govee light is animated live by Lumignon. If you quit, it stays on with its last colour, without animation. Closing the window does not quit: Lumignon keeps running next to the clock.
 - On Govee strips, effects move from segment to segment. This is automatic for 10 models (H16C0, H6056, H608B, H610A, H612B, H616D, H618A, H619A, H61D3, H7038). For others, set the number of segments in the light's settings, otherwise the whole strip changes colour at once; for about thirty more models, the settings suggest a number. This mode is not documented by Govee, so it stays experimental.
@@ -87,7 +86,7 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 - Twinkly lights accept one session at a time: close the Twinkly app while an effect is loading.
 - Twinkly lights hold up to 16 effects. Lumignon asks before deleting effects it did not create.
 
-Settings are stored in `%APPDATA%\Lumignon\config.json`, inventories in `inventaires.json` next to it.
+Settings are stored in `%APPDATA%\Lumignon\config.json`.
 
 ## Security
 
@@ -168,7 +167,6 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface with fake lights of ea
 | `boutons.go`, `websocket.go`, `ui/boutons.js` | IKEA buttons and sensors: listening to the hub, actions |
 | `minuteur.go` | Time, countdown, stopwatch |
 | `soleil_blanc.go` | White that follows the sun |
-| `inventaire.go`, `ui/inventaire.js` | Inventory wall |
 | `ui/dessin.js` | Drawing workshop, PNG and GIF export |
 | `lifx_modeles.go` | Colour LIFX models, from the list published by LIFX |
 | `segments_govee.go` | Colours by segment on Govee strips |
