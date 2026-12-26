@@ -31,6 +31,7 @@ function appliquerTheme(ap) {
   const t = themeParId(ap.theme), sombre = estSombre(ap.mode), c = sombre ? t.sombre : t.clair, s = document.documentElement.style;
   for (const [k] of COULEURS) s.setProperty('--' + k, c[k]);
   s.setProperty('--encre', contraste(c.accent, '#10131a') > contraste(c.accent, '#ffffff') ? '#10131a' : '#ffffff');
+  s.setProperty('--alerte', sombre ? '#ff8a8e' : '#c42b31'); s.setProperty('--ok', sombre ? '#3fbf83' : '#1c7f50');
   document.documentElement.style.colorScheme = sombre ? 'dark' : 'light';
   document.documentElement.dataset.sombre = sombre ? '1' : '';
   if (window.titreSombre) window.titreSombre(sombre);

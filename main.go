@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"net/http"
 	"net/url"
@@ -50,6 +51,10 @@ type etatApp struct {
 	Associer    []aAssocier    `json:"associer"` // Nanoleaf et Dirigera trouvés, pas encore associés
 	RetardSon   int            `json:"retardSon"`
 	Langue      string         `json:"langue"` // langue affichée
+
+	Declencheurs []Declencheur `json:"declencheurs"`
+	Commandes    []commande    `json:"commandes"` // boutons et capteurs de la Dirigera
+	Ecoute       bool          `json:"ecoute"`    // la Dirigera annonce les appuis
 }
 
 type reglages struct {
@@ -62,6 +67,8 @@ type reglages struct {
 	ArrierePlan   bool      `json:"arrierePlan"`
 	DemarrageAuto bool      `json:"demarrageAuto"`
 	ModeDoux      bool      `json:"modeDoux"`
+	SoleilChaud   int       `json:"soleilChaud"`
+	SoleilFroid   int       `json:"soleilFroid"`
 }
 
 const cleMasquee = "••••••••"
@@ -77,20 +84,23 @@ func etatComplet() etatApp {
 	es := soleilErreur
 	soleilMu.Unlock()
 	tel, ess, assoc := etatTelephone(), essaiEnCours(), resteAAssocier()
+	com, _, ecoute := etatCommandes()
 	mu.Lock()
 	defer mu.Unlock()
 	e := etatApp{Telephone: tel, Essai: ess, Appareils: []vueAppareil{}, Playlists: append([]Playlist{}, cfg.Playlists...), Regles: append([]Regle{}, cfg.Regles...), Creations: append([]Creation{}, cfg.Creations...),
-		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg, Associer: assoc, RetardSon: cfg.RetardSon, Langue: langueActive()}
+		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg, Associer: assoc, RetardSon: cfg.RetardSon, Langue: langueActive(),
+		Declencheurs: append([]Declencheur{}, cfg.Declencheurs...), Commandes: com, Ecoute: ecoute}
+	chaud, froid := bornesSoleil()
 	for _, a := range cfg.Appareils {
 		e.Appareils = append(e.Appareils, vue(a))
 	}
-	e.Reglages = reglages{cfg.Apparence, cfg.Langue, cfg.Position, cfg.SourceSoleil, "", append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto, cfg.ModeDoux}
+	e.Reglages = reglages{cfg.Apparence, cfg.Langue, cfg.Position, cfg.SourceSoleil, "", append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto, cfg.ModeDoux, chaud, froid}
 	if cfg.CleSoleil != "" {
 		e.Reglages.CleSoleil = cleMasquee
 	}
 	s := soleilConfig()
 	j, ok := s(now)
-	e.Soleil = map[string]any{"connu": ok, "erreur": es}
+	e.Soleil = map[string]any{"connu": ok, "erreur": es, "blanc": calculerBlanc(now)}
 	if ok {
 		e.Soleil["lever"], e.Soleil["coucher"], e.Soleil["source"] = j.Lever, j.Coucher, j.Source
 	}
@@ -223,14 +233,17 @@ func routes() http.Handler {
 	})
 	m.HandleFunc("GET /api/etat", func(w http.ResponseWriter, r *http.Request) { repondre(w, etatComplet()) })
 	m.HandleFunc("GET /api/catalogue", func(w http.ResponseWriter, r *http.Request) {
-		ac, nv := map[string]map[string]string{}, []string{}
+		ac, nv, vifs := map[string]map[string]string{}, []string{}, []string{}
 		for i := range effets {
 			ac[effets[i].ID] = ligneAccordee(effets[i].ID)
 			if effets[i].nouveau() {
 				nv = append(nv, effets[i].ID)
 			}
+			if effets[i].direct() {
+				vifs = append(vifs, effets[i].ID)
+			}
 		}
-		repondre(w, map[string]any{"effets": effets, "genres": genres, "categories": categories, "accords": ac, "segments": segmentsConnus(), "produits": produits, "nouveaux": nv, "version": version, "go": runtime.Version(), "claudeCode": claudeCode})
+		repondre(w, map[string]any{"effets": effets, "genres": genres, "categories": categories, "accords": ac, "segments": segmentsConnus(), "produits": produits, "nouveaux": nv, "directs": vifs, "version": version, "go": runtime.Version(), "claudeCode": claudeCode})
 	})
 	m.HandleFunc("GET /api/apercu", func(w http.ResponseWriter, r *http.Request) {
 		if len([]rune(r.URL.Query().Get("texte"))) > 80 {
@@ -279,9 +292,11 @@ func routes() http.Handler {
 			refuser(w, 400, err.Error())
 			return
 		}
-		n := c.eclats()
-		if q.Adoucir {
-			c, n = c.adoucir(n)
+		io.Copy(io.Discard, r.Body) // tout lire : le serveur voit alors l'écran abandonner la demande
+		c, n, err := c.jauger(r.Context(), q.Adoucir)
+		if err != nil {
+			refuser(w, 503, err.Error())
+			return
 		}
 		c.Nom = nom
 		repondre(w, map[string]any{"eclats": n, "max": eclatsMax, "creation": c})
@@ -313,6 +328,13 @@ func routes() http.Handler {
 		}
 		repondre(w, p)
 	})
+	m.HandleFunc("GET /api/image", func(w http.ResponseWriter, r *http.Request) { // pour reprendre un dessin
+		if i := lireImage(r.URL.Query().Get("id")); i != nil {
+			repondre(w, i)
+		} else {
+			refuser(w, 404, "L'image de cet effet est introuvable.")
+		}
+	})
 	m.HandleFunc("POST /api/image", func(w http.ResponseWriter, r *http.Request) {
 		var q Image
 		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&q) != nil {
@@ -335,6 +357,10 @@ func routes() http.Handler {
 		sonPage.noter(n)
 		w.WriteHeader(204)
 	})
+	m.HandleFunc("GET /api/geste", func(w http.ResponseWriter, r *http.Request) { // dernier appui vu, pour choisir un bouton en l'essayant
+		_, g, _ := etatCommandes()
+		repondre(w, g)
+	})
 	m.HandleFunc("GET /api/reseaux", func(w http.ResponseWriter, r *http.Request) {
 		l := []string{}
 		for _, p := range reseauxDuPC() {
@@ -350,6 +376,8 @@ func routes() http.Handler {
 		}
 		repondre(w, l)
 	})
+
+	routesInventaire(m)
 
 	post := func(route string, f func(r *http.Request, lire func(any) bool) (int, string)) {
 		m.HandleFunc("POST /api/"+route, func(w http.ResponseWriter, r *http.Request) {
@@ -592,6 +620,31 @@ func routes() http.Handler {
 		}
 		return 0, ""
 	})
+	post("declencheurs", func(r *http.Request, lire func(any) bool) (int, string) {
+		var q []Declencheur
+		if !lire(&q) {
+			return 400, illisible
+		}
+		if err := verifierDeclencheurs(q); err != nil {
+			return 400, err.Error()
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		cfg.Declencheurs = q
+		enregistrer()
+		return 0, ""
+	})
+	post("declencher", func(r *http.Request, lire func(any) bool) (int, string) { // essayer sans appuyer sur le bouton
+		var q Declencheur
+		if !lire(&q) {
+			return 400, illisible
+		}
+		if err := verifierDeclencheurs([]Declencheur{q}); err != nil {
+			return 400, err.Error()
+		}
+		go func() { defer rattraper(nil); q.executer() }()
+		return 0, ""
+	})
 	post("retard", func(r *http.Request, lire func(any) bool) (int, string) {
 		var q struct{ Valeur int }
 		if !lire(&q) {
@@ -619,7 +672,11 @@ func routes() http.Handler {
 			}
 			for _, et := range q[i].Etapes {
 				for g, id := range et {
-					if e := effetParID(id); id != "" && (e == nil || e.Genre != g) {
+					e := effetParID(id)
+					if e != nil && e.direct() {
+						return 400, "Une playlist ne peut pas contenir l'heure ni un compteur."
+					}
+					if id != "" && (e == nil || e.Genre != g) {
 						return 400, "Un effet ne correspond pas à son type de guirlande."
 					}
 				}
@@ -655,7 +712,8 @@ func routes() http.Handler {
 	})
 	post("reglages", func(r *http.Request, lire func(any) bool) (int, string) {
 		mu.Lock()
-		q := reglages{cfg.Apparence, cfg.Langue, cfg.Position, cfg.SourceSoleil, cleMasquee, append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto, cfg.ModeDoux}
+		chaud, froid := bornesSoleil()
+		q := reglages{cfg.Apparence, cfg.Langue, cfg.Position, cfg.SourceSoleil, cleMasquee, append([]string{}, cfg.Reseaux...), cfg.ArrierePlan, cfg.DemarrageAuto, cfg.ModeDoux, chaud, froid}
 		mu.Unlock()
 		q.Apparence.Themes = nil
 		if !lire(&q) {
@@ -690,6 +748,7 @@ func routes() http.Handler {
 		auto := cfg.DemarrageAuto != q.DemarrageAuto
 		cfg.Apparence, cfg.Position, cfg.SourceSoleil = q.Apparence, q.Position, q.SourceSoleil
 		cfg.Reseaux, cfg.ArrierePlan, cfg.DemarrageAuto = res, q.ArrierePlan, q.DemarrageAuto
+		cfg.SoleilChaud, cfg.SoleilFroid = min(max(q.SoleilChaud, blancMin), blancMax), min(max(q.SoleilFroid, blancMin), blancMax)
 		change := cfg.ModeDoux != q.ModeDoux
 		cfg.ModeDoux = q.ModeDoux
 		modeDoux.Store(q.ModeDoux)
@@ -713,6 +772,7 @@ func routes() http.Handler {
 			}
 		}
 		actualiserSoleil(p, src, cle, time.Now(), r.URL.Query().Get("soleil") != "")
+		suivreSoleil(time.Now())
 		return 0, ""
 	})
 	return gardien(m)
@@ -806,6 +866,13 @@ func servir() {
 		mu.Lock()
 		rechercheEnCours = false
 		mu.Unlock()
+		go boucleSoleil()
+		go func() {
+			for {
+				veillerIkea()
+				time.Sleep(5 * time.Second)
+			}
+		}()
 		boucleProgrammation()
 	}()
 }

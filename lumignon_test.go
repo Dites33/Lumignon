@@ -89,7 +89,7 @@ func TestIdentiqueAuPHP(t *testing.T) {
 		}
 		for i := range effets {
 			e := &effets[i]
-			if e.Genre != g.go_ || e.cle() == "decompte" || e.nouveau() { // propre à Lumignon
+			if e.Genre != g.go_ || e.cle() == "decompte" || e.nouveau() || e.direct() { // propre à Lumignon
 				continue
 			}
 			d := t.TempDir()
@@ -740,6 +740,18 @@ func TestLangues(t *testing.T) {
 	cre, _ := os.ReadFile("ui/createur.js")
 	pro, _ := os.ReadFile("ui/produits.js")
 	js = append(append(append(append(js, tel...), lec...), cre...), pro...)
+	for _, f := range []string{"dessin", "boutons", "inventaire"} {
+		b, err := os.ReadFile("ui/" + f + ".js")
+		if err != nil {
+			t.Fatal(err)
+		}
+		js = append(js, b...)
+	}
+	for _, l := range regexp.MustCompile(`(?m)^const (?:GESTES|TYPES_IKEA|OUTILS) = .*$`).FindAll(js, -1) { // traduits par leur variable
+		for _, x := range regexp.MustCompile(`'(\p{Lu}[^']+)'`).FindAllStringSubmatch(string(l), -1) {
+			verifier(x[1], "listes")
+		}
+	}
 	for _, x := range regexp.MustCompile(`\['[a-z]+', '([A-Z][^']+)'\]`).FindAllStringSubmatch(string(cre), -1) { // noms des motifs
 		verifier(x[1], "createur.js")
 	}

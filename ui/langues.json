@@ -4438,5 +4438,920 @@
 "Comfort and help",
 "Komfort und Hilfe",
 "Confort y ayuda"
+],
+"Cet effet n'a pas pu être calculé pour cette lampe.": [
+"This effect could not be computed for this light.",
+"Dieser Effekt konnte für diese Lampe nicht berechnet werden.",
+"No se pudo calcular este efecto para esta lámpara."
+],
+"Cet effet est trop lourd à mesurer. Retirez une couche ou raccourcissez un texte.": [
+"This effect is too heavy to measure. Remove a layer or shorten a text.",
+"Dieser Effekt ist zu aufwendig zum Messen. Entfernen Sie eine Ebene oder kürzen Sie einen Text.",
+"Este efecto es demasiado pesado para medirlo. Quita una capa o acorta un texto."
+],
+"La guirlande n'a pas répondu à une commande.": [
+"The lights did not respond to a command.",
+"Die Lichterkette hat auf einen Befehl nicht geantwortet.",
+"La guirnalda no ha respondido a una orden."
+],
+"Action": [
+"Action",
+"Aktion",
+"Acción"
+],
+"Afficher l’inventaire": [
+"Show the inventory",
+"Inventar anzeigen",
+"Mostrar el inventario"
+],
+"Afficher": [
+"Show",
+"Anzeigen",
+"Mostrar"
+],
+"Ajouter une copie de cette image": [
+"Add a copy of this frame",
+"Kopie dieses Bildes hinzufügen",
+"Añadir una copia de esta imagen"
+],
+"Ajoutez une image, changez-la un peu, et le dessin s’anime.": [
+"Add a frame, change it slightly, and the drawing comes to life.",
+"Fügen Sie ein Bild hinzu, ändern Sie es leicht, und die Zeichnung bewegt sich.",
+"Añada una imagen, cámbiela un poco y el dibujo cobra vida."
+],
+"Allez à l’autre bout, puis appuyez sur Espace.": [
+"Move to the other end, then press Space.",
+"Gehen Sie zum anderen Ende und drücken Sie die Leertaste.",
+"Vaya al otro extremo y pulse Espacio."
+],
+"Animation": [
+"Animation",
+"Animation",
+"Animación"
+],
+"Annuler le dernier trait": [
+"Undo the last stroke",
+"Letzten Strich rückgängig machen",
+"Deshacer el último trazo"
+],
+"Appareil introuvable": [
+"Device not found",
+"Gerät nicht gefunden",
+"Dispositivo no encontrado"
+],
+"Appui court": [
+"Short press",
+"Kurz drücken",
+"Pulsación corta"
+],
+"Appui long": [
+"Long press",
+"Lang drücken",
+"Pulsación larga"
+],
+"Appuyez dessus pour le trouver tout de suite.": [
+"Press it to find it right away.",
+"Drücken Sie darauf, um ihn sofort zu finden.",
+"Púlselo para encontrarlo enseguida."
+],
+"Appuyez sur le bouton": [
+"Press the button",
+"Drücken Sie die Taste",
+"Pulse el botón"
+],
+"Après {0} min": [
+"After {0} min",
+"Nach {0} Min.",
+"Después de {0} min"
+],
+"Articles : {0}": [
+"Items: {0}",
+"Artikel: {0}",
+"Artículos: {0}"
+],
+"Articles": [
+"Items",
+"Artikel",
+"Artículos"
+],
+"Associer la Dirigera": [
+"Pair the Dirigera",
+"Dirigera koppeln",
+"Vincular la Dirigera"
+],
+"Aucun code inconnu.": [
+"No unknown codes.",
+"Keine unbekannten Codes.",
+"Ningún código desconocido."
+],
+"Autre taille": [
+"Other size",
+"Andere Größe",
+"Otro tamaño"
+],
+"Blanc qui suit le soleil": [
+"White that follows the sun",
+"Weiß nach dem Sonnenstand",
+"Blanco que sigue al sol"
+],
+"Bouton enregistré.": [
+"Button saved.",
+"Taste gespeichert.",
+"Botón guardado."
+],
+"Bouton ou capteur": [
+"Button or sensor",
+"Taste oder Sensor",
+"Botón o sensor"
+],
+"Bouton": [
+"Button",
+"Taste",
+"Botón"
+],
+"Boutons": [
+"Buttons",
+"Tasten",
+"Botones"
+],
+"Ce bouton n’est pas enregistré.": [
+"This button is not saved.",
+"Diese Taste ist nicht gespeichert.",
+"Este botón no está guardado."
+],
+"Ce dessin sera perdu.": [
+"This drawing will be lost.",
+"Diese Zeichnung geht verloren.",
+"Este dibujo se perderá."
+],
+"Ce fichier est trop gros.": [
+"This file is too large.",
+"Diese Datei ist zu groß.",
+"Este archivo es demasiado grande."
+],
+"Ces réglages s’ajoutent à ceux de l’appli IKEA : si le bouton y commande déjà une lampe, les deux se feront. Lumignon doit rester ouvert, même réduit près de l’horloge.": [
+"These settings add to those of the IKEA app: if the button already controls a lamp there, both will happen. Lumignon must stay open, even minimised near the clock.",
+"Diese Einstellungen gelten zusätzlich zur IKEA-App: Steuert die Taste dort schon eine Lampe, passiert beides. Lumignon muss geöffnet bleiben, auch minimiert neben der Uhr.",
+"Estos ajustes se suman a los de la app de IKEA: si el botón ya controla allí una lámpara, se harán las dos cosas. Lumignon debe seguir abierto, aunque esté minimizado junto al reloj."
+],
+"Cette liste n'existe plus.": [
+"This list no longer exists.",
+"Diese Liste gibt es nicht mehr.",
+"Esta lista ya no existe."
+],
+"Changer la durée": [
+"Change the duration",
+"Dauer ändern",
+"Cambiar la duración"
+],
+"Choisir": [
+"Choose",
+"Auswählen",
+"Elegir"
+],
+"Choisissez la fin du compte à rebours.": [
+"Choose when the countdown ends.",
+"Wählen Sie das Ende des Countdowns.",
+"Elija el final de la cuenta atrás."
+],
+"Choisissez un bouton ou un capteur, et ce qui le déclenche.": [
+"Choose a button or a sensor, and what triggers it.",
+"Wählen Sie eine Taste oder einen Sensor und den Auslöser.",
+"Elija un botón o un sensor y lo que lo activa."
+],
+"Choisissez une durée.": [
+"Choose a duration.",
+"Wählen Sie eine Dauer.",
+"Elija una duración."
+],
+"Chronomètre": [
+"Stopwatch",
+"Stoppuhr",
+"Cronómetro"
+],
+"Cocher": [
+"Check off",
+"Abhaken",
+"Marcar"
+],
+"Code à cocher": [
+"Code to check off",
+"Code zum Abhaken",
+"Código para marcar"
+],
+"Code": [
+"Code",
+"Code",
+"Código"
+],
+"Compte à rebours libre": [
+"Custom countdown",
+"Freier Countdown",
+"Cuenta atrás libre"
+],
+"Connexion à la Dirigera… Vérifiez qu’elle est allumée si ce message reste.": [
+"Connecting to the Dirigera… If this message stays, check that it is on.",
+"Verbindung zur Dirigera… Bleibt diese Meldung, prüfen Sie, ob sie eingeschaltet ist.",
+"Conectando con la Dirigera… Si este mensaje no desaparece, compruebe que está encendida."
+],
+"Couleur": [
+"Colour",
+"Farbe",
+"Color"
+],
+"Crayon": [
+"Pencil",
+"Stift",
+"Lápiz"
+],
+"Créer une liste": [
+"Create a list",
+"Liste anlegen",
+"Crear una lista"
+],
+"Date et heure": [
+"Date and time",
+"Datum und Uhrzeit",
+"Fecha y hora"
+],
+"De 20 h à 7 h, tant que le lieu n’est pas indiqué.": [
+"From 8 pm to 7 am, until a location is set.",
+"Von 20 bis 7 Uhr, solange kein Ort angegeben ist.",
+"De 20 h a 7 h, mientras no se indique el lugar."
+],
+"Dessin : flèches pour se déplacer, Espace pour colorier": [
+"Drawing: arrow keys to move, Space to paint",
+"Zeichnung: Pfeiltasten zum Bewegen, Leertaste zum Malen",
+"Dibujo: flechas para moverse, Espacio para colorear"
+],
+"Dessin": [
+"Drawing",
+"Zeichnung",
+"Dibujo"
+],
+"Dessiner": [
+"Draw",
+"Zeichnen",
+"Dibujar"
+],
+"Donnez la liste de ce qui doit être là. Chaque article prend sa place sur le rideau de LED : il passe au vert quand vous lisez son code-barres, et les manquants restent en orange.": [
+"List what should be there. Each item gets its place on the LED curtain: it turns green when you scan its barcode, and missing items stay orange.",
+"Geben Sie an, was da sein soll. Jeder Artikel bekommt seinen Platz auf dem LED-Vorhang: Er wird grün, wenn Sie seinen Barcode scannen, fehlende bleiben orange.",
+"Indique lo que debe estar. Cada artículo tiene su lugar en la cortina de LED: se pone verde al leer su código de barras y los que faltan siguen en naranja."
+],
+"Donnez un nom à la liste, de 60 caractères au plus.": [
+"Give the list a name, 60 characters at most.",
+"Geben Sie der Liste einen Namen mit höchstens 60 Zeichen.",
+"Dé un nombre a la lista, de 60 caracteres como máximo."
+],
+"Double appui": [
+"Double press",
+"Doppelt drücken",
+"Doble pulsación"
+],
+"Du coucher au lever du soleil : aujourd’hui, {0} et {1}.": [
+"From sunset to sunrise: today, {0} and {1}.",
+"Von Sonnenuntergang bis Sonnenaufgang: heute {0} und {1}.",
+"De la puesta a la salida del sol: hoy, {0} y {1}."
+],
+"Démarrer": [
+"Start",
+"Starten",
+"Iniciar"
+],
+"Détecteur de fuite": [
+"Leak detector",
+"Wassermelder",
+"Detector de fugas"
+],
+"Détecteur de mouvement": [
+"Motion sensor",
+"Bewegungsmelder",
+"Detector de movimiento"
+],
+"Détecteur d’ouverture": [
+"Door or window sensor",
+"Türsensor",
+"Sensor de apertura"
+],
+"Emplacement": [
+"Location",
+"Lagerort",
+"Ubicación"
+],
+"En ce moment": [
+"Right now",
+"Im Moment",
+"Ahora mismo"
+],
+"En ligne": [
+"In a line",
+"In einer Linie",
+"En línea"
+],
+"En pause à {0}": [
+"Paused at {0}",
+"Pausiert bei {0}",
+"En pausa en {0}"
+],
+"En rideau": [
+"As a curtain",
+"Als Vorhang",
+"En cortina"
+],
+"Exporter en CSV": [
+"Export as CSV",
+"Als CSV exportieren",
+"Exportar en CSV"
+],
+"Exporter en GIF": [
+"Export as GIF",
+"Als GIF exportieren",
+"Exportar en GIF"
+],
+"Exporter en PNG": [
+"Export as PNG",
+"Als PNG exportieren",
+"Exportar en PNG"
+],
+"Faire ressortir les manquants": [
+"Highlight missing items",
+"Fehlende hervorheben",
+"Resaltar los que faltan"
+],
+"Faites le geste voulu : appui court, double ou long. Pour un capteur, passez devant ou ouvrez la porte.": [
+"Make the gesture you want: short, double or long press. For a sensor, walk past it or open the door.",
+"Machen Sie die gewünschte Geste: kurz, doppelt oder lang drücken. Bei einem Sensor gehen Sie vorbei oder öffnen Sie die Tür.",
+"Haga el gesto deseado: pulsación corta, doble o larga. Para un sensor, pase por delante o abra la puerta."
+],
+"Fermeture": [
+"Closing",
+"Schließen",
+"Cierre"
+],
+"Fichier enregistré dans vos téléchargements.": [
+"File saved in your downloads.",
+"Datei in Ihren Downloads gespeichert.",
+"Archivo guardado en sus descargas."
+],
+"Fin du compte à rebours": [
+"End of the countdown",
+"Ende des Countdowns",
+"Fin de la cuenta atrás"
+],
+"Fin le {0}": [
+"Ends on {0}",
+"Endet am {0}",
+"Termina el {0}"
+],
+"Forme": [
+"Shape",
+"Form",
+"Forma"
+],
+"Fuite d’eau détectée": [
+"Water leak detected",
+"Wasser erkannt",
+"Fuga de agua detectada"
+],
+"Geste": [
+"Gesture",
+"Geste",
+"Gesto"
+],
+"Gomme": [
+"Eraser",
+"Radierer",
+"Goma"
+],
+"Hauteur": [
+"Height",
+"Höhe",
+"Altura"
+],
+"Heure et compteurs": [
+"Time and counters",
+"Uhrzeit und Zähler",
+"Hora y contadores"
+],
+"Heure ou compteur": [
+"Time or counter",
+"Uhrzeit oder Zähler",
+"Hora o contador"
+],
+"Il est déjà terminé.": [
+"It has already ended.",
+"Er ist schon abgelaufen.",
+"Ya ha terminado."
+],
+"Il faut une Dirigera associée à Lumignon.": [
+"You need a Dirigera paired with Lumignon.",
+"Sie brauchen eine mit Lumignon gekoppelte Dirigera.",
+"Hace falta una Dirigera vinculada a Lumignon."
+],
+"Il finit par un bouquet. Lumignon l’envoie en direct : il doit rester ouvert, même réduit près de l’horloge.": [
+"It ends with fireworks. Lumignon sends it live: it must stay open, even minimised near the clock.",
+"Er endet mit einem Feuerwerk. Lumignon sendet ihn live und muss geöffnet bleiben, auch minimiert neben der Uhr.",
+"Termina con fuegos artificiales. Lumignon la envía en directo: debe seguir abierto, aunque esté minimizado junto al reloj."
+],
+"Ils battent doucement en orange, le reste baisse.": [
+"They pulse gently in orange while the rest dims.",
+"Sie pulsieren sanft orange, der Rest wird dunkler.",
+"Laten suavemente en naranja y el resto se atenúa."
+],
+"Image {0}": [
+"Frame {0}",
+"Bild {0}",
+"Imagen {0}"
+],
+"Images par seconde": [
+"Frames per second",
+"Bilder pro Sekunde",
+"Imágenes por segundo"
+],
+"Inconnu": [
+"Unknown",
+"Unbekannt",
+"Desconocido"
+],
+"Inconnus": [
+"Unknown",
+"Unbekannte",
+"Desconocidos"
+],
+"Inventaire": [
+"Inventory",
+"Inventar",
+"Inventario"
+],
+"Jusqu’au": [
+"Until",
+"Bis",
+"Hasta el"
+],
+"L'heure du PC, sur un ciel étoilé": [
+"The PC's time, on a starry sky",
+"Die Uhrzeit des PCs vor einem Sternenhimmel",
+"La hora del PC sobre un cielo estrellado"
+],
+"L'inventaire n'a pas pu être enregistré.": [
+"The inventory could not be saved.",
+"Das Inventar konnte nicht gespeichert werden.",
+"No se ha podido guardar el inventario."
+],
+"La liste est vide : il faut au moins un code.": [
+"The list is empty: it needs at least one code.",
+"Die Liste ist leer: Sie braucht mindestens einen Code.",
+"La lista está vacía: hace falta al menos un código."
+],
+"La liste et ses lectures seront perdues.": [
+"The list and its scans will be lost.",
+"Die Liste und ihre Scans gehen verloren.",
+"La lista y sus lecturas se perderán."
+],
+"La nuit": [
+"At night",
+"Nachts",
+"Por la noche"
+],
+"Lancer, puis éteindre": [
+"Start, then turn off",
+"Starten, dann ausschalten",
+"Iniciar y luego apagar"
+],
+"Lancez-le depuis une lampe, avec « Suivre le soleil ». Il est au plus chaud la nuit, au plus froid à mi-journée.": [
+"Start it from a lamp with “Follow the sun”. It is warmest at night and coolest at midday.",
+"Starten Sie es bei einer Lampe mit „Der Sonne folgen“. Nachts ist es am wärmsten, mittags am kühlsten.",
+"Inícielo desde una lámpara, con «Seguir al sol». Es más cálido por la noche y más frío a mediodía."
+],
+"Largeur × hauteur, en points": [
+"Width × height, in dots",
+"Breite × Höhe, in Punkten",
+"Ancho × alto, en puntos"
+],
+"Largeur": [
+"Width",
+"Breite",
+"Ancho"
+],
+"Le bouton ne lancera plus rien dans Lumignon. L’appli IKEA ne change pas.": [
+"The button will no longer start anything in Lumignon. The IKEA app does not change.",
+"Die Taste startet in Lumignon nichts mehr. Die IKEA-App ändert sich nicht.",
+"El botón ya no iniciará nada en Lumignon. La app de IKEA no cambia."
+],
+"Le chronomètre tourne.": [
+"The stopwatch is running.",
+"Die Stoppuhr läuft.",
+"El cronómetro está en marcha."
+],
+"Le fichier des inventaires est illisible.": [
+"The inventory file cannot be read.",
+"Die Inventardatei ist nicht lesbar.",
+"El archivo de inventarios no se puede leer."
+],
+"Le premier appui lance, le suivant éteint.": [
+"The first press starts, the next one turns off.",
+"Der erste Druck startet, der nächste schaltet aus.",
+"La primera pulsación inicia, la siguiente apaga."
+],
+"Le temps qui passe, avec pause et remise à zéro": [
+"Time passing, with pause and reset",
+"Die laufende Zeit, mit Pause und Zurücksetzen",
+"El tiempo que pasa, con pausa y puesta a cero"
+],
+"Le trouver": [
+"Find it",
+"Suchen",
+"Encontrarlo"
+],
+"Lisez un code-barres, ou tapez-le": [
+"Scan a barcode, or type it",
+"Barcode scannen oder eintippen",
+"Lea un código de barras o escríbalo"
+],
+"L’affichage est envoyé en direct : Lumignon doit rester ouvert.": [
+"The display is sent live: Lumignon must stay open.",
+"Die Anzeige wird live gesendet: Lumignon muss geöffnet bleiben.",
+"La imagen se envía en directo: Lumignon debe seguir abierto."
+],
+"L’heure": [
+"The time",
+"Die Uhrzeit",
+"La hora"
+],
+"Manquant": [
+"Missing",
+"Fehlt",
+"Falta"
+],
+"Manquants": [
+"Missing",
+"Fehlende",
+"Faltan"
+],
+"Minutes": [
+"Minutes",
+"Minuten",
+"Minutos"
+],
+"Modifier la liste": [
+"Edit the list",
+"Liste bearbeiten",
+"Modificar la lista"
+],
+"Modifier le dessin": [
+"Edit the drawing",
+"Zeichnung bearbeiten",
+"Modificar el dibujo"
+],
+"Montrer sur": [
+"Show on",
+"Zeigen auf",
+"Mostrar en"
+],
+"Mouvement détecté": [
+"Motion detected",
+"Bewegung erkannt",
+"Movimiento detectado"
+],
+"Nom de la liste": [
+"List name",
+"Name der Liste",
+"Nombre de la lista"
+],
+"Nombre de LED": [
+"Number of LEDs",
+"Anzahl der LEDs",
+"Número de LED"
+],
+"Nouveau bouton": [
+"New button",
+"Neue Taste",
+"Botón nuevo"
+],
+"Nouveau dessin": [
+"New drawing",
+"Neue Zeichnung",
+"Dibujo nuevo"
+],
+"Nouvelle liste": [
+"New list",
+"Neue Liste",
+"Lista nueva"
+],
+"Outils": [
+"Tools",
+"Werkzeuge",
+"Herramientas"
+],
+"Ouverture": [
+"Opening",
+"Öffnen",
+"Apertura"
+],
+"Ouvrir un CSV": [
+"Open a CSV",
+"CSV öffnen",
+"Abrir un CSV"
+],
+"Partir d’une image": [
+"Start from a picture",
+"Mit einem Bild beginnen",
+"Partir de una imagen"
+],
+"Pendant": [
+"For",
+"Für",
+"Durante"
+],
+"Plus de fuite": [
+"No more leak",
+"Kein Wasser mehr",
+"Ya no hay fuga"
+],
+"Plus de mouvement": [
+"No more motion",
+"Keine Bewegung mehr",
+"Ya no hay movimiento"
+],
+"Pour l’envoyer à quelqu’un comme effet, enregistrez-le puis choisissez « Partager ». Un PNG ou un GIF s’ouvre partout.": [
+"To send it to someone as an effect, save it, then choose “Share”. A PNG or a GIF opens anywhere.",
+"Um sie als Effekt zu senden, speichern Sie sie und wählen Sie „Teilen“. PNG und GIF lassen sich überall öffnen.",
+"Para enviarlo a alguien como efecto, guárdelo y elija «Compartir». Un PNG o un GIF se abre en cualquier sitio."
+],
+"Pour": [
+"For",
+"Für",
+"Para"
+],
+"Prendre une couleur": [
+"Pick a colour",
+"Farbe aufnehmen",
+"Tomar un color"
+],
+"Programmer un bouton": [
+"Set up a button",
+"Taste einrichten",
+"Programar un botón"
+],
+"Présent": [
+"Present",
+"Vorhanden",
+"Presente"
+],
+"Prêt à partir": [
+"Ready to start",
+"Startbereit",
+"Listo para empezar"
+],
+"Recommencer l’inventaire ?": [
+"Start the inventory again?",
+"Inventar neu beginnen?",
+"¿Volver a empezar el inventario?"
+],
+"Rectangle plein": [
+"Filled rectangle",
+"Gefülltes Rechteck",
+"Rectángulo relleno"
+],
+"Rectangle": [
+"Rectangle",
+"Rechteck",
+"Rectángulo"
+],
+"Remettre comme avant": [
+"Go back to how it was",
+"Vorherigen Zustand wiederherstellen",
+"Volver a como estaba"
+],
+"Remettre à zéro": [
+"Reset",
+"Zurücksetzen",
+"Poner a cero"
+],
+"Reprendre": [
+"Resume",
+"Fortsetzen",
+"Reanudar"
+],
+"Retirer cette image": [
+"Remove this frame",
+"Dieses Bild entfernen",
+"Quitar esta imagen"
+],
+"Rien ne manque.": [
+"Nothing is missing.",
+"Nichts fehlt.",
+"No falta nada."
+],
+"Rétablir": [
+"Redo",
+"Wiederholen",
+"Rehacer"
+],
+"Secondes": [
+"Seconds",
+"Sekunden",
+"Segundos"
+],
+"Seulement la nuit": [
+"Only at night",
+"Nur nachts",
+"Solo de noche"
+],
+"Son à la lecture": [
+"Sound when scanning",
+"Ton beim Scannen",
+"Sonido al leer"
+],
+"Suivre le soleil : blanc chaud le matin et le soir, plus froid à midi. Lumignon le change peu à peu, tant qu’il reste ouvert.": [
+"Follow the sun: warm white in the morning and evening, cooler at midday. Lumignon changes it little by little while it stays open.",
+"Der Sonne folgen: morgens und abends warmes Weiß, mittags kühler. Lumignon ändert es nach und nach, solange es geöffnet ist.",
+"Seguir al sol: blanco cálido por la mañana y por la noche, más frío a mediodía. Lumignon lo cambia poco a poco mientras sigue abierto."
+],
+"Suivre le soleil": [
+"Follow the sun",
+"Der Sonne folgen",
+"Seguir al sol"
+],
+"Terminal de lecture": [
+"Handheld scanner",
+"Handscanner",
+"Terminal de lectura"
+],
+"Touche « allumer »": [
+"“On” key",
+"Taste „Ein“",
+"Tecla «encender»"
+],
+"Touche « éteindre »": [
+"“Off” key",
+"Taste „Aus“",
+"Tecla «apagar»"
+],
+"Tous les articles redeviennent manquants et les codes inconnus sont effacés. Exportez d’abord si vous voulez garder ce résultat.": [
+"All items become missing again and unknown codes are erased. Export first if you want to keep this result.",
+"Alle Artikel gelten wieder als fehlend und unbekannte Codes werden gelöscht. Exportieren Sie zuerst, wenn Sie dieses Ergebnis behalten möchten.",
+"Todos los artículos vuelven a faltar y se borran los códigos desconocidos. Exporte antes si quiere conservar este resultado."
+],
+"Tous les boutons ne connaissent pas tous les gestes : « Le trouver » donne le bon.": [
+"Not every button knows every gesture: “Find it” gives the right one.",
+"Nicht jede Taste kennt jede Geste: „Suchen“ findet die richtige.",
+"No todos los botones conocen todos los gestos: «Encontrarlo» da el correcto."
+],
+"Tout effacer": [
+"Clear all",
+"Alles löschen",
+"Borrar todo"
+],
+"Tout est là.": [
+"Everything is there.",
+"Alles ist da.",
+"Está todo."
+],
+"Trait": [
+"Line",
+"Linie",
+"Línea"
+],
+"Un appui, une porte qui s’ouvre ou un passage dans le couloir, et vos lampes jouent l’effet choisi, quelle que soit leur marque.": [
+"A press, a door opening or someone in the hallway, and your lamps play the chosen effect, whatever their brand.",
+"Ein Tastendruck, eine offene Tür oder jemand im Flur, und Ihre Lampen spielen den gewählten Effekt, egal welche Marke.",
+"Una pulsación, una puerta que se abre o alguien en el pasillo, y sus lámparas muestran el efecto elegido, sea cual sea su marca."
+],
+"Un bouton IKEA peut tout lancer": [
+"An IKEA button can start anything",
+"Eine IKEA-Taste kann alles starten",
+"Un botón de IKEA puede iniciarlo todo"
+],
+"Un chronomètre": [
+"A stopwatch",
+"Eine Stoppuhr",
+"Un cronómetro"
+],
+"Un compte à rebours": [
+"A countdown",
+"Ein Countdown",
+"Una cuenta atrás"
+],
+"Un dessin a {0} points au plus.": [
+"A drawing has {0} dots at most.",
+"Eine Zeichnung hat höchstens {0} Punkte.",
+"Un dibujo tiene {0} puntos como máximo."
+],
+"Un point du dessin donne une LED. Choisissez une guirlande, un nombre de LED ou une taille.": [
+"One dot of the drawing is one LED. Choose a light, a number of LEDs or a size.",
+"Ein Punkt der Zeichnung ist eine LED. Wählen Sie eine Lichterkette, eine LED-Anzahl oder eine Größe.",
+"Un punto del dibujo es un LED. Elija una guirnalda, un número de LED o un tamaño."
+],
+"Une couleur par chiffre. L’affichage se lit sur un rideau, et Lumignon doit rester ouvert. Un compteur part quand vous lancez l’effet.": [
+"One colour per digit. The display is readable on a curtain, and Lumignon must stay open. A counter starts when you start the effect.",
+"Eine Farbe pro Ziffer. Die Anzeige ist auf einem Vorhang lesbar, und Lumignon muss geöffnet bleiben. Ein Zähler beginnt, wenn Sie den Effekt starten.",
+"Un color por cifra. Se lee en una cortina, y Lumignon debe seguir abierto. Un contador empieza al iniciar el efecto."
+],
+"Une ligne par article : code, nom, emplacement. Collez-la depuis un tableur, ou ouvrez un fichier CSV. Seul le code est obligatoire.": [
+"One line per item: code, name, location. Paste it from a spreadsheet, or open a CSV file. Only the code is required.",
+"Eine Zeile pro Artikel: Code, Name, Lagerort. Fügen Sie sie aus einer Tabelle ein oder öffnen Sie eine CSV-Datei. Nur der Code ist Pflicht.",
+"Una línea por artículo: código, nombre, ubicación. Péguela desde una hoja de cálculo o abra un archivo CSV. Solo el código es obligatorio."
+],
+"Une liste a 2000 articles au plus.": [
+"A list has 2000 items at most.",
+"Eine Liste hat höchstens 2000 Artikel.",
+"Una lista tiene 2000 artículos como máximo."
+],
+"Une nouvelle détection prolonge la durée. Si vous changez la lampe entre-temps, elle garde votre choix.": [
+"New motion extends the time. If you change the lamp meanwhile, it keeps your choice.",
+"Eine neue Erkennung verlängert die Zeit. Ändern Sie die Lampe inzwischen, behält sie Ihre Wahl.",
+"Una nueva detección prolonga el tiempo. Si cambia la lámpara entretanto, conserva su elección."
+],
+"Une playlist ne peut pas contenir l'heure ni un compteur.": [
+"A playlist cannot contain the time or a counter.",
+"Eine Playlist kann weder Uhrzeit noch Zähler enthalten.",
+"Una lista no puede contener la hora ni un contador."
+],
+"Utiliser ce dessin": [
+"Use this drawing",
+"Diese Zeichnung verwenden",
+"Usar este dibujo"
+],
+"Vers une date ou pour une durée, avec un bouquet final": [
+"To a date or for a duration, with final fireworks",
+"Bis zu einem Datum oder für eine Dauer, mit Feuerwerk am Ende",
+"Hasta una fecha o durante un tiempo, con fuegos artificiales al final"
+],
+"Voir l’animation": [
+"Play the animation",
+"Animation abspielen",
+"Ver la animación"
+],
+"Votre stock sur le mur": [
+"Your stock on the wall",
+"Ihr Bestand an der Wand",
+"Sus existencias en la pared"
+],
+"Vous avez déjà 20 listes : supprimez-en une d'abord.": [
+"You already have 20 lists: delete one first.",
+"Sie haben schon 20 Listen: Löschen Sie zuerst eine.",
+"Ya tiene 20 listas: elimine una primero."
+],
+"Vous avez trop de boutons programmés : supprimez-en un d'abord.": [
+"You have set up too many buttons: delete one first.",
+"Sie haben zu viele Tasten eingerichtet: Löschen Sie zuerst eine.",
+"Tiene demasiados botones programados: elimine uno primero."
+],
+"pile {0} %": [
+"battery {0}%",
+"Batterie {0} %",
+"pila {0} %"
+],
+"{0} : coché. Emplacement : {1}.": [
+"{0}: checked off. Location: {1}.",
+"{0}: abgehakt. Lagerort: {1}.",
+"{0}: marcado. Ubicación: {1}."
+],
+"{0} : coché. Tout est là.": [
+"{0}: checked off. Everything is there.",
+"{0}: abgehakt. Alles ist da.",
+"{0}: marcado. Está todo."
+],
+"{0} : coché.": [
+"{0}: checked off.",
+"{0}: abgehakt.",
+"{0}: marcado."
+],
+"{0} : déjà coché.": [
+"{0}: already checked off.",
+"{0}: schon abgehakt.",
+"{0}: ya marcado."
+],
+"{0} : {1}": [
+"{0}: {1}",
+"{0}: {1}",
+"{0}: {1}"
+],
+"{0} n’est pas dans la liste.": [
+"{0} is not in the list.",
+"{0} steht nicht auf der Liste.",
+"{0} no está en la lista."
+],
+"{0} sur {1}": [
+"{0} of {1}",
+"{0} von {1}",
+"{0} de {1}"
+],
+"À mi-journée": [
+"At midday",
+"Mittags",
+"A mediodía"
+],
+"Épaisseur": [
+"Thickness",
+"Strichstärke",
+"Grosor"
+],
+"État": [
+"Status",
+"Status",
+"Estado"
 ]
 }

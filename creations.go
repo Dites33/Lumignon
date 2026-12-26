@@ -41,11 +41,14 @@ type Couche struct {
 	Force    int      `json:"force"`   // en pour cent
 	Melange  string   `json:"melange"` // avec les couches du dessous
 	Image    string   `json:"image,omitempty"`
+	Grille   bool     `json:"grille,omitempty"` // dessin : un point par LED, sans garder les proportions
 	Texte    string   `json:"texte,omitempty"`
+	Compteur string   `json:"compteur,omitempty"` // heure, rebours, chrono
+	But      string   `json:"but,omitempty"`      // fin du compte à rebours : voir butValide
 }
 
 var (
-	motifs   = []string{"uni", "degrade", "bandes", "vague", "comete", "spirale", "anneaux", "scintille", "flamme", "plasma", "pluie", "image", "texte"}
+	motifs   = []string{"uni", "degrade", "bandes", "vague", "comete", "spirale", "anneaux", "scintille", "flamme", "plasma", "pluie", "image", "texte", "compteur"}
 	sens     = []string{"haut", "bas", "droite", "gauche"}
 	melanges = []string{"normal", "ajout", "clair", "filtre"}
 	couleurs = regexp.MustCompile(`^#[0-9a-f]{6}$`)
@@ -72,7 +75,7 @@ func (c *Creation) verifier() error {
 			return errors.New("Cet effet est illisible.")
 		}
 		if k.Motif != "image" {
-			k.Image = ""
+			k.Image, k.Grille = "", false
 		} else if lireImage(k.Image) == nil {
 			return errors.New("L'image de cet effet est introuvable.")
 		}
@@ -82,6 +85,21 @@ func (c *Creation) verifier() error {
 			return errors.New("Écrivez le texte de cet effet.")
 		} else if utf8.RuneCountInString(k.Texte) > 80 {
 			return errors.New("Le texte est limité à 80 caractères.")
+		}
+		if k.Motif != "compteur" {
+			k.Compteur, k.But = "", ""
+		} else {
+			if k.Compteur == "" {
+				k.Compteur = "heure"
+			}
+			if !slices.Contains(genresCompteur, k.Compteur) {
+				return errors.New("Cet effet est illisible.")
+			}
+			if k.Compteur != "rebours" {
+				k.But = ""
+			} else if !butValide(k.But) {
+				return errors.New("Choisissez la fin du compte à rebours.")
+			}
 		}
 		k.Vitesse, k.Taille, k.Force = min(max(k.Vitesse, 0), 10), min(max(k.Taille, 1), 10), min(max(k.Force, 5), 100)
 	}
@@ -110,8 +128,12 @@ func publierCreations(l []Creation) {
 
 func (c Creation) effet(genre string) effet {
 	b, _ := json.Marshal([]any{c.Duree, c.Couches})
+	recette := fmt.Sprintf("%x", sha1.Sum(b))
+	if genre == "rideau" && slices.ContainsFunc(c.Couches, func(k Couche) bool { return k.Motif == "compteur" }) {
+		recette = recetteDirect + recette
+	}
 	return effet{Genre: genre, ID: genre + "/" + c.ID, Nom: c.Nom, Categorie: mesEffets, Duree: c.boucle(genre), FPS: 15,
-		recette: fmt.Sprintf("%x", sha1.Sum(b)), fn: c.dessin(genre)}
+		recette: recette, fn: c.dessin(genre)}
 }
 
 // boucle : la durée choisie, répétée assez de fois pour lire le plus long des textes.
@@ -151,7 +173,7 @@ func (c Creation) dessin(genre string) fxFunc {
 			l[n].teint = append(l[n].teint, px{float64(u[0]), float64(u[1]), float64(u[2])})
 		}
 	}
-	return func(leds []led, enr bool, t, T float64, _ *state) []px {
+	return func(leds []led, enr bool, t, T float64, st *state) []px {
 		p := make([]px, len(leds))
 		l := l
 		if genre == "guirlande" && len(leds) < 40 { // peu de segments : un motif trop serré clignoterait au lieu d'avancer
@@ -164,12 +186,32 @@ func (c Creation) dessin(genre string) fxFunc {
 		for _, d := range leds {
 			C, R = max(C, d.c+1), max(R, d.r+1)
 		}
+		cadrans := make([]*cadran, len(l)) // une couche « compteur » : son texte, le même pour toutes les LED
+		points := make([]bool, len(l))
+		for n := range l {
+			if genre == "rideau" && l[n].Motif == "compteur" {
+				var txt string
+				txt, points[n] = l[n].compte(st, t)
+				kx, ky := proportions(C, R)
+				if st != nil {
+					kx, ky = st.kx, st.ky
+				}
+				k := nouveauCadran(txt, C, R, kx, ky)
+				cadrans[n] = &k
+			}
+		}
 		for i, d := range leds {
 			for n := range l {
 				teinte, alpha := px{}, 0.0
 				if genre == "rideau" && l[n].Motif == "texte" {
 					teinte, alpha = l[n].ecrit(d, C, R, t, T)
+				} else if cadrans[n] != nil {
+					teinte, alpha = l[n].affiche(cadrans[n], d, points[n])
 				} else {
+					d := d
+					if l[n].Grille {
+						d = surGrille(d, genre, C, R, len(leds))
+					}
 					teinte, alpha = l[n].point(d, genre, enr, t/float64(c.Duree))
 				}
 				p[i] = fondre2(p[i], teinte, alpha*float64(l[n].Force)/100, l[n].Melange)
@@ -273,7 +315,7 @@ func (k *calque) point(d led, genre string, enr bool, x float64) (px, float64) {
 		return k.palette(s/6 + 0.5), 1
 	case "image":
 		return k.dessin(d, genre, tour)
-	case "texte": // illisible ailleurs que sur un rideau : il n'en reste que les couleurs
+	case "texte", "compteur": // illisible ailleurs que sur un rideau : il n'en reste que les couleurs
 		return k.palette(u), 0.5 + 0.5*math.Sin(2*math.Pi*(u*2-tour))
 	default: // pluie : une goutte par colonne, chacune à son moment
 		col := int(d.a * 24)
@@ -313,6 +355,17 @@ func (k *calque) ecrit(d led, C, R int, t, T float64) (px, float64) {
 	return px{}, 0.85
 }
 
+// surGrille vise le milieu des points d'un dessin : à la taille du rideau ou de la guirlande, chaque point a sa LED.
+func surGrille(d led, genre string, C, R, n int) led {
+	switch genre {
+	case "rideau":
+		d.a, d.h = (float64(d.c)+0.5)/float64(C), 1-(float64(d.r)+0.5)/float64(R)
+	case "guirlande":
+		d.h = (d.h*float64(n-1) + 0.5) / float64(n)
+	}
+	return d
+}
+
 // dessin place l'image : à plat sur un rideau, enroulée sur un sapin, en ligne ailleurs.
 func (k *calque) dessin(d led, genre string, tour float64) (px, float64) {
 	if k.img == nil {
@@ -321,6 +374,8 @@ func (k *calque) dessin(d led, genre string, tour float64) (px, float64) {
 	x, y, n := d.a, 1-d.h, 0
 	if genre == "guirlande" {
 		x, y = d.h, 0.5
+	} else if k.Grille && genre == "rideau" { // voir surGrille
+		x, y = d.a, 1-d.h
 	} else if genre == "rideau" { // l'image garde ses proportions
 		ech := 1.0 // une image à fond transparent se voit en entier ; une image pleine couvre tout le rideau
 		if k.img.pleine() {
@@ -407,6 +462,15 @@ func oublierCreation(id string) error {
 			}
 		}
 		cfg.Regles[i].Cibles = cibles
+	}
+	for i := range cfg.Declencheurs {
+		cibles := slices.Clone(cfg.Declencheurs[i].Cibles)
+		for j := range cibles {
+			if est(cibles[j].Contenu.ID) {
+				cibles[j].Contenu = Contenu{Type: "reprendre"}
+			}
+		}
+		cfg.Declencheurs[i].Cibles = cibles
 	}
 	for _, a := range cfg.Appareils {
 		if est(a.Dernier.ID) {

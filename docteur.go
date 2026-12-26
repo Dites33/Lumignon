@@ -265,24 +265,30 @@ func (d *diagnostic) presente(a *Appareil, r reponseLampe) *diagnostic {
 			d.note("ok", dit("Lumignon est en train de charger un effet."))
 			return d.conclure("ok", dit("La guirlande est occupée : un effet se charge."), dit("Attendez la fin du chargement. Un grand rideau peut demander une minute."))
 		}
-		if a.tw.direct.libre() { // pendant la musique, une question couperait les images
-			a.tw.ip = a.IP
-			var m struct {
-				Mode string `json:"mode"`
+		func() {
+			defer a.op.Unlock()
+			if a.tw.direct.libre() { // pendant la musique, une question couperait les images
+				a.maj(func() { a.tw.ip = a.IP })
+				var m struct {
+					Mode string `json:"mode"`
+				}
+				r.err = a.tw.appel("GET", "led/mode", nil, &m)
+				r.allume = m.Mode != "off"
+				var b struct {
+					Valeur int    `json:"value"`
+					Mode   string `json:"mode"`
+				}
+				if r.err == nil && a.tw.appel("GET", "led/out/brightness", nil, &b) == nil && b.Mode == "enabled" {
+					r.lumiere = b.Valeur
+				}
+			} else {
+				r.allume = true
 			}
-			r.err = a.tw.appel("GET", "led/mode", nil, &m)
-			r.allume = m.Mode != "off"
-			var b struct {
-				Valeur int    `json:"value"`
-				Mode   string `json:"mode"`
-			}
-			if r.err == nil && a.tw.appel("GET", "led/out/brightness", nil, &b) == nil && b.Mode == "enabled" {
-				r.lumiere = b.Valeur
-			}
-		} else {
-			r.allume = true
+		}()
+		if r.err == errAbsente {
+			d.note("attention", dit("La guirlande n'a pas répondu à une commande."))
+			return d.conclure("attention", dit("Le Wi-Fi arrive mal jusqu'à la lampe."), dit("Rapprochez-la de la box ou d'un répéteur. Évitez de la poser derrière un radiateur, un miroir ou un appareil électrique."))
 		}
-		a.op.Unlock()
 		if r.err != nil {
 			d.note("probleme", dit("La guirlande refuse les commandes de Lumignon."))
 			return d.conclure("probleme", dit("Une autre application la pilote : elle n'accepte qu'une application à la fois."), dit("Fermez l'appli Twinkly sur tous les téléphones, attendez dix secondes, puis relancez l'effet."))

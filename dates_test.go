@@ -289,7 +289,7 @@ func TestCleSansRedirection(t *testing.T) {
 }
 
 func TestCommandesGoveeEspacees(t *testing.T) {
-	g := &govee{ip: "127.0.0.9"}
+	g := nouvelleGovee("127.0.0.9")
 	debut := time.Now()
 	for range 3 {
 		g.envoyer("turn", nil)

@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 )
 
 const texteDepart = "JOYEUX NOEL"
@@ -34,12 +35,17 @@ func choisirLangue(systeme []string) string {
 
 var langueSysteme = sync.OnceValue(func() string { return choisirLangue(languesDuSysteme()) })
 
+// langueAffichee : la dernière langue rendue par langueActive, lisible sans verrou.
+var langueAffichee atomic.Pointer[string]
+
 // langueActive : le choix de l'utilisateur, ou la langue du système ; mu doit être tenu.
 func langueActive() string {
-	if slices.Contains(langues, cfg.Langue) {
-		return cfg.Langue
+	l := cfg.Langue
+	if !slices.Contains(langues, l) {
+		l = langueSysteme()
 	}
-	return langueSysteme()
+	langueAffichee.Store(&l)
+	return l
 }
 
 // suivreLangue traduit le texte de départ des rideaux, sauf si l'utilisateur a écrit le sien ; mu doit être tenu.

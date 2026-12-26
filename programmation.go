@@ -333,7 +333,7 @@ func dateProche(regles []Regle, id string, now time.Time, delai time.Duration, s
 // pistes traduit des contenus pour un appareil ; mu doit être tenu.
 func pistes(a *Appareil, l []cible) (out []piste) {
 	for _, c := range l {
-		if p, err := preparerPiste(a, c.contenu); err == nil && len(p.effets) > 0 {
+		if p, err := preparerPiste(a, c.contenu); err == nil && len(p.effets) > 0 && !p.effets[0].direct() {
 			if p.texte = c.texte; p.texte == "" {
 				p.texte = a.Texte
 			}

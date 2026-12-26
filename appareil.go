@@ -3,7 +3,9 @@ package main
 import (
 	"errors"
 	"fmt"
+	"log"
 	"math"
+	"runtime/debug"
 	"slices"
 	"sort"
 	"strings"
@@ -49,6 +51,7 @@ type Appareil struct {
 	Erreur  string  `json:"-"`
 	Code    string  `json:"-"` // "memoire" : il faut l'accord de l'utilisateur
 
+	blancPose int    // dernier blanc envoyé, quand il suit le soleil
 	texteJoue string // texte de l'effet en cours, s'il vient d'une date
 
 	op sync.Mutex // une opération à la fois
@@ -59,8 +62,8 @@ type Appareil struct {
 
 // Contenu : ce qu'une guirlande joue.
 type Contenu struct {
-	Type string `json:"type"` // effet, playlist, couleur, musique, reprendre
-	ID   string `json:"id"`   // pour une couleur : #rrggbb
+	Type string `json:"type"` // effet, playlist, couleur, musique, inventaire, reprendre
+	ID   string `json:"id"`   // pour une couleur : #rrggbb ; un compteur porte son réglage (minuteur.go)
 }
 
 // vitesse et saturation de l'effet e sur cette guirlande. Un compte à rebours suit l'horloge.
@@ -84,6 +87,7 @@ type vueAppareil struct {
 	Erreur  string  `json:"erreur"`
 	Code    string  `json:"code"`
 	Films   int     `json:"films"`
+	Grille  [2]int  `json:"grille"` // d'un rideau, pour dessiner à sa taille
 }
 
 func vue(a *Appareil) vueAppareil {
@@ -93,7 +97,11 @@ func vue(a *Appareil) vueAppareil {
 	if c.Nom == "" {
 		c.Nom = a.NomUsine
 	}
-	return vueAppareil{c, a.Joue, a.Allume, a.EnLigne, a.Etape, a.Erreur, a.Code, len(a.Films)}
+	v := vueAppareil{c, a.Joue, a.Allume, a.EnLigne, a.Etape, a.Erreur, a.Code, len(a.Films), [2]int{}}
+	if a.Genre == "rideau" && a.LEDs > 0 {
+		v.Grille[0], v.Grille[1] = grilleSupposee(a.LEDs)
+	}
+	return v
 }
 
 func appareilParID(id string) *Appareil {
@@ -125,10 +133,23 @@ type piste struct {
 	effets   []*effet
 	secondes []int
 	texte    string
+	reglage  string    // d'un compteur : voir separerReglage
 	musique  bool      // suivre le son, en direct
 	source   string    // du son : voir sourceMusique
 	couleur  string    // couleur unie, à la place des effets
 	depart   time.Time // heure exacte du lancement ; vide : tout de suite
+}
+
+var errCalcul = errors.New("Cet effet n'a pas pu être calculé pour cette lampe.")
+
+// rattraper se place derrière defer : une lampe aux données absurdes ne doit pas arrêter les autres.
+func rattraper(suite func()) {
+	if r := recover(); r != nil {
+		log.Printf("calcul interrompu : %v\n%s", r, debug.Stack())
+		if suite != nil {
+			suite()
+		}
+	}
 }
 
 var errPasPret = errors.New("L'effet n'est pas encore dans la guirlande.")
@@ -143,7 +164,12 @@ func preparerPiste(a *Appareil, c Contenu) (piste, error) {
 		if e == nil {
 			return p, errors.New("Cet effet n'existe pas pour ce type de guirlande.")
 		}
-		return piste{effets: []*effet{e}, secondes: []int{0}}, nil
+		p = piste{effets: []*effet{e}, secondes: []int{0}}
+		if e.direct() {
+			_, r := separerReglage(id)
+			p.reglage = reglageDepart(e, r)
+		}
+		return p, nil
 	case "musique":
 		if !sourceMusique(c.ID) {
 			return p, errors.New("Rien à jouer.")
@@ -154,6 +180,12 @@ func preparerPiste(a *Appareil, c Contenu) (piste, error) {
 			return p, errors.New("Couleur invalide.")
 		}
 		return piste{couleur: c.ID}, nil
+	case "inventaire":
+		e := effetInventaire(c.ID, a.Genre)
+		if e == nil {
+			return p, errListe
+		}
+		return piste{effets: []*effet{e}, secondes: []int{0}, reglage: c.ID}, nil
 	case "reprendre":
 		if a.Dernier.Type == "" || a.Dernier.Type == "reprendre" {
 			return p, errors.New("Aucun effet n'a encore été joué sur cette guirlande.")
@@ -174,6 +206,9 @@ func preparerPiste(a *Appareil, c Contenu) (piste, error) {
 				}
 			}
 			e := effetParID(et[a.Genre])
+			if e != nil && e.direct() { // une Twinkly joue la playlist seule, sans l'heure
+				e = nil
+			}
 			if ref == 0 {
 				continue
 			}
@@ -242,12 +277,16 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			defer rattraper(func() { m.Lock(); res[c.a.ID] = errCalcul; m.Unlock() })
 			c.a.maj(func() { c.a.Erreur, c.a.Code, c.a.Etape = "", "", "Préparation" })
 			mu.Lock()
 			p, err := preparerPiste(c.a, c.contenu)
 			p.texte, p.depart = c.a.Texte, c.depart
 			if c.texte != "" {
 				p.texte = c.texte
+			}
+			if p.reglage != "" {
+				p.texte = p.reglage
 			}
 			mu.Unlock()
 			var lancer func() error
@@ -329,6 +368,9 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 				if c.a.LumiereARendre = 0; lum < c.normale {
 					c.a.LumiereARendre = c.normale
 				}
+				if c.contenu == contenuSoleil {
+					c.a.blancPose = kelvins(blancSoleil)
+				}
 				c.a.Joue, c.a.texteJoue, c.a.Allume, c.a.EnLigne = c.contenu, c.texte, true, true
 				if !c.date && c.contenu.Type != "musique" {
 					c.a.Dernier = c.contenu
@@ -394,7 +436,7 @@ func (a *Appareil) pilote() {
 			a.di = nouvelleDirecte(a)
 		}
 	} else if a.Marque == "govee" && a.gv == nil {
-		a.gv = &govee{ip: a.IP}
+		a.gv = nouvelleGovee(a.IP)
 	} else if a.Marque != "govee" && a.tw == nil {
 		a.tw = &twinkly{ip: a.IP}
 	}
@@ -486,7 +528,9 @@ func (a *Appareil) rejoindre() {
 		return
 	}
 	if a.Marque == "govee" {
-		a.gv.ip = a.IP
+		var ip string
+		a.maj(func() { ip = a.IP })
+		a.gv.ip.Store(&ip)
 		s, ok := a.gv.etat()
 		if !ok && a.gv.arme.Load() { // certaines lampes se taisent pendant une animation
 			return
@@ -502,7 +546,7 @@ func (a *Appareil) rejoindre() {
 		})
 		return
 	}
-	a.tw.ip = a.IP
+	a.maj(func() { a.tw.ip = a.IP })
 	a.tw.lire(a)
 }
 

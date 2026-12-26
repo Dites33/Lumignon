@@ -30,6 +30,17 @@ Application Windows (Go + WebView2, interface sans dépendance). L'interface et 
 - Charger un film coupe l'effet en cours : `precharger` le fait dans les dix minutes avant, puis remet l'effet.
 - À confirmer sur de vraies guirlandes : le film repart-il de sa première image quand une autre était en cours ?
 
+## Effets en direct, boutons, soleil, inventaire, dessin
+
+- Un film Twinkly boucle : l'heure, les compteurs (`minuteur.go`) et l'inventaire passent par `enDirect` (`rt`, comme la musique). `e.direct()` : catégorie « Heure et compteurs », ou recette qui commence par `direct|`. Jamais dans une playlist.
+- Le réglage d'un compteur suit l'identifiant : `rideau/chrono@<ms>` (marche), `rideau/chrono=<s>` (pause). `effetParID` et `accorde` l'ignorent ; en JS, passer par `base(id)`.
+- `boutons.go` : une écoute WebSocket par clé de Dirigera (`wss://ip:8443/v1`), rouverte seule. `isOn` d'un détecteur ne compte que s'il n'annonce pas `isDetected`. Messages lus dans les projets de lpgera et de Leggin : à confirmer sur les vrais boutons de Christophe.
+- Un effet lancé « pour un moment » passe par `passages`, qui remet l'état d'avant, sauf si la lampe a été changée à la main.
+- Blanc du soleil : contenu `couleur` d'identifiant `soleil`. `suivreSoleil` ne rallume jamais une lampe éteinte ailleurs.
+- Inventaire : `inventaires.json` et son verrou `invMu`, à part. Ne jamais prendre `mu` en tenant `invMu`. Un code inconnu est relu comme si le lecteur était en clavier américain sur un PC en français (`azerty`).
+- Dessin : une couche `image` avec `Grille`, un point par LED (`surGrille`, `TestDessinSurGrille`). 1024 points au plus, 250 de côté. Le GIF exporté est agrandi 16 fois : rouvert dans l'atelier, il revient point pour point.
+- Une nouvelle page JS s'ajoute à `ui/index.html` et à la liste de `TestLangues`.
+
 ## Rideau
 
 - 400 LED : 20 fils de 20 ; 210 LED : 10 fils de 21. Fils à 15 cm, LED d'un fil à 10 cm (`ecartFils`) : 20 sur 20 n'est pas un carré. Christophe a trouvé les premiers effets trop gros et le texte illisible.
@@ -81,6 +92,13 @@ Application Windows (Go + WebView2, interface sans dépendance). L'interface et 
 - Une image en direct passe par `animationDouce` ou, pour la musique, par `lissage` : ne pas créer d'autre chemin.
 - `docteur.go` ne change rien à la lampe. Ses textes passent par `dit` (vérifiés par `TestLangues`) et ne contiennent ni adresse, ni nom, ni jeton. Un texte ne commence pas par `%d` : `trs` ne le traduirait pas. Toujours parler de cause probable.
 - Le docteur n'a servi que sur des lampes simulées : à confirmer sur de vraies pannes.
+
+## Données venues du réseau
+
+- Une lampe peut mentir (`securite_test.go`) : borner les textes (`court`, `couper`), les positions (`coordsSaines`), les grilles (`zones.forme`) et le nombre d'adresses (`trouveesMax`, `chacun`).
+- Un calcul lancé dans une goroutine se termine par `defer rattraper(...)` : une panique arrêterait toutes les lampes.
+- Ne jamais écrire une réponse HTTP avec `mu` tenu.
+- Fenêtre : sa taille est en pixels physiques, donc environ 880 × 573 à l'ouverture sur un écran à 150 %. Vérifier les écrans à cette taille.
 
 ## Idées
 

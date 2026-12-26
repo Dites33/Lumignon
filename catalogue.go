@@ -52,7 +52,7 @@ const (
 	waouh     = "Waouh multicolore"
 )
 
-var categories = []string{spectacle, noel, fetes, saisons, calme, waouh, voyage}
+var categories = []string{spectacle, noel, fetes, saisons, calme, waouh, voyage, compteurs}
 
 // Les effets « decompte » ne servent qu'aux dates : l'interface ne les propose pas ailleurs.
 var effets = []effet{
@@ -154,10 +154,16 @@ var effets = []effet{
 	{"guirlande", "guirlande/orageligne", "Orage", "Pluie bleue et éclairs", saisons, 16, 20, false, "", fxOrageLigne},
 	{"guirlande", "guirlande/lever", "Lever de soleil", "De la nuit au plein jour, puis retour", saisons, 40, 8, false, "", fxLever},
 	{"guirlande", "guirlande/supernova", "Supernova", "Tout s'effondre au milieu, puis explose en couleurs", spectacle, 12, 20, false, "", fxSupernova},
+	{"rideau", "rideau/heure", "Heure", "L'heure du PC, sur un ciel étoilé", compteurs, 20, 10, false, "", fxHeure},
+	{"rideau", "rideau/rebours", "Compte à rebours libre", "Vers une date ou pour une durée, avec un bouquet final", compteurs, 20, 10, false, "", fxRebours},
+	{"rideau", "rideau/chrono", "Chronomètre", "Le temps qui passe, avec pause et remise à zéro", compteurs, 20, 10, false, "", fxChrono},
+
 	{"guirlande", "guirlande/hyperligne", "Hyperespace", "Les étoiles s'étirent depuis le milieu", spectacle, 12, 20, false, "", fxHyperLigne},
 }
 
+// effetParID retrouve un effet ; le réglage d'un compteur, à la suite de l'identifiant, est ignoré.
 func effetParID(id string) *effet {
+	id, _ = separerReglage(id)
 	for i := range effets {
 		if effets[i].ID == id {
 			return &effets[i]
@@ -212,6 +218,9 @@ var accords = [][3]string{
 	{"galaxie", "galaxie", "supernova"},
 	{"phenix", "hyperespace", "hyperligne"},
 	{"decompte", "decompte", "decompte"},
+	{"americain", "heure", "americain"},
+	{"or", "rebours", "vagueor"},
+	{"scanner", "chrono", "chenillard"},
 }
 
 func rangGenre(g string) int {
@@ -233,6 +242,7 @@ func accorde(id, versGenre string) string {
 	if vers < 0 {
 		return ""
 	}
+	id, _ = separerReglage(id)
 	if e.recette != "" { // une création existe pour tous les genres
 		return versGenre + "/" + e.cle()
 	}

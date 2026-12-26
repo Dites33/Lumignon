@@ -37,7 +37,8 @@ func TestDemo(t *testing.T) {
 	fauxWiz(t, "ESP01_SHRGB1C_31")
 	fauxYeelight(t, false)
 	fauxNanoleaf(t, &bouton)
-	fauxIkea(t).bouton.Store(true)
+	dirigera := fauxIkea(t)
+	dirigera.bouton.Store(true)
 	poserAAssocier("nanoleaf", []string{"192.168.1.40"})
 	poserAAssocier("ikea", []string{"192.168.1.41"})
 	for _, m := range []string{"wled", "lifx", "wiz", "yeelight", "nanoleaf", "ikea"} {
@@ -52,5 +53,13 @@ func TestDemo(t *testing.T) {
 	reseauxLocaux = func() []netip.Prefix { return []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")} }
 	explorer = rafraichir
 	go boucleProgrammation()
+	go boucleSoleil()
+	veillerIkea()
+	go func() { // quelqu'un appuie deux fois sur le bouton, toutes les trois secondes
+		for {
+			time.Sleep(3 * time.Second)
+			dirigera.annonces <- `{"type":"remotePressEvent","data":{"id":"ff_1","clickPattern":"doublePress"}}`
+		}
+	}()
 	fmt.Println(http.ListenAndServe("127.0.0.1:48631", routes()))
 }

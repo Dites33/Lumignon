@@ -53,11 +53,14 @@ func sonderWled(ip string) *Appareil {
 }
 
 // court borne un nom reçu du réseau.
-func court(s string) string {
-	if r := []rune(strings.TrimSpace(s)); len(r) > 40 {
-		return string(r[:40])
+func court(s string) string { return couper(s, 40) }
+
+func couper(s string, n int) string {
+	s = strings.TrimSpace(s)
+	if r := []rune(s); len(r) > n {
+		return string(r[:n])
 	}
-	return strings.TrimSpace(s)
+	return s
 }
 
 func (w *wled) lire() (i infoWled, s etatLampe, err error) {

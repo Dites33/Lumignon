@@ -5,11 +5,14 @@ package main
 // pour les écrans, avec le même seuil de surface (un quart des LED).
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"math"
 	"slices"
 	"sync"
 	"sync/atomic"
+	"time"
 )
 
 const (
@@ -52,6 +55,12 @@ func (c *compteur) suivre(v float64) (eclat bool) {
 // eclats donne le plus grand nombre d'éclats vus en une seconde par un quart des LED à la fois. Chaque couleur est suivie
 // à part : une lampe qui passe du rouge au bleu clignote aussi. Une lampe d'une seule couleur montre la moyenne.
 func (a *animation) eclats(gain float64) float64 {
+	n, _ := a.mesurer(context.Background(), gain)
+	return n
+}
+
+// mesurer s'arrête dès que ctx est fini.
+func (a *animation) mesurer(ctx context.Context, gain float64) (float64, error) {
 	n := len(a.f.leds)
 	if a.f.uni {
 		n = 1
@@ -68,6 +77,9 @@ func (a *animation) eclats(gain float64) float64 {
 		tours = 1 + int(math.Ceil(2*float64(a.fps)/float64(a.nb)))
 	}
 	for k := range a.nb * tours {
+		if err := ctx.Err(); err != nil {
+			return 0, err
+		}
 		p := a.suivante()
 		if a.f.uni {
 			p = []px{mul(moyenneGovee(p), gain)}
@@ -95,7 +107,7 @@ func (a *animation) eclats(gain float64) float64 {
 			}
 		}
 	}
-	return float64(pire)
+	return float64(pire), nil
 }
 
 // reglageDoux : comment calmer un effet sur une forme.
@@ -149,6 +161,9 @@ func animationDouce(e *effet, f forme, texte string, fps int, vit float64, doux 
 		fps = e.FPS
 	}
 	r := reglageDoux{vit: 1}
+	if e.direct() { // il suit l'horloge : ni ralenti, ni mesuré d'avance
+		r.lisser, doux = doux, false
+	}
 	if doux {
 		r = calmer(e, f, texte, vit)
 	}
@@ -228,7 +243,7 @@ func rejouer() {
 	mu.Lock()
 	clear(precharges)
 	for _, a := range cfg.Appareils {
-		if a.Marque == "twinkly" && a.EnLigne && a.Allume && a.Etape == "" && a.LumiereARendre == 0 && a.Joue != contenuDecompte &&
+		if a.Marque == "twinkly" && a.EnLigne && a.Allume && a.Etape == "" && a.LumiereARendre == 0 && a.Joue != contenuDecompte && !effetDirect(a.Joue) &&
 			(a.Joue.Type == "effet" || a.Joue.Type == "playlist") {
 			l = append(l, cible{a: a, contenu: a.Joue, texte: a.texteJoue, date: true, programme: true}) // « Reprendre » ne change pas
 		}
@@ -239,8 +254,36 @@ func rejouer() {
 	}
 }
 
+// Mesurer un brouillon lourd prend plusieurs secondes : un seul à la fois, et pas plus de dureeMesure.
+const dureeMesure = 15 * time.Second
+
+var (
+	mesureLibre = make(chan struct{}, 1)
+	errMesure   = errors.New("Cet effet est trop lourd à mesurer. Retirez une couche ou raccourcissez un texte.")
+)
+
+// jauger mesure une création et, si adoucir est vrai, la ralentit. Il s'arrête quand l'écran n'attend plus la réponse.
+func (c Creation) jauger(ctx context.Context, adoucir bool) (Creation, float64, error) {
+	select {
+	case mesureLibre <- struct{}{}:
+		defer func() { <-mesureLibre }()
+	case <-ctx.Done():
+		return c, 0, errMesure
+	}
+	ctx, fin := context.WithTimeout(ctx, dureeMesure)
+	defer fin()
+	n, err := c.eclats(ctx)
+	if adoucir && err == nil {
+		c, n, err = c.adoucir(ctx, n)
+	}
+	if err != nil {
+		return c, 0, errMesure
+	}
+	return c, n, nil
+}
+
 // eclats mesure une création sur chaque type de guirlande et sur une lampe d'une seule couleur, et garde le pire.
-func (c Creation) eclats() float64 {
+func (c Creation) eclats(ctx context.Context) (float64, error) {
 	var wg sync.WaitGroup
 	res := make([]float64, len(genres)+1)
 	for i := range res {
@@ -256,35 +299,54 @@ func (c Creation) eclats() float64 {
 			if i < len(genres) {
 				f = formeApercu(g, 400)
 			} else {
-				gain = gainUni(&e, f, "", imagesDoux)
+				gain = 1.8 // le plus que gainUni donne : au pire, la mesure est un peu sévère
 			}
-			res[i] = animationReglee(&e, f, "", imagesDoux, 1).eclats(gain)
+			res[i], _ = animationReglee(&e, f, "", imagesDoux, 1).mesurer(ctx, gain)
 		}()
 	}
 	wg.Wait()
-	return slices.Max(res)
+	return slices.Max(res), ctx.Err()
 }
 
-// adoucir ralentit une création qui montre n éclats par seconde : une boucle plus longue d'abord, puis moins de tours pour
-// la couche la plus rapide. Il rend aussi les éclats qui restent.
-func (c Creation) adoucir(n float64) (Creation, float64) {
-	c.Couches = slices.Clone(c.Couches)
-	for n > eclatsMax {
-		if c.Duree < 20 {
-			c.Duree = min(20, max(c.Duree+1, int(math.Ceil(float64(c.Duree)*n/eclatsMax))))
-		} else {
-			vite := 0
-			for i, k := range c.Couches {
-				if k.Vitesse > c.Couches[vite].Vitesse {
-					vite = i
-				}
-			}
-			if c.Couches[vite].Vitesse <= 1 {
-				break
-			}
-			c.Couches[vite].Vitesse--
-		}
-		n = c.eclats()
+// adoucir ralentit une création qui montre n éclats par seconde : une boucle plus longue d'abord, puis un plafond de
+// vitesse commun à toutes les couches, le plus haut qui convienne. Il rend aussi les éclats qui restent.
+func (c Creation) adoucir(ctx context.Context, n float64) (Creation, float64, error) {
+	var err error
+	for n > eclatsMax && c.Duree < 20 && err == nil {
+		c.Duree = min(20, max(c.Duree+1, int(math.Ceil(float64(c.Duree)*n/eclatsMax))))
+		n, err = c.eclats(ctx)
 	}
-	return c, n
+	if n <= eclatsMax || err != nil {
+		return c, n, err
+	}
+	plafonner := func(v int) Creation {
+		x := c
+		x.Couches = slices.Clone(c.Couches)
+		for i := range x.Couches {
+			x.Couches[i].Vitesse = min(x.Couches[i].Vitesse, v)
+		}
+		return x
+	}
+	haut := 0
+	for _, k := range c.Couches {
+		haut = max(haut, k.Vitesse)
+	}
+	mieux := plafonner(1)
+	if n, err = mieux.eclats(ctx); err != nil || n > eclatsMax {
+		return mieux, n, err
+	}
+	for bas := 1; haut-bas > 1; { // bas convient, haut non
+		v := (bas + haut) / 2
+		x := plafonner(v)
+		m, err := x.eclats(ctx)
+		if err != nil {
+			return c, 0, err
+		}
+		if m <= eclatsMax {
+			bas, mieux, n = v, x, m
+		} else {
+			haut = v
+		}
+	}
+	return mieux, n, nil
 }

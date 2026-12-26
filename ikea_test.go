@@ -4,11 +4,14 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/sha1"
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
+	"io"
 	"math/big"
 	"net"
 	"net/http"
@@ -23,6 +26,7 @@ import (
 type fausseDirigera struct {
 	couleur, blanche, simple, coupee *fausseLampe
 	bouton                           atomic.Bool
+	annonces                         chan string // messages envoyés sur la connexion ouverte
 }
 
 // fauxIkea : un boîtier, une lampe couleur, une à blanc réglable, une sans variateur, une coupée au mur, et un capteur.
@@ -30,7 +34,7 @@ func fauxIkea(t *testing.T) *fausseDirigera {
 	pas, ecart, att := pasIkea, ecartIkea, attenteIkea
 	pasIkea, ecartIkea, attenteIkea = 40*time.Millisecond, time.Millisecond, 600*time.Millisecond
 	t.Cleanup(func() { pasIkea, ecartIkea, attenteIkea = pas, ecart, att })
-	d := &fausseDirigera{&fausseLampe{lumiere: 70}, &fausseLampe{lumiere: 30}, &fausseLampe{}, &fausseLampe{}, atomic.Bool{}}
+	d := &fausseDirigera{&fausseLampe{lumiere: 70}, &fausseLampe{lumiere: 30}, &fausseLampe{}, &fausseLampe{}, atomic.Bool{}, make(chan string, 8)}
 	lampes := map[string]*fausseLampe{"Aa_1": d.couleur, "bb_1": d.blanche, "cc_1": d.simple, "dd_1": d.coupee}
 	noms := map[string]string{"Aa_1": "Lampadaire", "bb_1": "Cuisine", "cc_1": "Couloir", "dd_1": "Cave"}
 	recoit := map[string][]string{"Aa_1": {"isOn", "lightLevel", "colorTemperature", "colorHue", "colorSaturation"}, "bb_1": {"isOn", "lightLevel", "colorTemperature"}, "cc_1": {"isOn"}, "dd_1": {"isOn", "lightLevel"}}
@@ -62,8 +66,32 @@ func fauxIkea(t *testing.T) *fausseDirigera {
 			w.WriteHeader(401)
 			return
 		}
+		if r.URL.Path == "/v1" {
+			h := sha1.Sum([]byte(r.Header.Get("Sec-WebSocket-Key") + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"))
+			c, rw, _ := w.(http.Hijacker).Hijack()
+			defer c.Close()
+			fmt.Fprintf(rw, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: %s\r\n\r\n", base64.StdEncoding.EncodeToString(h[:]))
+			rw.Flush()
+			go io.Copy(io.Discard, rw)
+			for m := range d.annonces {
+				if m == "fin" {
+					return
+				}
+				n := len(m) / 2 // en deux morceaux, comme la norme le permet
+				for i, b := range []string{m[:n], m[n:]} {
+					rw.Write([]byte{[]byte{1, 0x80}[i], 126, byte(len(b) >> 8), byte(len(b))})
+					rw.WriteString(b)
+				}
+				rw.Write([]byte{0x89, 2, 'o', 'k'})
+				rw.Flush()
+			}
+			return
+		}
 		if r.URL.Path == "/v1/devices" {
-			json.NewEncoder(w).Encode([]any{decrire("Aa_1"), decrire("bb_1"), decrire("cc_1"), decrire("dd_1"), map[string]any{"id": "ee_1", "type": "sensor", "attributes": map[string]any{"model": "VINDSTYRKA"}}})
+			json.NewEncoder(w).Encode([]any{decrire("Aa_1"), decrire("bb_1"), decrire("cc_1"), decrire("dd_1"), map[string]any{"id": "ee_1", "type": "sensor", "attributes": map[string]any{"model": "VINDSTYRKA"}},
+				map[string]any{"id": "ff_1", "type": "controller", "deviceType": "shortcutController", "isReachable": true, "attributes": map[string]any{"customName": "Bouton du salon", "model": "TRADFRI SHORTCUT Button", "batteryPercentage": 80, "isOn": false}, "room": map[string]any{"name": "Salon"}},
+				map[string]any{"id": "gg_1", "type": "sensor", "deviceType": "motionSensor", "isReachable": true, "attributes": map[string]any{"customName": "Détecteur du couloir", "model": "VALLHORN Wireless Motion Sensor", "batteryPercentage": 8, "isOn": false, "isDetected": false}, "room": map[string]any{"name": "Couloir"}},
+				map[string]any{"id": "hh_1", "type": "sensor", "deviceType": "openCloseSensor", "isReachable": true, "attributes": map[string]any{"customName": "Porte d'entrée", "model": "PARASOLL Door/Window Sensor", "batteryPercentage": 92, "isOpen": false}, "room": map[string]any{"name": "Entrée"}}})
 			return
 		}
 		id := strings.TrimPrefix(r.URL.Path, "/v1/devices/")
