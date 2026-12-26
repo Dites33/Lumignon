@@ -15,7 +15,7 @@ function surprise() {
     couche(auHasard(dessus), Math.random() < .5 ? ['#ffffff'] : auHasard(PALETTES).slice(0, 2), {vitesse: n() + 1, taille: t(), sens: auHasard(SENS)[0], melange: auHasard(['ajout', 'clair'])})];
 }
 function apercuAtelier(vite) {
-  clearTimeout(tAp); const n = ++demandeAp;
+  clearTimeout(tAp); mesure?.abort(); const n = ++demandeAp;
   if (atelier.couches.some(k => k.motif === 'image' && !k.image)) { $('#ap-err').textContent = tr('Choisir une image ou un GIF'); return; }
   tAp = setTimeout(async () => {
     try { const d = await api('apercu', {creation: atelier, genre: vueGenre}); if (n === demandeAp && $('#ap')) { Apercus.montrer($('#ap'), d); $('#ap-err').textContent = ''; mesurer(n); } }
@@ -23,12 +23,14 @@ function apercuAtelier(vite) {
   }, vite ? 0 : 160);
 }
 // mesurer prévient quand le brouillon clignote trop vite, et propose de le calmer.
+let mesure; // une mesure à la fois : la suivante arrête celle en cours
 async function mesurer(n) {
-  const z = $('#ap-vif'); let r; try { r = await api('eclats', {creation: atelier}); } catch { return; }
+  mesure?.abort(); const m = mesure = new AbortController();
+  const z = $('#ap-vif'); let r; try { r = await api('eclats', {creation: atelier}, m.signal); } catch { return; }
   if (n !== demandeAp || !z.isConnected) return;
   z.innerHTML = r.eclats <= r.max ? '' : `<span>${tr`Cet effet peut clignoter trop vite : jusqu’à ${r.eclats} éclats par seconde.`}</span><button class="btn p" id="ap-doux">${tr('Le calmer')}</button>`;
   if ($('#ap-doux')) $('#ap-doux').onclick = async () => {
-    $('#ap-doux').disabled = true; let d; try { d = await api('eclats', {creation: atelier, adoucir: true}); } catch (e) { return avis(e.message); }
+    $('#ap-doux').disabled = true; let d; try { d = await api('eclats', {creation: atelier, adoucir: true}, m.signal); } catch (e) { if (!m.signal.aborted) { avis(e.message); $('#ap-doux').disabled = false; } return; }
     if (n !== demandeAp || !z.isConnected) return; // modifié pendant le calcul
     atelier.duree = d.creation.duree; atelier.couches.forEach((k, i) => k.vitesse = d.creation.couches[i].vitesse);
     modifie = true; const h = $('#page').scrollTop; dessinerAtelier(); $('#page').scrollTop = h;

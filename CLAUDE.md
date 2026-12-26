@@ -82,6 +82,13 @@ Application Windows (Go + WebView2, interface sans dépendance). L'interface et 
 - `docteur.go` ne change rien à la lampe. Ses textes passent par `dit` (vérifiés par `TestLangues`) et ne contiennent ni adresse, ni nom, ni jeton. Un texte ne commence pas par `%d` : `trs` ne le traduirait pas. Toujours parler de cause probable.
 - Le docteur n'a servi que sur des lampes simulées : à confirmer sur de vraies pannes.
 
+## Données venues du réseau
+
+- Une lampe peut mentir (`securite_test.go`) : borner les textes (`court`, `couper`), les positions (`coordsSaines`), les grilles (`zones.forme`) et le nombre d'adresses (`trouveesMax`, `chacun`).
+- Un calcul lancé dans une goroutine se termine par `defer rattraper(...)` : une panique arrêterait toutes les lampes.
+- Ne jamais écrire une réponse HTTP avec `mu` tenu.
+- Fenêtre : sa taille est en pixels physiques, donc environ 880 × 573 à l'ouverture sur un écran à 150 %. Vérifier les écrans à cette taille.
+
 ## Idées
 
 - « Annuler » après une suppression.

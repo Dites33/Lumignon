@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"net/http/httptest"
 	"slices"
@@ -97,9 +98,10 @@ func TestLissageGardeLaLumiere(t *testing.T) {
 
 func TestAdoucirCreation(t *testing.T) {
 	c := creationVive(10)
-	n := c.eclats()
-	d, m := c.adoucir(n)
-	if n <= eclatsMax || m > eclatsMax || d.Duree <= c.Duree || c.Couches[0].Vitesse != 10 {
+	ctx := context.Background()
+	_, n, _ := c.jauger(ctx, false)
+	d, m, err := c.jauger(ctx, true)
+	if err != nil || n <= eclatsMax || m > eclatsMax || d.Duree <= c.Duree || c.Couches[0].Vitesse != 10 {
 		t.Errorf("%g puis %g : %+v", n, m, d)
 	}
 }

@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const version = "1.4.0"
+const version = "1.4.1"
 
 // empreinte distingue deux fichiers qui portent le même numéro de version.
 var empreinte = sync.OnceValue(func() string {

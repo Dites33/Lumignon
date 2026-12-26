@@ -296,7 +296,7 @@ func routesTelephone() http.Handler {
 			f(w, r)
 		})
 	}
-	etat := func(w http.ResponseWriter) {
+	lireEtat := func() any {
 		mu.Lock()
 		defer mu.Unlock()
 		l := []appareilTel{}
@@ -322,8 +322,9 @@ func routesTelephone() http.Handler {
 			}
 			pl = append(pl, x)
 		}
-		repondre(w, map[string]any{"appareils": l, "playlists": pl, "langue": langueActive(), "pause": cfg.Pause})
+		return map[string]any{"appareils": l, "playlists": pl, "langue": langueActive(), "pause": cfg.Pause}
 	}
+	etat := func(w http.ResponseWriter) { repondre(w, lireEtat()) } // verrou déjà rendu : un téléphone lent ne bloque personne
 	prive("GET /api/etat", func(w http.ResponseWriter, r *http.Request) { etat(w) })
 	prive("GET /api/effets", func(w http.ResponseWriter, r *http.Request) {
 		type e1 struct {

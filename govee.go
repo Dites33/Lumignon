@@ -16,7 +16,7 @@ import (
 )
 
 type govee struct {
-	ip   string
+	ip   atomic.Pointer[string]
 	mu   sync.Mutex
 	stop chan struct{}
 	fini chan struct{}
@@ -28,6 +28,8 @@ type govee struct {
 	tour     sync.Mutex // espace les commandes
 	derniere time.Time
 }
+
+func nouvelleGovee(ip string) *govee { g := &govee{}; g.ip.Store(&ip); return g }
 
 type etatGovee struct {
 	Allume  bool
@@ -211,7 +213,7 @@ func (g *govee) envoyer(cmd string, data any) error {
 }
 
 func (g *govee) image(cmd string, data any) error {
-	if udp(g.ip, portsGovee[2], trameGovee(cmd, data)) != nil {
+	if udp(*g.ip.Load(), portsGovee[2], trameGovee(cmd, data)) != nil {
 		return errors.New("La lampe Govee ne répond pas.")
 	}
 	return nil
@@ -231,7 +233,7 @@ func (g *govee) etat() (etatGovee, bool) {
 		for {
 			select {
 			case r := <-ch:
-				if r.msg.Msg.Cmd == "devStatus" && r.de == g.ip {
+				if r.msg.Msg.Cmd == "devStatus" && r.de == *g.ip.Load() {
 					return etatGovee{r.msg.Msg.Data.OnOff == 1, r.msg.Msg.Data.Lumiere}, true
 				}
 			case <-t:
@@ -308,6 +310,7 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 		g.mu.Unlock()
 		go func() {
 			defer close(fini)
+			defer rattraper(nil)
 			g.animer(a, p, texte, seg, stop)
 		}()
 		return nil

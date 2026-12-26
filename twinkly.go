@@ -21,6 +21,7 @@ import (
 // Une guirlande débranchée est abandonnée après 3 secondes ; un envoi peut durer une minute.
 var (
 	transport = &http.Transport{DialContext: (&net.Dialer{Timeout: 3 * time.Second}).DialContext, IdleConnTimeout: 30 * time.Second}
+	httpCourt = &http.Client{Timeout: 10 * time.Second, CheckRedirect: sansRedirection, Transport: transport}
 	httpc     = &http.Client{Timeout: 60 * time.Second, CheckRedirect: sansRedirection, Transport: transport}
 )
 
@@ -69,7 +70,11 @@ func (d *twinkly) requete(method, path string, in any, bin []byte, out any) erro
 	if d.jeton != "" {
 		req.Header.Set("X-Auth-Token", d.jeton)
 	}
-	res, err := httpc.Do(req)
+	c := httpCourt
+	if method != "GET" && (strings.HasPrefix(path, "movies") || path == "playlist") { // écrire dans la mémoire de la guirlande prend du temps
+		c = httpc
+	}
+	res, err := c.Do(req)
 	if err != nil {
 		return errAbsente
 	}
@@ -78,14 +83,14 @@ func (d *twinkly) requete(method, path string, in any, bin []byte, out any) erro
 	if err != nil {
 		return errAbsente
 	}
-	var c struct {
+	var r struct {
 		Code int `json:"code"`
 	}
-	if json.Unmarshal(raw, &c) != nil || c.Code != 1000 {
+	if json.Unmarshal(raw, &r) != nil || r.Code != 1000 {
 		if res.StatusCode == 401 || bytes.Contains(bytes.ToLower(raw), []byte("token")) {
 			return errSession
 		}
-		return fmt.Errorf("La guirlande a refusé « %s » : %s", path, strings.TrimSpace(string(raw)))
+		return fmt.Errorf("La guirlande a refusé « %s » : %s", path, couper(string(raw), 200))
 	}
 	if out != nil {
 		return json.Unmarshal(raw, out)
@@ -177,7 +182,10 @@ func sonder(ip string) *Appareil {
 	if id == "" {
 		id = ip
 	}
-	a := &Appareil{ID: "tw-" + id, Marque: "twinkly", IP: ip, NomUsine: g.Nom, LEDs: g.LEDs, Modele: g.Modele, Films: map[string]string{}}
+	if len(id) > 64 {
+		return nil
+	}
+	a := &Appareil{ID: "tw-" + id, Marque: "twinkly", IP: ip, NomUsine: court(g.Nom), LEDs: g.LEDs, Modele: court(g.Modele), Films: map[string]string{}}
 	a.Genre = genreTwinkly(g.Modele, g.Nom, "")
 	return a
 }
@@ -260,7 +268,7 @@ func (d *twinkly) lireDisposition(a *Appareil) error {
 		Coords []coord `json:"coordinates"`
 	}
 	d.source, d.coords = "linear", make([]coord, a.LEDs)
-	if err := d.appel("GET", "led/layout/full", nil, &l); err == nil && len(l.Coords) == a.LEDs {
+	if err := d.appel("GET", "led/layout/full", nil, &l); err == nil && len(l.Coords) == a.LEDs && coordsSaines(l.Coords) {
 		d.source, d.coords = strings.ToLower(l.Source), l.Coords
 	} else if err == errAbsente || err == errSession {
 		return err
@@ -272,6 +280,13 @@ func (d *twinkly) lireDisposition(a *Appareil) error {
 		}
 	})
 	return nil
+}
+
+// coordsSaines refuse une disposition absurde : des valeurs énormes donneraient des calculs infinis.
+func coordsSaines(l []coord) bool {
+	return !slices.ContainsFunc(l, func(c coord) bool {
+		return !(max(math.Abs(c.X), math.Abs(c.Y), math.Abs(c.Z)) <= 1e5) // écrit ainsi, NaN est refusé aussi
+	})
 }
 
 type filmTw struct {
@@ -651,12 +666,12 @@ func chercherTwinkly(reseaux []string) []*Appareil {
 		conn.SetReadDeadline(time.Now().Add(2 * time.Second))
 		buf := make([]byte, 256)
 		for {
-			n, _, err := conn.ReadFromUDP(buf)
+			n, de, err := conn.ReadFromUDP(buf)
 			if err != nil {
 				return
 			}
 			if n >= 6 && string(buf[4:6]) == "OK" {
-				ips <- net.IPv4(buf[3], buf[2], buf[1], buf[0]).String()
+				ips <- de.IP.String() // pas l'adresse écrite dans le message : elle pourrait désigner n'importe qui
 			}
 		}
 	}()
@@ -694,32 +709,24 @@ func chercherTwinkly(reseaux []string) []*Appareil {
 	}()
 	go func() { wg.Wait(); close(ips) }()
 
-	var out []*Appareil
-	var pw sync.WaitGroup
-	var m sync.Mutex
+	var l []string
 	deja := map[string]bool{}
 	for ip := range ips {
-		if deja[ip] {
-			continue
+		if !deja[ip] && len(l) < trouveesMax {
+			deja[ip] = true
+			l = append(l, ip)
 		}
-		deja[ip] = true
-		pw.Add(1)
-		go func() {
-			defer pw.Done()
-			a := sonder(ip)
-			if a == nil {
-				a = sonderWled(ip) // même port, même balayage
-			}
-			if a != nil {
-				m.Lock()
-				out = append(out, a)
-				m.Unlock()
-			}
-		}()
 	}
-	pw.Wait()
-	return out
+	return chacun(l, func(ip string) *Appareil {
+		if a := sonder(ip); a != nil {
+			return a
+		}
+		return sonderWled(ip) // même port, même balayage
+	})
 }
+
+// trouveesMax : un réseau hostile ne doit pas faire ouvrir des milliers de connexions.
+const trouveesMax = 4000
 
 func broadcasts() []net.IP {
 	r := []net.IP{net.IPv4bcast}

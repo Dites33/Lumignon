@@ -320,6 +320,9 @@ func bornes(l []coord) (x0, x1, y0, y1 float64) {
 // forme donne les points à calculer, et pour chaque LED de la lampe le point qui la colore.
 func (z zones) forme(genre string, inverser, miroir bool) (forme, []int) {
 	index := make([]int, z.n)
+	if !coordsSaines(z.pos) {
+		z.pos = nil
+	}
 	if len(z.pos) == 0 {
 		n := min(z.n, pointsMax)
 		for i := range index {
@@ -328,6 +331,10 @@ func (z zones) forme(genre string, inverser, miroir bool) (forme, []int) {
 		return nouvelleForme(genre, make([]coord, n), "linear", inverser, miroir), index
 	}
 	x0, x1, y0, y1 := bornes(z.pos)
+	pas := z.pas
+	for max(x1-x0, y1-y0)/pas > 2*pointsMax { // éléments très écartés : une grille trop fine coûterait trop cher
+		pas *= 2
+	}
 	if genre == "guirlande" {
 		large := x1-x0 >= y1-y0
 		le := func(c coord) float64 { // du bas vers le haut pour une lampe haute
@@ -347,16 +354,15 @@ func (z zones) forme(genre string, inverser, miroir bool) (forme, []int) {
 				index[i] = k
 			}
 		} else {
-			n = int(math.Round(max(x1-x0, y1-y0)/z.pas)) + 1
+			n = int(math.Round(max(x1-x0, y1-y0)/pas)) + 1
 			for i, c := range z.pos {
-				index[i] = min(n-1, int(math.Round(le(c)/z.pas)))
+				index[i] = min(n-1, int(math.Round(le(c)/pas)))
 			}
 		}
 		return nouvelleForme("guirlande", make([]coord, n), "linear", inverser, miroir), index
 	}
 	// Rideau ou sapin : une grille aux proportions réelles, réduite si elle est trop fine.
-	pas := z.pas
-	for ((x1-x0)/pas+1)*((y1-y0)/pas+1) > pointsMax && z.n > pointsMax {
+	for g := ((x1-x0)/pas + 1) * ((y1-y0)/pas + 1); g > pointsMax && z.n > pointsMax || g > 25*pointsMax; g = ((x1-x0)/pas + 1) * ((y1-y0)/pas + 1) {
 		pas *= 2
 	}
 	C, R := max(2, int(math.Round((x1-x0)/pas))+1), max(2, int(math.Round((y1-y0)/pas))+1)

@@ -3,7 +3,9 @@ package main
 import (
 	"errors"
 	"fmt"
+	"log"
 	"math"
+	"runtime/debug"
 	"slices"
 	"sort"
 	"strings"
@@ -131,6 +133,18 @@ type piste struct {
 	depart   time.Time // heure exacte du lancement ; vide : tout de suite
 }
 
+var errCalcul = errors.New("Cet effet n'a pas pu être calculé pour cette lampe.")
+
+// rattraper se place derrière defer : une lampe aux données absurdes ne doit pas arrêter les autres.
+func rattraper(suite func()) {
+	if r := recover(); r != nil {
+		log.Printf("calcul interrompu : %v\n%s", r, debug.Stack())
+		if suite != nil {
+			suite()
+		}
+	}
+}
+
 var errPasPret = errors.New("L'effet n'est pas encore dans la guirlande.")
 
 // preparerPiste traduit un contenu pour le genre de l'appareil ; mu doit être tenu.
@@ -242,6 +256,7 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			defer rattraper(func() { m.Lock(); res[c.a.ID] = errCalcul; m.Unlock() })
 			c.a.maj(func() { c.a.Erreur, c.a.Code, c.a.Etape = "", "", "Préparation" })
 			mu.Lock()
 			p, err := preparerPiste(c.a, c.contenu)
@@ -394,7 +409,7 @@ func (a *Appareil) pilote() {
 			a.di = nouvelleDirecte(a)
 		}
 	} else if a.Marque == "govee" && a.gv == nil {
-		a.gv = &govee{ip: a.IP}
+		a.gv = nouvelleGovee(a.IP)
 	} else if a.Marque != "govee" && a.tw == nil {
 		a.tw = &twinkly{ip: a.IP}
 	}
@@ -486,7 +501,9 @@ func (a *Appareil) rejoindre() {
 		return
 	}
 	if a.Marque == "govee" {
-		a.gv.ip = a.IP
+		var ip string
+		a.maj(func() { ip = a.IP })
+		a.gv.ip.Store(&ip)
 		s, ok := a.gv.etat()
 		if !ok && a.gv.arme.Load() { // certaines lampes se taisent pendant une animation
 			return
@@ -502,7 +519,7 @@ func (a *Appareil) rejoindre() {
 		})
 		return
 	}
-	a.tw.ip = a.IP
+	a.maj(func() { a.tw.ip = a.IP })
 	a.tw.lire(a)
 }
 

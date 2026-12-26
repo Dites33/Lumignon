@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"net/http"
 	"net/url"
@@ -279,9 +280,11 @@ func routes() http.Handler {
 			refuser(w, 400, err.Error())
 			return
 		}
-		n := c.eclats()
-		if q.Adoucir {
-			c, n = c.adoucir(n)
+		io.Copy(io.Discard, r.Body) // tout lire : le serveur voit alors l'écran abandonner la demande
+		c, n, err := c.jauger(r.Context(), q.Adoucir)
+		if err != nil {
+			refuser(w, 503, err.Error())
+			return
 		}
 		c.Nom = nom
 		repondre(w, map[string]any{"eclats": n, "max": eclatsMax, "creation": c})

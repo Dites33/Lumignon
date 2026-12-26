@@ -91,7 +91,7 @@ Settings are stored in `%APPDATA%\Lumignon\config.json`.
 - A `.lumignon` file only holds settings and a small image, never code. It is checked before being added.
 - Internet services used: Sunrise-Sunset.org or ipgeolocation.io for sun times (your location is sent to them), and Open-Meteo to search for a city. Calculating on this PC avoids the first two. No usage statistics.
 - The sun API key is stored unencrypted in `config.json`, in your Windows profile; the interface never shows it again.
-- The access token of a paired Nanoleaf or Dirigera is stored the same way, and the interface never shows it. Removing its lights from Lumignon forgets it.
+- The access token of a paired Nanoleaf or Dirigera is stored the same way, and the interface never shows it. Removing its lights from Lumignon forgets it. If a paired Nanoleaf no longer answers, a search shows its token, unencrypted, to other devices on your network that look like a Nanoleaf, in case its address has changed.
 - The Dirigera uses an encrypted connection. Lumignon only sends the token to the hub it was paired with, or to a hub whose certificate is signed by IKEA.
 - The seven other brands do not encrypt the local network traffic Lumignon uses: someone already on your network can control the lights too.
 - When a Yeelight animation starts, Lumignon opens a port for a few seconds at most and only accepts the connection of that lamp.

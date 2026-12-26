@@ -323,7 +323,7 @@ func (x *direct) demarrer(f func(stop chan struct{})) {
 	defer x.mu.Unlock()
 	stop, fini := make(chan struct{}), make(chan struct{})
 	x.stop, x.fini = stop, fini
-	go func() { defer close(fini); f(stop) }()
+	go func() { defer close(fini); defer rattraper(nil); f(stop) }()
 }
 
 // tramesDirect découpe une image en datagrammes de 900 octets au plus (format 3, firmware 2.4.14 ou plus récent).
@@ -417,6 +417,7 @@ func (g *govee) lancerMusique(a *Appareil, f forme, seg int, source string) erro
 	go func() {
 		defer close(fini)
 		defer fermerSource(source)
+		defer rattraper(nil)
 		cadence := 5
 		var peindre func([][3]byte)
 		if seg > 0 {

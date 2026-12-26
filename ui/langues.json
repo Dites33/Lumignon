@@ -4438,5 +4438,20 @@
 "Comfort and help",
 "Komfort und Hilfe",
 "Confort y ayuda"
+],
+"Cet effet n'a pas pu être calculé pour cette lampe.": [
+"This effect could not be computed for this light.",
+"Dieser Effekt konnte für diese Lampe nicht berechnet werden.",
+"No se pudo calcular este efecto para esta lámpara."
+],
+"Cet effet est trop lourd à mesurer. Retirez une couche ou raccourcissez un texte.": [
+"This effect is too heavy to measure. Remove a layer or shorten a text.",
+"Dieser Effekt ist zu aufwendig zum Messen. Entfernen Sie eine Ebene oder kürzen Sie einen Text.",
+"Este efecto es demasiado pesado para medirlo. Quita una capa o acorta un texto."
+],
+"La guirlande n'a pas répondu à une commande.": [
+"The lights did not respond to a command.",
+"Die Lichterkette hat auf einen Befehl nicht geantwortet.",
+"La guirnalda no ha respondido a una orden."
 ]
 }

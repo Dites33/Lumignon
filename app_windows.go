@@ -184,11 +184,11 @@ func ouvrirFenetre(adresse string) {
 }
 
 var (
-	user32    = syscall.NewLazyDLL("user32.dll")
+	user32    = windows.NewLazySystemDLL("user32.dll")
 	trouver   = user32.NewProc("FindWindowW")
 	montrer   = user32.NewProc("ShowWindow")
 	devant    = user32.NewProc("SetForegroundWindow")
-	dwm       = syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+	dwm       = windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
 	titreVue  = "Lumignon"
 	classeVue = "webview"
 )

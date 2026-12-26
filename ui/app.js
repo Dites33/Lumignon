@@ -61,8 +61,8 @@ const I = {
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 // --- Échanges avec le moteur ---
-async function api(route, corps) {
-  const r = await fetch('/api/' + route, corps === undefined ? {} : {method: 'POST', headers: {'X-Lumignon': '1'}, body: JSON.stringify(corps)});
+async function api(route, corps, signal) {
+  const r = await fetch('/api/' + route, corps === undefined ? {} : {method: 'POST', signal, headers: {'X-Lumignon': '1'}, body: JSON.stringify(corps)});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erreur ? trs(j.erreur) : tr('Lumignon ne répond pas.'));
   return j;
@@ -85,7 +85,7 @@ async function faire(route, corps, {tout = true} = {}) {
   try { recevoir(await api(route, corps)); tout ? rendre() : vivant(); relancer(); return true; }
   catch (e) { avis(e.message); return false; }
 }
-function avis(t) { const d = document.createElement('div'); d.textContent = t; $('#avis').append(d); setTimeout(() => d.remove(), 5200); }
+function avis(t) { const d = document.createElement('div'); d.textContent = t; const z = $('#avis'); z.append(d); if (z.matches(':popover-open')) z.hidePopover(); z.showPopover(); setTimeout(() => { d.remove(); if (!z.children.length) z.hidePopover(); }, 5200); } // au premier plan, même devant un dialogue
 let minuterie;
 function relancer() {
   clearTimeout(minuterie);
@@ -98,7 +98,7 @@ function relancer() {
     relancer();
   }, vif ? 700 : 4000);
 }
-const structure = () => JSON.stringify([E.appareils.map(a => [a.id, a.nom, a.genre, a.ip, a.code, a.erreur, a.leds]), E.playlists.map(p => p.id), E.regles.map(r => [r.id, r.active]), E.dates.map(d => [d.regle, d.debut]), E.pause, E.soleil.lever, E.reglages, E.telephone, E.creations]);
+const structure = () => JSON.stringify([E.appareils.map(a => [a.id, a.nom, a.genre, a.ip, a.code, a.erreur, a.leds, a.enLigne || E.recherche || !!a.etape]), E.playlists.map(p => p.id), E.regles.map(r => [r.id, r.active]), E.dates.map(d => [d.regle, d.debut]), E.pause, E.soleil.lever, E.reglages, E.telephone, E.creations]);
 
 // --- Petits outils ---
 const proposes = f => C.effets.filter(e => !e.id.endsWith('/decompte') && f(e)); // le compte à rebours ne sert qu'aux dates
@@ -136,8 +136,9 @@ const canvas = (id, a) => `<canvas data-ap="${esc(id)}" data-texte="${esc(a ? a.
 function animer(r = document) { $$('canvas[data-ap]', r).forEach(c => c.dataset.ap ? Apercus.poser(c, c.dataset.ap, {texte: c.dataset.texte, leds: +c.dataset.leds || 0, centre: +c.dataset.centre || .5}) : Apercus.retirer(c)); }
 
 function dialogue(html, large) {
-  const d = $('#dialogue'); d.className = large ? 'large' : ''; d.innerHTML = html;
-  if (!d.open) d.showModal();
+  const d = $('#dialogue'), ouvert = d.open; d.className = large ? 'large' : ''; d.innerHTML = html;
+  const t = $('h2', d); if (t) { t.id = 'd-titre'; t.tabIndex = -1; d.setAttribute('aria-labelledby', 'd-titre'); }
+  if (!ouvert) d.showModal(); else t?.focus(); // le contenu a changé : le clavier et la lecture repartent du titre
   $$('[data-fermer]', d).forEach(b => b.onclick = () => d.close()); animer(d); return d;
 }
 $('#dialogue').addEventListener('click', e => { if (e.target.id === 'dialogue') e.target.close(); });
@@ -150,19 +151,21 @@ function confirmer(titre, texte, bouton) {
 
 // --- Cadre ---
 function rendre() {
-  const page = $('#page'), haut = page.scrollTop, cle = [vue, onglet, section, choixApp, choixPl, choixRegle, choixProduit].join();
-  const f = document.activeElement, m = f?.closest?.('#page,#panneau') && [...f.attributes].find(x => x.name === 'id' || x.name.startsWith('data-'));
+  const page = $('#page'), haut = page.scrollTop, liste = $('#panneau .liste')?.scrollTop, cle = [vue, onglet, section, choixApp, choixPl, choixRegle, choixProduit].join();
+  const f = document.activeElement, m = f?.closest?.('#page,#panneau,#rail') && [...f.attributes].find(x => x.name === 'id' || x.name.startsWith('data-'));
   appliquerTheme(E.reglages.apparence); decor();
   $('#rail').innerHTML = `<img class="logo" src="logo.svg" alt="Lumignon">` +
     [['guirlandes', 'guirlande', tr('Guirlandes')], ['playlists', 'playlists', tr('Playlists')], ['createur', 'pinceau', tr('Créer')], ['programme', 'horloge', tr('Horaires')], ['produits', 'liste', tr('Produits')]].map(([v, i, n]) =>
-      `<button data-v="${v}" ${vue === v ? 'aria-current="page"' : ''}>${ico(i)}${n}</button>`).join('') +
-    `<span class="vide"></span><button data-v="reglages" ${vue === 'reglages' ? 'aria-current="page"' : ''}>${ico('reglages')}${tr('Réglages')}</button>`;
+      `<button data-v="${v}" ${vue === v ? 'aria-current="page"' : ''} title="${n}">${ico(i)}${n}</button>`).join('') +
+    `<span class="vide"></span><button data-v="reglages" ${vue === 'reglages' ? 'aria-current="page"' : ''} title="${tr('Réglages')}">${ico('reglages')}${tr('Réglages')}</button>`;
   $$('#rail [data-v]').forEach(b => b.onclick = () => aller(b.dataset.v));
   ({guirlandes: vueGuirlandes, playlists: vuePlaylists, createur: vueCreateur, programme: vueProgramme, produits: vueProduits, reglages: vueReglages})[vue]();
   barre(); animer(); vivant(); Lecteur.dessiner();
   if (E.illisible) page.insertAdjacentHTML('afterbegin', `<div class="note err" style="margin:0 0 20px">${tr('Le fichier des réglages existe mais Windows refuse sa lecture. Rien ne sera enregistré. Quittez Lumignon puis relancez-le.')}</div>`);
   if (m) $(`[${m.name}="${CSS.escape(m.value)}"]`)?.focus({preventScroll: true}); // la page est redessinée : le clavier reste au même endroit
   page.scrollTop = rendre.cle === cle ? haut : 0; rendre.cle = cle;
+  if (rendre.vue === vue && liste) $('#panneau .liste').scrollTop = liste;
+  rendre.vue = vue;
 }
 async function aller(v) {
   if (brouillon?.modifie && v !== 'programme' && !await confirmer(tr('Quitter sans enregistrer ?'), tr('Les changements de cet horaire seront perdus.'), tr('Quitter'))) return;
@@ -177,10 +180,11 @@ function barre() {
   const p = E.pause ? tr('Horaires en pause') : !suite ? '' : new Date(suite.debut) <= now ? tr`${suite.nom} jusqu’à ${heure(suite.fin)}` : `${suite.nom}, ${quand(suite.debut)}`;
   const cherche = vue === 'produits' || vue === 'guirlandes' && choixApp && onglet === 'effets', quoi = vue === 'produits' ? tr('Rechercher un produit') : tr('Rechercher un effet');
   $('#barre').innerHTML = `<div class="fil">${fil[0]}${fil[1] ? ` / <b>${esc(fil[1])}</b>` : ''}</div>` +
-    (p ? `<button class="pastille" id="vers">${ico('horloge')}${esc(p)}</button>` : '') +
+    (p ? `<button class="pastille vers" id="vers">${ico('horloge')}${esc(p)}</button>` : '') +
     (E.essai ? `<button class="pastille" id="e-non">${ico('fermer')}${tr('Arrêter l’essai')}</button>` : '') +
     (suitMusique() ? `<button class="pastille" id="m-non">${ico('fermer')}${tr('Ne plus suivre la musique')}</button>` : '') +
     (cherche ? `<label class="recherche">${ico('loupe')}<input type="search" id="q" placeholder="${quoi}" aria-label="${quoi}" value="${esc(filtre)}"></label>` : '');
+  $('#barre').classList.toggle('vide', !E.essai && !suitMusique() && !cherche);
   if ($('#m-non')) $('#m-non').onclick = arreterMusique;
   if ($('#e-non')) $('#e-non').onclick = () => faire('essayer', {cibles: []}, {tout: false});
   if ($('#vers')) $('#vers').onclick = () => aller('programme');
@@ -216,14 +220,14 @@ function vueGuirlandes() {
       <label class="lum">${ico('soleil')}<input type="range" min="1" max="100" value="${a.lumiere}" id="lum" aria-label="${tr('Luminosité')}"><span class="num" id="lumv">${a.lumiere} %</span></label></div></section>
     <div id="alerte"></div>
     ${autres.length ? `<div class="avec"><span class="doux">${tr('Accorder aussi')}</span><div class="groupe">${autres.map(x => `<button class="puce" data-avec="${esc(x.id)}" aria-pressed="${avec.has(x.id)}">${esc(x.nom)}</button>`).join('')}</div></div>` : ''}
-    <div class="onglets" role="tablist">${[['effets', tr('Effets')], ['playlists', tr('Playlists')], ['reglages', tr('Réglages')]].map(([k, n]) => `<button role="tab" data-o="${k}" aria-selected="${onglet === k}">${n}</button>`).join('')}</div>
-    <div id="onglet" role="tabpanel"></div></div>`;
+    <div class="onglets" role="tablist">${[['effets', tr('Effets')], ['playlists', tr('Playlists')], ['reglages', tr('Réglages')]].map(([k, n]) => `<button role="tab" id="o-${k}" data-o="${k}" aria-selected="${onglet === k}" tabindex="${onglet === k ? 0 : -1}">${n}</button>`).join('')}</div>
+    <div id="onglet" role="tabpanel" aria-labelledby="o-${onglet}"></div></div>`;
   $('#rallumer').onclick = () => a.dernier.id ? jouer(a.dernier) : (onglet = 'effets', rendre());
   $('#eteindre').onclick = () => faire('eteindre', {appareils: [a.id]}, {tout: false});
   $('#lum').oninput = e => $('#lumv').textContent = e.target.value + ' %';
   $('#lum').onchange = e => faire('lumiere', {appareil: a.id, valeur: +e.target.value}, {tout: false});
   $$('[data-avec]').forEach(b => b.onclick = () => { const i = b.dataset.avec; avec.has(i) ? avec.delete(i) : avec.add(i); memo.ecrire('avec', [...avec]); b.setAttribute('aria-pressed', avec.has(i)); });
-  $$('[data-o]').forEach(b => b.onclick = () => { onglet = b.dataset.o; rendre(); });
+  $$('[data-o]').forEach((b, i, l) => { b.onclick = () => { onglet = b.dataset.o; rendre(); }; b.onkeydown = e => { const n = {ArrowRight: 1, ArrowLeft: l.length - 1}[e.key]; if (n) { const s = l[(i + n) % l.length].dataset.o; onglet = s; rendre(); $('#o-' + s).focus(); } }; });
   const al = $('#alerte');
   if (a.code === 'memoire') {
     al.innerHTML = `<div class="note"><span>${esc(tr`${trs(a.erreur)} Il faut tous les effacer pour charger celui-ci.`)}</span><button class="btn p" id="forcer">${tr('Effacer et charger')}</button></div>`;
@@ -381,7 +385,7 @@ async function examiner(q) {
   if (d._tour !== tour) return; // fenêtre fermée entre-temps
   if (!r) { dialogue(`<h2>${tr('Vérification impossible')}</h2><p>${esc(erreur)}</p><div class="actions"><button class="btn" data-fermer>${tr('Fermer')}</button></div>`); return; }
   const signe = {ok: ['ok', tr('Bon')], attention: ['info', tr('À noter')], probleme: ['fermer', tr('Problème')]};
-  dialogue(`<h2>${esc(trs(r.cause))}</h2><p><b>${tr('À essayer')}</b><br>${esc(trs(r.geste))}</p>${r.aide ? `<p>${aideMarque(marque)}</p>` : ''}
+  dialogue(`${r.etat === 'ok' ? '' : `<p class="petit" style="margin:0 0 4px">${tr('Cause probable')}</p>`}<h2>${esc(trs(r.cause))}</h2><p><b>${tr('À essayer')}</b><br>${esc(trs(r.geste))}</p>${r.aide ? `<p>${aideMarque(marque)}</p>` : ''}
     <h3 class="doux petit">${tr('Ce qui a été vérifié')}</h3><ul class="constats">${r.etapes.map(x => `<li class="${x.etat}"><span role="img" aria-label="${signe[x.etat][1]}">${ico(signe[x.etat][0])}</span>${esc(trs(x.texte))}</li>`).join('')}</ul>
     <div class="actions"><button class="btn" id="d-copier">${tr('Copier le rapport')}</button><button class="btn" id="d-encore">${ico('tour')}${tr('Recommencer')}</button><button class="btn fort" data-fermer>${tr('Fermer')}</button></div><p class="doux petit" style="margin:12px 0 0">${tr('Le rapport ne contient ni adresse, ni nom de lampe, ni clé.')}</p>`);
   $('#d-encore').onclick = () => examiner(q);
@@ -439,7 +443,7 @@ function vuePlaylists() {
     <div class="carte"><div class="rang" style="justify-content:space-between"><label class="rang">${tr('Durée d’une étape')} <input type="number" id="p-sec" min="5" max="3600" value="${p.secondes}" style="width:92px"> ${tr('secondes')}</label>
       <label class="rang">${tr('Accorder les effets entre eux')} ${inter('p-lie', lie, tr('Accorder les effets entre eux'))}</label></div>
     ${p.etapes.length ? `<table class="etapes" style="margin-top:18px"><thead><tr><th class="n"></th>${utiles.map(g => `<th>${esc(g.nom)}</th>`).join('')}<th class="fin"></th></tr></thead><tbody>${p.etapes.map((e, i) => `<tr><td class="n num">${i + 1}</td>${utiles.map(g => {
-      const x = effet(e[g.id]); return `<td><button class="case ${x ? '' : 'sans'}" data-case="${i},${g.id}">${x ? canvas(x.id) + `<span>${esc(x.nom)}</span>` : tr('Garder le précédent')}</button></td>`; }).join('')}
+      const x = effet(e[g.id]); return `<td><button class="case ${x ? '' : 'sans'}" title="${x ? esc(x.nom) : ''}" data-case="${i},${g.id}">${x ? canvas(x.id) + `<span>${esc(x.nom)}</span>` : tr('Garder le précédent')}</button></td>`; }).join('')}
       <td class="fin"><button class="rond" style="display:inline-grid" data-haut="${i}" ${i ? '' : 'disabled'} aria-label="${tr('Monter')}">${ico('haut')}</button><button class="rond" style="display:inline-grid" data-bas="${i}" ${i < p.etapes.length - 1 ? '' : 'disabled'} aria-label="${tr('Descendre')}">${ico('bas')}</button><button class="rond" style="display:inline-grid" data-oter="${i}" aria-label="${tr('Retirer l’étape')}">${ico('poubelle')}</button></td></tr>`).join('')}</tbody></table>` : `<div class="rien">${tr('Ajoutez une première étape.')}</div>`}
     <button class="btn" id="p-plus" style="margin-top:10px" ${p.etapes.length >= 16 ? 'disabled' : ''}>${ico('plus')}${tr('Ajouter une étape')}</button></div>
     ${cibles.length ? `<div class="carte"><h2>${tr('Lancer sur')}</h2><div class="rang" style="margin-top:14px;justify-content:space-between"><div class="groupe">${cibles.map(a => `<button class="puce" data-c="${esc(a.id)}" aria-pressed="true">${esc(a.nom)}</button>`).join('')}</div><button class="btn fort" id="p-go">${ico('jouer')}${tr('Lancer')}</button></div></div>` : ''}
