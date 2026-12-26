@@ -9,6 +9,7 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 - `php/twinkly-magie.php` est la référence du rendu sapin et rideau, validée sur de vraies guirlandes. Si un effet change en Go, le changer aussi en PHP, ou retirer l'effet de `TestIdentiqueAuPHP`.
 - Quand le calcul d'un effet change, augmenter `versionRendu` dans `twinkly.go`, sinon les guirlandes gardent l'ancien film.
 - Un nouvel effet s'ajoute dans `catalogue.go`, avec une ligne dans `accords`.
+- Les effets des catégories fêtes, saisons et grand spectacle (`nouveau()`) ne sont pas dans le script PHP. Ils doivent savoir se réduire à une seule LED (`formeUnie`, `TestNouveauxSurUneLampe`) et ne jamais dépasser 3 éclats par seconde sur une LED.
 - Un nouveau motif du créateur va dans `motifs` et `calque.point` (`creations.go`), puis dans `MOTIFS` (`ui/createur.js`). Un effet partagé reste une recette : jamais de code.
 - Quand un module entre dans l'exe, ajouter sa licence à `ui/licences.txt` (`TestLicences`).
 - Ne jamais effacer sans accord des effets que Lumignon n'a pas créés (`errMemoire`).
@@ -45,6 +46,13 @@ Application Windows (Go + WebView2, interface sans dépendance). Tout est en fra
 - Trop de segments demandés peut éteindre le ruban ; trop peu l'étire seulement. Dans le doute, prendre le plus petit nombre. H619A (10) et H618A (15) : à confirmer sur les vrais rubans.
 - Après `B1 01`, attendre avant d'envoyer des couleurs. Pendant le flux, une lampe peut ne pas répondre à `devStatus`.
 - Un ruban a 10 à 20 segments : un motif de moins de 4 segments clignote au lieu d'avancer, un point plus fin qu'un segment aussi (`fins`).
+
+## Produits
+
+- `produits.go` : fiches des boutiques fr-fr, relevées le 26 décembre 2026. Un état ne monte à « essayé » que si une vraie guirlande de ce modèle a servi. Ne rien deviner : un champ absent de la fiche reste vide.
+- Listes d'origine : https://app-h5.govee.com/user-manual/wlan-guide (LAN officiel), govee-local-api (segments par masque, `segmentsConseilles`, jamais appliqués d'office), xled-docs (Twinkly).
+- Les Twinkly « Gold » (GOP, blancs et ambre) : ordre des octets inconnu, à voir sur une vraie guirlande.
+- Matrix (480 et 500 LED) : pas de 5 cm dans les deux sens (`matrice`).
 
 ## Téléphone et musique
 

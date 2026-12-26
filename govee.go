@@ -337,6 +337,8 @@ func (g *govee) animer(a *Appareil, p piste, f forme, texte string, seg int, sto
 		groupe := 1
 		if seg > 0 {
 			f, groupe = formeSegments(p.effets[k], seg, a.Inverser)
+		} else {
+			f = formeUnie(p.effets[k], a.Inverser)
 		}
 		an := animationReglee(p.effets[k], f, texte, cadence, vit)
 		gain := 1.0

@@ -51,6 +51,7 @@ const I = {
   melange: '<path d="M4 7h3.500l8 10H20M4 17h3.500l2.200-2.800M13.300 9.800 15.500 7H20"/><path d="m17.500 4.500 2.500 2.500-2.500 2.500M17.500 14.500 20 17l-2.500 2.500"/>', volume: '<path d="M5 10v4h3l4 3.500v-11L8 10zM15.500 9.500a4 4 0 0 1 0 5M18 7a7.500 7.500 0 0 1 0 10"/>',
   dossier: '<path d="M3.500 18V6.500h6l2 2.500h9v9z"/>',
   info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.800h.01"/>',
+  liste: '<path d="M9 7h11M9 12h11M9 17h11"/><path d="m3.500 7 1.200 1.200L7 5.800M3.500 12l1.200 1.200L7 10.800M3.500 17l1.200 1.200L7 15.800"/>',
   langue: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
   telephone: '<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',
   palette: '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 1.800-1 1.300-2-.8-1.700.2-3 2-3h2c2 0 3.200-1.300 3.200-3.500 0-5-4-8.500-8.500-8.500z"/><path d="M8 11h.01M11 7.500h.01M15.500 8.500h.01"/>',
@@ -148,15 +149,15 @@ function confirmer(titre, texte, bouton) {
 
 // --- Cadre ---
 function rendre() {
-  const page = $('#page'), haut = page.scrollTop, cle = [vue, onglet, section, choixApp, choixPl, choixRegle].join();
+  const page = $('#page'), haut = page.scrollTop, cle = [vue, onglet, section, choixApp, choixPl, choixRegle, choixProduit].join();
   const f = document.activeElement, m = f?.closest?.('#page,#panneau') && [...f.attributes].find(x => x.name === 'id' || x.name.startsWith('data-'));
   appliquerTheme(E.reglages.apparence); decor();
   $('#rail').innerHTML = `<img class="logo" src="logo.svg" alt="Lumignon">` +
-    [['guirlandes', 'guirlande', tr('Guirlandes')], ['playlists', 'playlists', tr('Playlists')], ['createur', 'pinceau', tr('Créer')], ['programme', 'horloge', tr('Horaires')]].map(([v, i, n]) =>
+    [['guirlandes', 'guirlande', tr('Guirlandes')], ['playlists', 'playlists', tr('Playlists')], ['createur', 'pinceau', tr('Créer')], ['programme', 'horloge', tr('Horaires')], ['produits', 'liste', tr('Produits')]].map(([v, i, n]) =>
       `<button data-v="${v}" ${vue === v ? 'aria-current="page"' : ''}>${ico(i)}${n}</button>`).join('') +
     `<span class="vide"></span><button data-v="reglages" ${vue === 'reglages' ? 'aria-current="page"' : ''}>${ico('reglages')}${tr('Réglages')}</button>`;
   $$('#rail [data-v]').forEach(b => b.onclick = () => aller(b.dataset.v));
-  ({guirlandes: vueGuirlandes, playlists: vuePlaylists, createur: vueCreateur, programme: vueProgramme, reglages: vueReglages})[vue]();
+  ({guirlandes: vueGuirlandes, playlists: vuePlaylists, createur: vueCreateur, programme: vueProgramme, produits: vueProduits, reglages: vueReglages})[vue]();
   barre(); animer(); vivant(); Lecteur.dessiner();
   if (E.illisible) page.insertAdjacentHTML('afterbegin', `<div class="note err" style="margin:0 0 20px">${tr('Le fichier des réglages existe mais Windows refuse sa lecture. Rien ne sera enregistré. Quittez Lumignon puis relancez-le.')}</div>`);
   if (m) $(`[${m.name}="${CSS.escape(m.value)}"]`)?.focus({preventScroll: true}); // la page est redessinée : le clavier reste au même endroit
@@ -165,23 +166,24 @@ function rendre() {
 async function aller(v) {
   if (brouillon?.modifie && v !== 'programme' && !await confirmer(tr('Quitter sans enregistrer ?'), tr('Les changements de cet horaire seront perdus.'), tr('Quitter'))) return;
   if (v !== 'programme') brouillon = null;
+  if (v === vue && v === 'produits') choixProduit = null; // un second clic ramène au sommaire
   vue = v; filtre = ''; rendre();
 }
 function barre() {
   const fil = {guirlandes: [tr('Guirlandes'), app(choixApp)?.nom], playlists: [tr('Playlists'), nomPl(E.playlists.find(p => p.id === choixPl))],
-    createur: [tr('Mes effets'), atelier?.nom], programme: [tr('Horaires'), brouillon?.nom], reglages: [tr('Réglages'), tr(SECTIONS.find(s => s[0] === section)[1])]}[vue];
+    createur: [tr('Mes effets'), atelier?.nom], programme: [tr('Horaires'), brouillon?.nom], produits: [tr('Produits supportés'), C.produits.find(p => idProduit(p) === choixProduit)?.nom], reglages: [tr('Réglages'), tr(SECTIONS.find(s => s[0] === section)[1])]}[vue];
   const now = Date.now(), suite = E.agenda.filter(e => new Date(e.fin) > now)[0];
   const p = E.pause ? tr('Horaires en pause') : !suite ? '' : new Date(suite.debut) <= now ? tr`${suite.nom} jusqu’à ${heure(suite.fin)}` : `${suite.nom}, ${quand(suite.debut)}`;
-  const cherche = vue === 'guirlandes' && choixApp && onglet === 'effets';
+  const cherche = vue === 'produits' || vue === 'guirlandes' && choixApp && onglet === 'effets', quoi = vue === 'produits' ? tr('Rechercher un produit') : tr('Rechercher un effet');
   $('#barre').innerHTML = `<div class="fil">${fil[0]}${fil[1] ? ` / <b>${esc(fil[1])}</b>` : ''}</div>` +
     (p ? `<button class="pastille" id="vers">${ico('horloge')}${esc(p)}</button>` : '') +
     (E.essai ? `<button class="pastille" id="e-non">${ico('fermer')}${tr('Arrêter l’essai')}</button>` : '') +
     (suitMusique() ? `<button class="pastille" id="m-non">${ico('fermer')}${tr('Ne plus suivre la musique')}</button>` : '') +
-    (cherche ? `<label class="recherche">${ico('loupe')}<input type="search" id="q" placeholder="${tr('Rechercher un effet')}" aria-label="${tr('Rechercher un effet')}" value="${esc(filtre)}"></label>` : '');
+    (cherche ? `<label class="recherche">${ico('loupe')}<input type="search" id="q" placeholder="${quoi}" aria-label="${quoi}" value="${esc(filtre)}"></label>` : '');
   if ($('#m-non')) $('#m-non').onclick = arreterMusique;
   if ($('#e-non')) $('#e-non').onclick = () => faire('essayer', {cibles: []}, {tout: false});
   if ($('#vers')) $('#vers').onclick = () => aller('programme');
-  if (cherche) $('#q').oninput = e => { filtre = e.target.value; contenuOnglet(app(choixApp)); animer(); vivant(); };
+  if (cherche) $('#q').oninput = e => { filtre = e.target.value; if (vue === 'produits') { vueProduits(); return animer(); } contenuOnglet(app(choixApp)); animer(); vivant(); };
 }
 function quand(d) {
   const x = new Date(d), n = new Date(), j = Math.round((new Date(x).setHours(0, 0, 0, 0) - new Date(n).setHours(0, 0, 0, 0)) / 864e5);

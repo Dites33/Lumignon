@@ -23,6 +23,7 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 - **Network**: the PC and the lights must be on the same local network. Allow Lumignon on private networks if Windows asks.
 - **Twinkly**: models that can be controlled over the local network, RGB or RGBW. Developed with firmware 2.11.
 - **Govee**: models that offer "LAN Control" in the Govee Home app.
+- **Tested on real lights**: a 400-LED Twinkly curtain, Govee H619A and H618A strips. The "Products" screen says, for each other model, whether it is documented, likely to work or impossible to control.
 - **Warning on first launch**: the `.exe` is not signed. Click "More info", then "Run anyway".
 
 ## Screenshots
@@ -30,11 +31,14 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 | Effect creator | Schedules |
 |---|---|
 | ![Effect creator](captures/create-en.jpg) | ![Schedules](captures/schedule-en.jpg) |
+| **Supported products** | **Effects for a product** |
+| ![Supported products](captures/products-en.jpg) | ![Effects suggested for a curtain](captures/product-effects-en.jpg) |
 
 ## What it does
 
 - **Finds** Twinkly and Govee lights on the PC's network and on other private networks or subnets (up to eight), or lets you add one by IP address.
-- **57 effects**, each made for one type: 18 for a tree, 23 for a curtain, 16 for a string or strip.
+- **93 effects**, each made for one type: 30 for a tree, 35 for a curtain, 28 for a string or strip. They cover Christmas, Valentine's Day, Halloween, birthdays, New Year, the seasons, and a few showstoppers (galaxy, phoenix, supernova).
+- **Supported products**: a "Products" screen lists 121 products from the Twinkly and Govee shops, with their specifications, how sure we are that they work, and at least ten effects that suit each one that can be controlled.
 - **Scrolling text** on a curtain: click "Text", type your message (80 characters) and see it live. Latin alphabet, digits and common punctuation; accents are removed.
 - **Effect creator**: up to five layers (gradient, comets, spiral, twinkle, flames, scrolling text…) with colours, speed, size, direction and blending, and a live preview on a tree, curtain or string. Your effects then work everywhere, on Twinkly and Govee.
 - **Images and GIFs**: converted to 32 × 32 points and 60 frames at most. They look sharpest on a curtain.
@@ -55,7 +59,7 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 
 - A Twinkly effect is stored in the lights: it keeps playing when the app is closed.
 - A Govee light is animated live by Lumignon. If you quit, it stays on with its last colour, without animation. Closing the window does not quit: Lumignon keeps running next to the clock.
-- On Govee strips, effects move from segment to segment. This is automatic for 10 models (H16C0, H6056, H608B, H610A, H612B, H616D, H618A, H619A, H61D3, H7038). For others, set the number of segments in the light's settings, otherwise the whole strip changes colour at once. This mode is not documented by Govee, so it stays experimental.
+- On Govee strips, effects move from segment to segment. This is automatic for 10 models (H16C0, H6056, H608B, H610A, H612B, H616D, H618A, H619A, H61D3, H7038). For others, set the number of segments in the light's settings, otherwise the whole strip changes colour at once; for about thirty more models, the settings suggest a number. This mode is not documented by Govee, so it stays experimental.
 - Lumignon corrects colours for Govee LEDs. Whites and warm tones still vary between models: the "Tint" slider in the light's settings corrects them live.
 - Schedules and dates need Lumignon running and the PC on, not asleep.
 - In the ten minutes before a date, Lumignon loads the effects into the Twinkly lights: the current effect may stop for a moment. Create the date at least ten minutes ahead.
@@ -122,6 +126,7 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 - **Réseau** : le PC et les guirlandes doivent être sur le même réseau local. Autorisez Lumignon sur le réseau privé si Windows le demande.
 - **Twinkly** : modèles pilotables par le réseau local, RGB ou RGBW. Mis au point avec le firmware 2.11.
 - **Govee** : modèles qui proposent « Contrôle LAN » dans l'appli Govee Home.
+- **Essayés sur de vraies guirlandes** : rideau Twinkly de 400 LED, rubans Govee H619A et H618A. L'écran « Produits » dit, pour chaque autre modèle, s'il est documenté, probable ou impossible à piloter.
 - **Avertissement au premier lancement** : l'exe n'est pas signé. Cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
 
 ## Captures d'écran
@@ -135,11 +140,14 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 | ![Créateur d'effets](captures/createur.jpg) | ![Image convertie pour un rideau](captures/image.jpg) |
 | **Thèmes** | **Réglage de la teinte** |
 | ![Thèmes](captures/themes.jpg) | ![Réglages d'une lampe Govee](captures/reglages-govee.jpg) |
+| **Produits supportés** | **Effets conseillés pour un produit** |
+| ![Produits supportés](captures/produits.jpg) | ![Effets conseillés pour un rideau](captures/produit-effets.jpg) |
 
 ## Ce qu'elle fait
 
 - **Détection** des guirlandes Twinkly et Govee sur le réseau du PC et sur d'autres réseaux ou sous-réseaux privés (huit au plus), ou ajout par adresse IP.
-- **57 effets**, chacun propre à un type : 18 pour un sapin, 23 pour un rideau, 16 pour une guirlande droite ou un ruban.
+- **93 effets**, chacun propre à un type : 30 pour un sapin, 35 pour un rideau, 28 pour une guirlande droite ou un ruban. Ils couvrent Noël, la Saint-Valentin, Halloween, les anniversaires, le Nouvel An, les saisons, et quelques grands spectacles (galaxie, phénix, supernova).
+- **Produits supportés** : l'écran « Produits » présente 121 produits des boutiques Twinkly et Govee, avec leurs caractéristiques, le degré de certitude qu'ils fonctionnent, et au moins dix effets adaptés à chaque produit pilotable.
 - **Texte défilant** sur un rideau : cliquez sur « Texte », écrivez votre message (80 caractères) et voyez-le en direct. Alphabet latin, chiffres et ponctuation courante ; les accents sont retirés.
 - **Créateur d'effets** : jusqu'à cinq couches (dégradé, comètes, spirale, scintillement, flammes, texte défilant…), avec couleurs, vitesse, taille, sens et mélange, et un aperçu en direct sur sapin, rideau ou guirlande. L'effet s'utilise ensuite partout, sur Twinkly et Govee.
 - **Images et GIF** : converties en 32 points de côté et 60 dessins au plus. Le rendu est le plus net sur un rideau.
@@ -161,7 +169,7 @@ Application Windows portable (un seul `.exe`, sans installation) qui anime les g
 
 - Un effet Twinkly est enregistré dans la guirlande : il continue quand l'application est fermée.
 - Une lampe Govee est animée en direct par Lumignon. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation ; fermer la fenêtre ne l'arrête pas, il continue près de l'horloge. « Contrôle LAN » doit être activé dans l'appli Govee Home.
-- Sur un ruban Govee, les effets avancent d'un segment à l'autre. C'est automatique pour 10 modèles (H16C0, H6056, H608B, H610A, H612B, H616D, H618A, H619A, H61D3, H7038). Pour les autres, indiquez le nombre de segments dans les réglages de la lampe, sinon le ruban change de couleur en entier. Govee ne documente pas ce mode : il reste expérimental.
+- Sur un ruban Govee, les effets avancent d'un segment à l'autre. C'est automatique pour 10 modèles (H16C0, H6056, H608B, H610A, H612B, H616D, H618A, H619A, H61D3, H7038). Pour les autres, indiquez le nombre de segments dans les réglages de la lampe, sinon le ruban change de couleur en entier ; pour une trentaine d'autres modèles, les réglages proposent un nombre. Govee ne documente pas ce mode : il reste expérimental.
 - Lumignon corrige les couleurs pour les LED Govee. Les blancs et les teintes chaudes varient quand même d'un modèle à l'autre : le curseur « Teinte », dans les réglages de la lampe, les corrige en direct.
 - Les horaires et les dates ont besoin que Lumignon tourne (icône près de l'horloge) et que le PC soit allumé, sans mise en veille.
 - Dans les dix minutes avant une date, Lumignon met les effets dans les guirlandes Twinkly : l'effet en cours peut se couper un moment, puis il reprend. Créez la date au moins dix minutes avant l'heure.
@@ -219,6 +227,8 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface avec trois fausses gui
 |---|---|
 | `catalogue.go` | Liste des effets, types de guirlande, accords |
 | `effets_arbre.go`, `effets_rideau.go`, `effets_ligne.go`, `effets_decompte.go` | Calcul des effets |
+| `effets_fetes.go`, `effets_fetes_rideau.go` | Fêtes, saisons et grands spectacles |
+| `produits.go`, `ui/produits.js` | Écran « Produits supportés » : fiches, états, effets conseillés |
 | `rendu.go` | Outils de calcul, position des LED, films |
 | `creations.go`, `images.go`, `ui/createur.js` | Effets de l'utilisateur : couches, images, partage |
 | `blancs.go` | Blancs en kelvins, intensité des couleurs |

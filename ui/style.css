@@ -39,6 +39,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .ligne small{display:block;color:var(--doux);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pt{width:11px;height:11px;border-radius:50%;background:var(--bord);flex:none}
 .pt.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
+.pt.doc{background:var(--accent2)}.pt.lim{background:none;border:2px solid var(--accent2)}
 .pt.occ{background:var(--accent2);animation:bat 1s ease-in-out infinite}.pt.err{background:var(--alerte)}@keyframes bat{50%{opacity:.25}}
 
 /* Partie droite */

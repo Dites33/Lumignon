@@ -2973,5 +2973,585 @@
 "Type the text for this effect.",
 "Geben Sie den Text für diesen Effekt ein.",
 "Escriba el texto de este efecto."
+],
+"Ampoules et guinguettes": [
+"Bulbs and festoon lights",
+"Glühbirnen und Lichterketten mit Birnen",
+"Bombillas y guirnaldas de bombillas"
+],
+"Façade et jardin": [
+"House front and garden",
+"Fassade und Garten",
+"Fachada y jardín"
+],
+"Lampes et barres": [
+"Lamps and light bars",
+"Lampen und Lichtleisten",
+"Lámparas y barras"
+],
+"Panneaux muraux": [
+"Wall panels",
+"Wandpaneele",
+"Paneles de pared"
+],
+"Plafonniers et projecteurs": [
+"Ceiling lights and projectors",
+"Deckenleuchten und Projektoren",
+"Plafones y proyectores"
+],
+"Rideaux, filets et matrices": [
+"Curtains, nets and matrices",
+"Vorhänge, Netze und Matrizen",
+"Cortinas, redes y matrices"
+],
+"Rubans et néons": [
+"Strips and neon ropes",
+"LED-Streifen und Neonschläuche",
+"Tiras y neones"
+],
+"Sapins et décors": [
+"Trees and decorations",
+"Bäume und Dekorationen",
+"Árboles y decoraciones"
+],
+"Absent de la liste officielle Govee, mais piloté par le projet libre govee-local-api. À vérifier : l’option « Contrôle LAN » doit apparaître dans l’appli Govee Home.": [
+"Not in Govee’s official list, but controlled by the open source project govee-local-api. To check: the “LAN Control” option must appear in the Govee Home app.",
+"Nicht in der offiziellen Govee-Liste, aber vom freien Projekt govee-local-api gesteuert. Zu prüfen: Die Option „LAN-Steuerung“ muss in der Govee-Home-App erscheinen.",
+"No está en la lista oficial de Govee, pero lo controla el proyecto libre govee-local-api. Compruebe que la opción «Control LAN» aparece en la aplicación Govee Home."
+],
+"Aperçu calculé comme sur la vraie guirlande.": [
+"Preview calculated as on the real lights.",
+"Vorschau, berechnet wie auf der echten Lichterkette.",
+"Vista previa calculada como en las luces reales."
+],
+"Aucun produit ne correspond.": [
+"No matching product.",
+"Kein passendes Produkt.",
+"Ningún producto coincide."
+],
+"Blancs et ambre": [
+"Whites and amber",
+"Weiß- und Bernsteintöne",
+"Blancos y ámbar"
+],
+"Boutique": [
+"Shop",
+"Shop",
+"Tienda"
+],
+"Caractéristiques": [
+"Specifications",
+"Technische Daten",
+"Características"
+],
+"Ce modèle est décrit dans la documentation libre de l’API Twinkly. Nous ne l’avons pas eu entre les mains.": [
+"This model is described in the community documentation of the Twinkly API. We have not had one in our hands.",
+"Dieses Modell ist in der freien Dokumentation der Twinkly-API beschrieben. Wir hatten es nicht in der Hand.",
+"Este modelo se describe en la documentación libre de la API de Twinkly. No lo hemos tenido en las manos."
+],
+"Ce modèle figure dans la liste officielle Govee des lampes à contrôle LAN. Nous ne l’avons pas eu entre les mains.": [
+"This model is in Govee’s official list of lights with LAN control. We have not had one in our hands.",
+"Dieses Modell steht in der offiziellen Govee-Liste der Lampen mit LAN-Steuerung. Wir hatten es nicht in der Hand.",
+"Este modelo figura en la lista oficial de Govee de lámparas con control LAN. No lo hemos tenido en las manos."
+],
+"Ce produit devrait répondre à la même API locale que les autres Twinkly. Aucun document ne cite ce modèle.": [
+"This product should answer to the same local API as other Twinkly lights. No document mentions this model.",
+"Dieses Produkt sollte auf dieselbe lokale API antworten wie andere Twinkly. Kein Dokument nennt dieses Modell.",
+"Este producto debería responder a la misma API local que los demás Twinkly. Ningún documento cita este modelo."
+],
+"Ces LED ne font que du blanc et de l’ambre. Lumignon peut lancer un effet, mais les couleurs ne seront pas celles de l’aperçu.": [
+"These LEDs only produce white and amber. Lumignon can start an effect, but the colours will not match the preview.",
+"Diese LEDs erzeugen nur Weiß und Bernstein. Lumignon kann einen Effekt starten, aber die Farben weichen von der Vorschau ab.",
+"Estos LED solo dan blanco y ámbar. Lumignon puede iniciar un efecto, pero los colores no serán los de la vista previa."
+],
+"Cliquez sur un effet pour le lancer.": [
+"Click an effect to start it.",
+"Klicken Sie auf einen Effekt, um ihn zu starten.",
+"Haga clic en un efecto para iniciarlo."
+],
+"Couleurs limitées": [
+"Limited colours",
+"Eingeschränkte Farben",
+"Colores limitados"
+],
+"Couleurs": [
+"Colours",
+"Farben",
+"Colores"
+],
+"Dimensions": [
+"Dimensions",
+"Abmessungen",
+"Dimensiones"
+],
+"Documentation de l’API": [
+"API documentation",
+"API-Dokumentation",
+"Documentación de la API"
+],
+"Documenté, pas essayé": [
+"Documented, not tested",
+"Dokumentiert, nicht getestet",
+"Documentado, sin probar"
+],
+"D’après la boutique. Une valeur absente n’est pas indiquée sur la fiche.": [
+"From the shop. A missing value is not given on the product page.",
+"Laut Shop. Fehlende Werte stehen nicht auf der Produktseite.",
+"Según la tienda. Los valores que faltan no aparecen en la ficha."
+],
+"Essayé": [
+"Tested",
+"Getestet",
+"Probado"
+],
+"Indice de protection": [
+"Protection rating",
+"Schutzart",
+"Índice de protección"
+],
+"Le modèle est cité dans une documentation de l’API locale. Nous ne l’avons pas eu entre les mains.": [
+"The model is mentioned in documentation of the local API. We have not had one in our hands.",
+"Das Modell wird in einer Dokumentation der lokalen API genannt. Wir hatten es nicht in der Hand.",
+"El modelo se cita en una documentación de la API local. No lo hemos tenido en las manos."
+],
+"Les caractéristiques viennent des fiches des boutiques. Les accessoires et les appareils sans lumière sont laissés de côté. Un modèle absent peut quand même marcher : lancez une recherche.": [
+"Specifications come from the shops’ product pages. Accessories and devices without light are left out. A model that is not listed may still work: run a search.",
+"Die technischen Daten stammen von den Produktseiten der Shops. Zubehör und Geräte ohne Licht fehlen hier. Ein nicht aufgeführtes Modell kann trotzdem funktionieren: Starten Sie eine Suche.",
+"Las características proceden de las fichas de las tiendas. No se incluyen accesorios ni aparatos sin luz. Un modelo que no aparezca puede funcionar igualmente: inicie una búsqueda."
+],
+"Les effets avancent sur {0} segments, un nombre à régler ou à vérifier dans les réglages de la lampe.": [
+"Effects move across {0} segments, a number to set or check in the light’s settings.",
+"Die Effekte laufen über {0} Segmente. Diese Zahl in den Einstellungen der Lampe eintragen oder prüfen.",
+"Los efectos avanzan por {0} segmentos, un número que debe ajustar o comprobar en los ajustes de la lámpara."
+],
+"Liste officielle LAN": [
+"Official LAN list",
+"Offizielle LAN-Liste",
+"Lista oficial LAN"
+],
+"Multicolore et blanc": [
+"Multicolour and white",
+"Mehrfarbig und Weiß",
+"Multicolor y blanco"
+],
+"Multicolore": [
+"Multicolour",
+"Mehrfarbig",
+"Multicolor"
+],
+"Nombre de LED ou de lampes": [
+"Number of LEDs or lamps",
+"Anzahl der LEDs oder Lampen",
+"Número de LED o de lámparas"
+],
+"Non pilotable": [
+"Cannot be controlled",
+"Nicht steuerbar",
+"No controlable"
+],
+"Nous n’avons trouvé aucune commande par le réseau local pour ce modèle. Lumignon ne peut pas l’animer.": [
+"We found no local network control for this model. Lumignon cannot animate it.",
+"Wir haben für dieses Modell keine Steuerung über das lokale Netzwerk gefunden. Lumignon kann es nicht animieren.",
+"No hemos encontrado ningún control por red local para este modelo. Lumignon no puede animarlo."
+],
+"Ouvrir {0}": [
+"Open {0}",
+"{0} öffnen",
+"Abrir {0}"
+],
+"Probable, pas essayé": [
+"Likely, not tested",
+"Wahrscheinlich, nicht getestet",
+"Probable, sin probar"
+],
+"Produits supportés": [
+"Supported products",
+"Unterstützte Produkte",
+"Productos compatibles"
+],
+"Produits": [
+"Products",
+"Produkte",
+"Productos"
+],
+"Puissance": [
+"Power",
+"Leistung",
+"Potencia"
+],
+"Rechercher un produit": [
+"Search products",
+"Produkt suchen",
+"Buscar un producto"
+],
+"Références": [
+"Model numbers",
+"Modellnummern",
+"Referencias"
+],
+"Sans nombre de segments, toute la lampe change de couleur à la fois. Les douze effets ci-dessous sont prévus pour cela.": [
+"Without a number of segments, the whole light changes colour at once. The twelve effects below are designed for that.",
+"Ohne Segmentzahl wechselt die ganze Lampe gleichzeitig die Farbe. Die zwölf Effekte unten sind dafür ausgelegt.",
+"Sin número de segmentos, toda la lámpara cambia de color a la vez. Los doce efectos siguientes están pensados para ello."
+],
+"Segments connus": [
+"Known segments",
+"Bekannte Segmente",
+"Segmentos conocidos"
+],
+"Selon la communauté": [
+"According to the community",
+"Laut Community",
+"Según la comunidad"
+],
+"Sources": [
+"Sources",
+"Quellen",
+"Fuentes"
+],
+"Tous": [
+"All",
+"Alle",
+"Todos"
+],
+"Une vraie guirlande de ce modèle a servi à mettre Lumignon au point.": [
+"Real lights of this model were used to develop Lumignon.",
+"Lumignon wurde mit einer echten Lichterkette dieses Modells entwickelt.",
+"Se utilizaron luces reales de este modelo para desarrollar Lumignon."
+],
+"Voir la fiche en boutique": [
+"View in the shop",
+"Im Shop ansehen",
+"Ver la ficha en la tienda"
+],
+"Voir les {0} autres effets": [
+"Show the other {0} effects",
+"Die {0} weiteren Effekte anzeigen",
+"Ver los otros {0} efectos"
+],
+"Vos guirlandes": [
+"Your lights",
+"Ihre Lichterketten",
+"Sus luces"
+],
+"Votre guirlande est-elle prise en charge ?": [
+"Are your lights supported?",
+"Wird Ihre Lichterkette unterstützt?",
+"¿Son compatibles sus luces?"
+],
+"{0} effets choisis pour ce produit": [
+"{0} effects chosen for this product",
+"{0} ausgewählte Effekte für dieses Produkt",
+"{0} efectos elegidos para este producto"
+],
+"{0} produits des boutiques Twinkly et Govee, relevés en décembre 2026. Choisissez-en un pour voir ses caractéristiques et les effets qui lui vont.": [
+"{0} products from the Twinkly and Govee shops, collected in December 2026. Choose one to see its specifications and the effects that suit it.",
+"{0} Produkte aus den Shops von Twinkly und Govee, Stand Dezember 2026. Wählen Sie eines, um technische Daten und passende Effekte zu sehen.",
+"{0} productos de las tiendas de Twinkly y Govee, recopilados en diciembre de 2026. Elija uno para ver sus características y los efectos que le van bien."
+],
+"Grand spectacle": [
+"Showstoppers",
+"Große Show",
+"Gran espectáculo"
+],
+"Fêtes de l'année": [
+"Celebrations",
+"Feste im Jahr",
+"Fiestas del año"
+],
+"Saisons et paysages": [
+"Seasons and landscapes",
+"Jahreszeiten und Landschaften",
+"Estaciones y paisajes"
+],
+"Automne": [
+"Autumn",
+"Herbst",
+"Otoño"
+],
+"Des feuilles rousses tombent en se balançant": [
+"Russet leaves sway as they fall",
+"Rostrote Blätter fallen schaukelnd herab",
+"Hojas rojizas caen balanceándose"
+],
+"Ballons": [
+"Balloons",
+"Luftballons",
+"Globos"
+],
+"Un lâcher de ballons, pour un anniversaire": [
+"Balloons rise, for a birthday",
+"Aufsteigende Luftballons zum Geburtstag",
+"Suelta de globos para un cumpleaños"
+],
+"Champagne": [
+"Champagne",
+"Champagner",
+"Champán"
+],
+"Des bulles montent dans l'or, pour le Nouvel An": [
+"Bubbles rise through gold, for New Year",
+"Perlen steigen im Gold auf, für Neujahr",
+"Burbujas que suben entre oro, para Año Nuevo"
+],
+"Cœurs battants": [
+"Beating hearts",
+"Schlagende Herzen",
+"Corazones que laten"
+],
+"Deux cœurs tournent et battent, pour la Saint-Valentin": [
+"Two hearts turn and beat, for Valentine’s Day",
+"Zwei Herzen drehen sich und schlagen, zum Valentinstag",
+"Dos corazones giran y laten, para San Valentín"
+],
+"Deux bras d'étoiles s'enroulent vers un cœur doré": [
+"Two arms of stars wind towards a golden core",
+"Zwei Sternenarme winden sich zu einem goldenen Kern",
+"Dos brazos de estrellas se enrollan hacia un núcleo dorado"
+],
+"Galaxie": [
+"Galaxy",
+"Galaxie",
+"Galaxia"
+],
+"Halloween": [
+"Halloween",
+"Halloween",
+"Halloween"
+],
+"Cime orange, nuit violette et des yeux qui clignent": [
+"Orange top, purple night and blinking eyes",
+"Orange Spitze, violette Nacht und blinzelnde Augen",
+"Copa naranja, noche violeta y ojos que parpadean"
+],
+"L'eau turquoise ondule, des reflets dorés passent": [
+"Turquoise water ripples, golden glints pass by",
+"Türkises Wasser wogt, goldene Reflexe ziehen vorbei",
+"El agua turquesa ondula y pasan reflejos dorados"
+],
+"Lagon": [
+"Lagoon",
+"Lagune",
+"Laguna"
+],
+"Des lanternes de papier s'envolent dans la nuit": [
+"Paper lanterns float up into the night",
+"Papierlaternen steigen in die Nacht auf",
+"Farolillos de papel suben hacia la noche"
+],
+"Lanternes": [
+"Lanterns",
+"Laternen",
+"Farolillos"
+],
+"Orage": [
+"Thunderstorm",
+"Gewitter",
+"Tormenta"
+],
+"Pluie, nuages violets et éclairs": [
+"Rain, purple clouds and lightning",
+"Regen, violette Wolken und Blitze",
+"Lluvia, nubes violetas y relámpagos"
+],
+"Deux ailes de feu montent, la cime s'embrase et retombe en braises": [
+"Two wings of fire rise, the top blazes and falls as embers",
+"Zwei Feuerflügel steigen auf, die Spitze entflammt und fällt als Glut herab",
+"Dos alas de fuego suben, la copa se enciende y cae en brasas"
+],
+"Phénix": [
+"Phoenix",
+"Phönix",
+"Fénix"
+],
+"Des fleurs s'ouvrent du pied à la cime": [
+"Flowers open from the base to the top",
+"Blüten öffnen sich vom Fuß bis zur Spitze",
+"Las flores se abren desde la base hasta la copa"
+],
+"Printemps": [
+"Spring",
+"Frühling",
+"Primavera"
+],
+"Bleu, blanc, rouge en spirale, pour le 14 juillet": [
+"Blue, white and red in a spiral, for Bastille Day",
+"Blau, Weiß, Rot in Spiralen, zum 14. Juli",
+"Azul, blanco y rojo en espiral, para el 14 de julio"
+],
+"Tricolore": [
+"Tricolour",
+"Trikolore",
+"Tricolor"
+],
+"Des blocs de couleur changent en rythme": [
+"Blocks of colour change to a beat",
+"Farbblöcke wechseln im Takt",
+"Bloques de color que cambian con ritmo"
+],
+"Le vent ravive des feuilles rousses": [
+"The wind rekindles russet leaves",
+"Der Wind lässt rostrote Blätter aufglühen",
+"El viento aviva hojas rojizas"
+],
+"Battement de cœur": [
+"Heartbeat",
+"Herzschlag",
+"Latido"
+],
+"Une pulsation rose part du milieu, pour la Saint-Valentin": [
+"A pink pulse spreads from the middle, for Valentine’s Day",
+"Ein rosa Puls geht von der Mitte aus, zum Valentinstag",
+"Un latido rosa parte del centro, para San Valentín"
+],
+"Bord de mer": [
+"Seaside",
+"Am Meer",
+"Orilla del mar"
+],
+"Les vagues avancent sur le sable et se retirent": [
+"Waves run up the sand and draw back",
+"Wellen laufen auf den Sand und ziehen sich zurück",
+"Las olas avanzan por la arena y se retiran"
+],
+"Des bulles filent dans l'or, pour le Nouvel An": [
+"Bubbles race through gold, for New Year",
+"Perlen eilen durch Gold, für Neujahr",
+"Burbujas que corren entre oro, para Año Nuevo"
+],
+"Orange et violet, des yeux verts sur les longues guirlandes": [
+"Orange and purple, green eyes on long strings",
+"Orange und Violett, grüne Augen auf langen Ketten",
+"Naranja y violeta, ojos verdes en las guirnaldas largas"
+],
+"Hyperespace": [
+"Hyperspace",
+"Hyperraum",
+"Hiperespacio"
+],
+"Les étoiles s'étirent depuis le milieu": [
+"Stars stretch out from the middle",
+"Sterne ziehen sich von der Mitte aus in die Länge",
+"Las estrellas se estiran desde el centro"
+],
+"De la nuit au plein jour, puis retour": [
+"From night to full daylight and back",
+"Von der Nacht zum hellen Tag und zurück",
+"De la noche al pleno día y vuelta"
+],
+"Lever de soleil": [
+"Sunrise",
+"Sonnenaufgang",
+"Amanecer"
+],
+"Pluie bleue et éclairs": [
+"Blue rain and lightning",
+"Blauer Regen und Blitze",
+"Lluvia azul y relámpagos"
+],
+"Des fleurs pastel s'ouvrent sur du vert tendre": [
+"Pastel flowers open on soft green",
+"Pastellblüten öffnen sich auf zartem Grün",
+"Flores pastel se abren sobre un verde suave"
+],
+"Supernova": [
+"Supernova",
+"Supernova",
+"Supernova"
+],
+"Tout s'effondre au milieu, puis explose en couleurs": [
+"Everything collapses to the middle, then bursts into colour",
+"Alles stürzt zur Mitte und explodiert dann in Farben",
+"Todo se hunde en el centro y estalla en colores"
+],
+"Bleu, blanc, rouge qui défilent, pour le 14 juillet": [
+"Blue, white and red on the move, for Bastille Day",
+"Blau, Weiß, Rot ziehen vorbei, zum 14. Juli",
+"Azul, blanco y rojo en movimiento, para el 14 de julio"
+],
+"Citrouille": [
+"Pumpkin",
+"Kürbis",
+"Calabaza"
+],
+"Elle s'éclaire, sourit et fait un clin d'œil": [
+"It lights up, smiles and winks",
+"Er leuchtet, lächelt und zwinkert",
+"Se ilumina, sonríe y guiña un ojo"
+],
+"Cœur battant": [
+"Beating heart",
+"Schlagendes Herz",
+"Corazón que late"
+],
+"Un grand cœur bat et rayonne, pour la Saint-Valentin": [
+"A big heart beats and glows, for Valentine’s Day",
+"Ein großes Herz schlägt und strahlt, zum Valentinstag",
+"Un gran corazón late e irradia, para San Valentín"
+],
+"Coucher de soleil": [
+"Sunset",
+"Sonnenuntergang",
+"Puesta de sol"
+],
+"Le soleil plonge dans la mer, la lune se lève": [
+"The sun sinks into the sea, the moon rises",
+"Die Sonne taucht ins Meer, der Mond geht auf",
+"El sol se hunde en el mar y sale la luna"
+],
+"Bleu, blanc, rouge au vent, pour le 14 juillet": [
+"Blue, white and red in the wind, for Bastille Day",
+"Blau, Weiß, Rot im Wind, zum 14. Juli",
+"Azul, blanco y rojo al viento, para el 14 de julio"
+],
+"Drapeau": [
+"Flag",
+"Flagge",
+"Bandera"
+],
+"Elles tombent en tournoyant et s'entassent": [
+"They swirl down and pile up",
+"Sie wirbeln herab und häufen sich",
+"Caen girando y se amontonan"
+],
+"Feuilles d'automne": [
+"Autumn leaves",
+"Herbstblätter",
+"Hojas de otoño"
+],
+"Des fleurs poussent, s'ouvrent et dansent au vent": [
+"Flowers grow, open and dance in the wind",
+"Blumen wachsen, öffnen sich und tanzen im Wind",
+"Las flores crecen, se abren y bailan al viento"
+],
+"Jardin": [
+"Garden",
+"Garten",
+"Jardín"
+],
+"Une spirale d'étoiles tourne autour d'un cœur doré": [
+"A spiral of stars turns around a golden core",
+"Eine Sternspirale dreht sich um einen goldenen Kern",
+"Una espiral de estrellas gira en torno a un núcleo dorado"
+],
+"Gâteau": [
+"Cake",
+"Torte",
+"Tarta"
+],
+"Trois bougies et des confettis, pour un anniversaire": [
+"Three candles and confetti, for a birthday",
+"Drei Kerzen und Konfetti zum Geburtstag",
+"Tres velas y confeti para un cumpleaños"
+],
+"Les étoiles s'étirent, le tunnel s'ouvre": [
+"Stars stretch out, the tunnel opens",
+"Sterne ziehen sich in die Länge, der Tunnel öffnet sich",
+"Las estrellas se estiran y se abre el túnel"
+],
+"Aperçu sur une guirlande. Une lampe d’une seule couleur montre les mêmes teintes l’une après l’autre.": [
+"Preview on a string. A single-colour light shows the same shades one after the other.",
+"Vorschau auf einer Lichterkette. Eine einfarbige Lampe zeigt dieselben Farbtöne nacheinander.",
+"Vista previa en una guirnalda. Una lámpara de un solo color muestra los mismos tonos uno tras otro."
 ]
 }

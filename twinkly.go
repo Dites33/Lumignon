@@ -184,16 +184,30 @@ func sonder(ip string) *Appareil {
 // genreTwinkly devine le type de guirlande ; l'utilisateur peut le corriger.
 func genreTwinkly(modele, nom, source string) string {
 	m, n := strings.ToUpper(modele), strings.ToLower(nom)
+	mots := func(l ...string) bool {
+		return slices.ContainsFunc(l, func(x string) bool { return strings.Contains(n, x) })
+	}
+	for _, g := range prefixesTwinkly { // la référence dit le produit, la disposition dit seulement comment il est posé
+		if strings.HasPrefix(m, g[0]) {
+			return g[1]
+		}
+	}
 	switch {
-	case strings.HasPrefix(m, "TWW"), strings.HasPrefix(m, "TWC"), strings.Contains(n, "rideau"), strings.Contains(n, "curtain"):
+	case mots("rideau", "curtain"):
 		return "rideau"
-	case source == "3d", strings.Contains(n, "sapin"), strings.Contains(n, "tree"), strings.HasPrefix(m, "TWP"), strings.HasPrefix(m, "TWT"):
+	case source == "3d", mots("sapin", "tree"):
 		return "arbre"
 	case source == "2d":
 		return "rideau"
 	}
 	return "guirlande"
 }
+
+// prefixesTwinkly : début de référence et type d'effets, du plus précis au plus général. Une guirlande ordinaire
+// (TWS, TWC) n'y est pas : elle peut habiller un sapin comme une façade.
+var prefixesTwinkly = [][2]string{{"TWWT", "arbre"}, {"TWW", "rideau"}, {"TWN", "rideau"}, {"TWDJ", "rideau"}, {"TWQ", "rideau"},
+	{"TWPL0", "guirlande"}, {"TWI", "guirlande"}, {"TWTT", "guirlande"}, {"TW3R", "guirlande"}, {"TWP", "arbre"}, {"TWT", "arbre"},
+	{"TWB", "arbre"}, {"TG", "arbre"}, {"GT", "guirlande"}, {"GD", "guirlande"}, {"TWF", "guirlande"}, {"TWK", "guirlande"}, {"TWD", "guirlande"}, {"TWL", "guirlande"}}
 
 // lire récupère la disposition des LED, la luminosité et l'état en cours.
 func (d *twinkly) lire(a *Appareil) {
@@ -297,8 +311,12 @@ func (d *twinkly) signature(a *Appareil, e *effet, texte string, fps int) string
 	if vit, sat := a.rendu(e); vit != 1 || sat != 1 {
 		regle = fmt.Sprint("|", vit, sat)
 	}
+	serre := "" // les panneaux Matrix ont changé de proportions : eux seuls rechargent leurs films
+	if a.Genre == "rideau" && matrice(len(d.coords)) {
+		serre = "|serre"
+	}
 	c, _ := json.Marshal(d.coords)
-	h := sha1.Sum([]byte(fmt.Sprint(versionRendu, e.ID, fps, a.Genre, a.Inverser, a.Miroir, texte, d.rgbw, d.source, string(c)) + e.recette + regle))
+	h := sha1.Sum([]byte(fmt.Sprint(versionRendu, e.ID, fps, a.Genre, a.Inverser, a.Miroir, texte, d.rgbw, d.source, string(c)) + e.recette + regle + serre))
 	return fmt.Sprintf("%x", h[:8])
 }
 

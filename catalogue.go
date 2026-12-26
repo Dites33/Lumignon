@@ -43,13 +43,16 @@ type genre struct {
 var genres = []genre{{"arbre", "Sapin"}, {"rideau", "Rideau"}, {"guirlande", "Guirlande ou ruban"}}
 
 const (
-	voyage = "Voyage dans le temps"
-	noel   = "Magie de Noël"
-	calme  = "Doux"
-	waouh  = "Waouh multicolore"
+	voyage    = "Voyage dans le temps"
+	spectacle = "Grand spectacle"
+	fetes     = "Fêtes de l'année"
+	saisons   = "Saisons et paysages"
+	noel      = "Magie de Noël"
+	calme     = "Doux"
+	waouh     = "Waouh multicolore"
 )
 
-var categories = []string{noel, calme, waouh, voyage}
+var categories = []string{spectacle, noel, fetes, saisons, calme, waouh, voyage}
 
 // Les effets « decompte » ne servent qu'aux dates : l'interface ne les propose pas ailleurs.
 var effets = []effet{
@@ -115,6 +118,43 @@ var effets = []effet{
 	{"guirlande", "guirlande/annees70", "Années 70", "Grosses ampoules en verre coloré", voyage, 20, 15, false, "", fxAnnees70},
 	{"guirlande", "guirlande/annees80", "Années 80", "Le boîtier 8 fonctions", voyage, 49.2, 12, true, "", fxRetro},
 	{"guirlande", "guirlande/glace", "Années 2000", "Bleu et blanc froid, éclats", voyage, 12, 15, false, "", fxGlace},
+
+	{"arbre", "arbre/coeurs", "Cœurs battants", "Deux cœurs tournent et battent, pour la Saint-Valentin", fetes, 12, 15, false, "", fxCoeurs},
+	{"arbre", "arbre/halloween", "Halloween", "Cime orange, nuit violette et des yeux qui clignent", fetes, 16, 15, false, "", fxHalloween},
+	{"arbre", "arbre/tricolore", "Tricolore", "Bleu, blanc, rouge en spirale, pour le 14 juillet", fetes, 12, 15, false, "", fxTricolore},
+	{"arbre", "arbre/champagne", "Champagne", "Des bulles montent dans l'or, pour le Nouvel An", fetes, 12, 20, false, "", fxChampagne},
+	{"arbre", "arbre/ballons", "Ballons", "Un lâcher de ballons, pour un anniversaire", fetes, 16, 15, false, "", fxBallons},
+	{"arbre", "arbre/lanternes", "Lanternes", "Des lanternes de papier s'envolent dans la nuit", fetes, 24, 12, false, "", fxLanternes},
+	{"arbre", "arbre/printemps", "Printemps", "Des fleurs s'ouvrent du pied à la cime", saisons, 20, 12, false, "", fxPrintemps},
+	{"arbre", "arbre/automne", "Automne", "Des feuilles rousses tombent en se balançant", saisons, 20, 15, false, "", fxAutomne},
+	{"arbre", "arbre/lagon", "Lagon", "L'eau turquoise ondule, des reflets dorés passent", saisons, 16, 15, false, "", fxLagon},
+	{"arbre", "arbre/orage", "Orage", "Pluie, nuages violets et éclairs", saisons, 16, 20, false, "", fxOrage},
+	{"arbre", "arbre/galaxie", "Galaxie", "Deux bras d'étoiles s'enroulent vers un cœur doré", spectacle, 20, 20, false, "", fxGalaxie},
+	{"arbre", "arbre/phenix", "Phénix", "Deux ailes de feu montent, la cime s'embrase et retombe en braises", spectacle, 16, 20, false, "", fxPhenix},
+	{"rideau", "rideau/coeur", "Cœur battant", "Un grand cœur bat et rayonne, pour la Saint-Valentin", fetes, 8, 20, false, "", fxCoeur},
+	{"rideau", "rideau/citrouille", "Citrouille", "Elle s'éclaire, sourit et fait un clin d'œil", fetes, 16, 15, false, "", fxCitrouille},
+	{"rideau", "rideau/drapeau", "Drapeau", "Bleu, blanc, rouge au vent, pour le 14 juillet", fetes, 10, 20, false, "", fxDrapeau},
+	{"rideau", "rideau/champagne", "Champagne", "Des bulles montent dans l'or, pour le Nouvel An", fetes, 12, 20, false, "", fxChampagne},
+	{"rideau", "rideau/gateau", "Gâteau", "Trois bougies et des confettis, pour un anniversaire", fetes, 12, 15, false, "", fxGateau},
+	{"rideau", "rideau/lanternes", "Lanternes", "Des lanternes de papier s'envolent dans la nuit", fetes, 24, 12, false, "", fxLanternes},
+	{"rideau", "rideau/fleurs", "Jardin", "Des fleurs poussent, s'ouvrent et dansent au vent", saisons, 20, 15, false, "", fxFleurs},
+	{"rideau", "rideau/feuilles", "Feuilles d'automne", "Elles tombent en tournoyant et s'entassent", saisons, 20, 15, false, "", fxFeuilles},
+	{"rideau", "rideau/coucher", "Coucher de soleil", "Le soleil plonge dans la mer, la lune se lève", saisons, 28, 12, false, "", fxCoucher},
+	{"rideau", "rideau/orage", "Orage", "Pluie, nuages violets et éclairs", saisons, 16, 20, false, "", fxOrage},
+	{"rideau", "rideau/galaxie", "Galaxie", "Une spirale d'étoiles tourne autour d'un cœur doré", spectacle, 20, 20, false, "", fxGalaxieRideau},
+	{"rideau", "rideau/hyperespace", "Hyperespace", "Les étoiles s'étirent, le tunnel s'ouvre", spectacle, 16, 20, false, "", fxHyperespace},
+	{"guirlande", "guirlande/battement", "Battement de cœur", "Une pulsation rose part du milieu, pour la Saint-Valentin", fetes, 8, 20, false, "", fxBattement},
+	{"guirlande", "guirlande/halloweenligne", "Halloween", "Orange et violet, des yeux verts sur les longues guirlandes", fetes, 16, 15, false, "", fxHalloweenLigne},
+	{"guirlande", "guirlande/tricoloreligne", "Tricolore", "Bleu, blanc, rouge qui défilent, pour le 14 juillet", fetes, 12, 15, false, "", fxTricoloreLigne},
+	{"guirlande", "guirlande/champagneligne", "Champagne", "Des bulles filent dans l'or, pour le Nouvel An", fetes, 12, 20, false, "", fxChampagneLigne},
+	{"guirlande", "guirlande/anniversaire", "Anniversaire", "Des blocs de couleur changent en rythme", fetes, 12, 15, false, "", fxAnniversaire},
+	{"guirlande", "guirlande/printempsligne", "Printemps", "Des fleurs pastel s'ouvrent sur du vert tendre", saisons, 20, 12, false, "", fxPrintempsLigne},
+	{"guirlande", "guirlande/automneligne", "Automne", "Le vent ravive des feuilles rousses", saisons, 20, 12, false, "", fxAutomneLigne},
+	{"guirlande", "guirlande/bordmer", "Bord de mer", "Les vagues avancent sur le sable et se retirent", saisons, 16, 15, false, "", fxBordDeMer},
+	{"guirlande", "guirlande/orageligne", "Orage", "Pluie bleue et éclairs", saisons, 16, 20, false, "", fxOrageLigne},
+	{"guirlande", "guirlande/lever", "Lever de soleil", "De la nuit au plein jour, puis retour", saisons, 40, 8, false, "", fxLever},
+	{"guirlande", "guirlande/supernova", "Supernova", "Tout s'effondre au milieu, puis explose en couleurs", spectacle, 12, 20, false, "", fxSupernova},
+	{"guirlande", "guirlande/hyperligne", "Hyperespace", "Les étoiles s'étirent depuis le milieu", spectacle, 12, 20, false, "", fxHyperLigne},
 }
 
 func effetParID(id string) *effet {
@@ -159,6 +199,18 @@ var accords = [][3]string{
 	{"americain", "americain", "respiration"},
 	{"bougie", "bougie", "bougie"},
 	{"arcenciel", "plasma", "arcligne"},
+	{"coeurs", "coeur", "battement"},
+	{"halloween", "citrouille", "halloweenligne"},
+	{"tricolore", "drapeau", "tricoloreligne"},
+	{"champagne", "champagne", "champagneligne"},
+	{"ballons", "gateau", "anniversaire"},
+	{"printemps", "fleurs", "printempsligne"},
+	{"automne", "feuilles", "automneligne"},
+	{"lagon", "coucher", "bordmer"},
+	{"orage", "orage", "orageligne"},
+	{"lanternes", "lanternes", "lever"},
+	{"galaxie", "galaxie", "supernova"},
+	{"phenix", "hyperespace", "hyperligne"},
 	{"decompte", "decompte", "decompte"},
 }
 
@@ -208,4 +260,9 @@ func ligneAccordee(id string) map[string]string {
 		}
 	}
 	return m
+}
+
+// nouveau : fêtes, saisons et spectacles, écrits pour Lumignon et absents du script PHP.
+func (e *effet) nouveau() bool {
+	return e.Categorie == fetes || e.Categorie == saisons || e.Categorie == spectacle
 }
