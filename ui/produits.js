@@ -1,20 +1,20 @@
 'use strict';
 // Écran « Produits supportés » : ce que Lumignon sait faire de chaque produit, et les effets conseillés.
 let choixProduit = null, marqueProduit = '', autresEffets = false;
-const MARQUES = {twinkly: 'Twinkly', govee: 'Govee', wled: 'WLED', lifx: 'LIFX', nanoleaf: 'Nanoleaf', yeelight: 'Yeelight', wiz: 'WiZ'};
+const MARQUES = {twinkly: 'Twinkly', govee: 'Govee', wled: 'WLED', lifx: 'LIFX', nanoleaf: 'Nanoleaf', yeelight: 'Yeelight', wiz: 'WiZ', ikea: 'IKEA'};
 const etatProduit = p => ({
   essaye: ['on', tr('Essayé'), tr('Une vraie guirlande de ce modèle a servi à mettre Lumignon au point.')],
   documente: ['doc', tr('Documenté, pas essayé'), p.marque === 'govee' ? tr('Ce modèle figure dans la liste officielle Govee des lampes à contrôle LAN. Nous ne l’avons pas eu entre les mains.') : p.marque === 'twinkly' ? tr('Ce modèle est décrit dans la documentation libre de l’API Twinkly. Nous ne l’avons pas eu entre les mains.') : tr('Ce modèle est cité dans la documentation de l’API locale de la marque, officielle ou libre. Nous ne l’avons pas eu entre les mains.')],
-  communaute: ['doc', tr('Selon la communauté'), p.marque === 'wiz' ? tr('Commandes locales non documentées par la marque, mais décrites par le projet libre pywizlight. Nous n’avons pas eu cette lampe entre les mains.') : tr('Absent de la liste officielle Govee, mais piloté par le projet libre govee-local-api. À vérifier : l’option « Contrôle LAN » doit apparaître dans l’appli Govee Home.')],
+  communaute: ['doc', tr('Selon la communauté'), p.marque === 'ikea' ? (p.couleur === 'blanc' ? tr('Il faut le boîtier Dirigera. Cette lampe ne fait que du blanc : un effet y devient un blanc fixe, plus chaud ou plus froid si elle sait le régler.') : tr('Il faut le boîtier Dirigera. IKEA ne documente pas son pilotage, décrit par des projets libres. La lampe suit les couleurs lentement, en fondu.')) : p.marque === 'wiz' ? tr('Commandes locales non documentées par la marque, mais décrites par le projet libre pywizlight. Nous n’avons pas eu cette lampe entre les mains.') : tr('Absent de la liste officielle Govee, mais piloté par le projet libre govee-local-api. À vérifier : l’option « Contrôle LAN » doit apparaître dans l’appli Govee Home.')],
   probable: ['doc', tr('Probable, pas essayé'), tr('Ce produit devrait répondre à la même API locale que les autres Twinkly. Aucun document ne cite ce modèle.')],
   limite: ['lim', tr('Couleurs limitées'), tr('Ces LED ne font que du blanc et de l’ambre. Lumignon peut lancer un effet, mais les couleurs ne seront pas celles de l’aperçu.')],
   non: ['', tr('Non pilotable'), tr('Nous n’avons trouvé aucune commande par le réseau local pour ce modèle. Lumignon ne peut pas l’animer.')],
 }[p.etat]);
-const uneCouleur = p => ['yeelight', 'wiz'].includes(p.marque) || p.marque === 'lifx' && ['Ampoules Color', 'Downlight'].includes(p.nom);
+const uneCouleur = p => ['yeelight', 'wiz', 'ikea'].includes(p.marque) || p.marque === 'lifx' && ['Ampoules Color', 'Downlight'].includes(p.nom);
 const nombreLocal = s => langue() === 'en' ? s.replace(/(\d),(\d)/g, '$1.$2') : s;
 const idProduit = p => p.marque + '/' + p.modeles[0];
-const possede = p => E.appareils.filter(a => a.marque === p.marque && (p.marque === 'wled' || p.modeles.some(m => a.modele.toUpperCase().startsWith(m.toUpperCase()))));
-const couleurProduit = p => ({rgb: tr('Multicolore'), rgbw: tr('Multicolore et blanc'), blancs: tr('Blancs et ambre')})[p.couleur];
+const possede = p => E.appareils.filter(a => a.marque === p.marque && (p.marque === 'wled' || p.marque === 'ikea' && /^ampoules/i.test(p.nom) && /^(tradfri ?bulb|kajplats)/i.test(a.modele) && !!a.blanc === (p.couleur === 'blanc') || p.modeles.some(m => a.modele.toUpperCase().startsWith(m.toUpperCase()))));
+const couleurProduit = p => ({rgb: tr('Multicolore'), rgbw: tr('Multicolore et blanc'), blancs: tr('Blancs et ambre'), blanc: tr('Blanc')})[p.couleur];
 
 function vueProduits() {
   const f = sans(filtre), l = C.produits.filter(p => (!marqueProduit || p.marque === marqueProduit) && (!f || sans([MARQUES[p.marque], p.nom, tr(p.nom), tr(p.famille), etatProduit(p)[1], ...p.modeles].join(' ')).includes(f)));
@@ -30,12 +30,12 @@ function vueProduits() {
 
 function sommaireProduits() {
   const etats = ['essaye', 'documente', 'communaute', 'probable', 'limite', 'non'], lien = (u, t) => `<a href="${u}" data-lien style="color:var(--accent2)">${t}</a>`;
-  $('#page').innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Votre guirlande est-elle prise en charge ?')}</h2><p>${tr`${C.produits.length} produits de sept marques, relevés en décembre 2026. Choisissez-en un pour voir ses caractéristiques et les effets qui lui vont.`}</p>
+  $('#page').innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Votre guirlande est-elle prise en charge ?')}</h2><p>${tr`${C.produits.length} produits de huit marques, relevés en décembre 2026. Choisissez-en un pour voir ses caractéristiques et les effets qui lui vont.`}</p>
     ${etats.map(e => { const l = C.produits.filter(p => p.etat === e), [pt, nom, texte] = etatProduit(l[0]); return `<div class="champ"><div><span class="pt ${pt}" style="display:inline-block;margin-right:10px"></span>${nom}<small>${e === 'communaute' ? tr('Piloté par un projet libre, sans documentation de la marque. À vérifier sur votre lampe.') : e === 'documente' ? tr('Le modèle est cité dans une documentation de l’API locale. Nous ne l’avons pas eu entre les mains.') : texte}</small></div><b class="num">${l.length}</b></div>`; }).join('')}</div>
     <div class="carte"><h2>${tr('Sources')}</h2><p>${tr('Les caractéristiques Twinkly et Govee viennent des fiches des boutiques, celles des autres marques de la documentation de leur API. Les accessoires et les appareils sans lumière sont laissés de côté. Un modèle absent peut quand même marcher : lancez une recherche.')}</p>
       <div class="champ"><div>Twinkly</div><div class="rang">${lien('https://twinkly.com/fr-fr/collections/all?view=ldc-shop', tr('Boutique'))}${lien('https://xled-docs.readthedocs.io/en/latest/', tr('Documentation de l’API'))}</div></div>
       <div class="champ"><div>Govee</div><div class="rang">${lien('https://eu.govee.com/fr-fr/collections/all-products', tr('Boutique'))}${lien('https://app-h5.govee.com/user-manual/wlan-guide', tr('Liste officielle LAN'))}${lien('https://github.com/Galorhallen/govee-local-api', 'govee-local-api')}</div></div>
-      ${[['WLED', 'https://kno.wled.ge/'], ['LIFX', 'https://github.com/LIFX/products'], ['Nanoleaf', 'https://www.openhab.org/addons/bindings/nanoleaf'], ['Yeelight', 'https://github.com/skorokithakis/python-yeelight'], ['WiZ', 'https://github.com/sbidy/pywizlight']].map(([n, u]) => `<div class="champ"><div>${n}</div><div class="rang">${lien(u, tr('Documentation'))}</div></div>`).join('')}</div></div>`;
+      ${[['WLED', 'https://kno.wled.ge/'], ['LIFX', 'https://github.com/LIFX/products'], ['Nanoleaf', 'https://www.openhab.org/addons/bindings/nanoleaf'], ['Yeelight', 'https://github.com/skorokithakis/python-yeelight'], ['WiZ', 'https://github.com/sbidy/pywizlight'], ['IKEA', 'https://github.com/lpgera/dirigera']].map(([n, u]) => `<div class="champ"><div>${n}</div><div class="rang">${lien(u, tr('Documentation'))}</div></div>`).join('')}</div></div>`;
 }
 
 function ficheProduit(p) {

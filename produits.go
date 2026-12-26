@@ -197,6 +197,15 @@ var produits = []produit{
 	{"yeelight", fGuinguette, "guirlande", "Ampoules couleur", m("color"), "", "", "", "", "rgbw", documente, "", 0},
 	{"yeelight", fRubans, "guirlande", "Rubans couleur", m("strip"), "", "", "", "", "rgbw", documente, "", 0},
 	{"wiz", fGuinguette, "guirlande", "Ampoules et rubans couleur", m("ESP01_SHRGB", "ESP03_SHRGB", "ESP25_MHORGB"), "", "", "", "", "rgbw", communaute, "", 0},
+	// IKEA : par la Dirigera. Références relevées dans zigbee-herdsman-converters, sans le culot ni la puissance.
+	{"ikea", fGuinguette, "guirlande", "Ampoules couleur", m("TRADFRI bulb CWS", "KAJPLATS CWS"), "", "", "", "", "rgbw", communaute, "", 0},
+	{"ikea", fGuinguette, "guirlande", "Ampoules blanches", m("TRADFRI bulb WS", "TRADFRI bulb WW", "TRADFRI bulb W", "KAJPLATS WS"), "", "", "", "", "blanc", communaute, "", 0},
+	{"ikea", fRubans, "guirlande", "Ruban ORMANÄS", m("ORMANAS"), "", "", "", "", "rgbw", communaute, "", 0},
+	{"ikea", fPlafond, "guirlande", "Panneau JETSTRÖM 30 × 30", m("JETSTROM 3030"), "", "", "", "", "rgbw", communaute, "", 0},
+	{"ikea", fPlafond, "guirlande", "Panneaux blancs", m("JETSTROM 40100", "JETSTROM 6060", "FLOALT", "GUNNARP", "SURTE", "JORMLIEN"), "", "", "", "", "blanc", communaute, "", 0},
+	{"ikea", fPlafond, "guirlande", "Plafonniers blancs", m("STOFTMOLN", "NYMANE", "LEPTITER", "Pendant lamp WW"), "", "", "", "", "blanc", communaute, "", 0},
+	{"ikea", fLampes, "guirlande", "VARMBLIXT", m("VARMBLIXT"), "", "", "", "", "rgbw", communaute, "", 0},
+	{"ikea", fLampes, "guirlande", "Transformateurs LED", m("TRADFRI Driver", "TRADFRI transformer", "SILVERGLANS"), "", "", "", "", "blanc", communaute, "", 0},
 }
 
 func init() {

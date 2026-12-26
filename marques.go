@@ -1,6 +1,6 @@
 package main
 
-// Socle commun aux lumières animées en direct : WLED, LIFX, Nanoleaf, Yeelight et WiZ. Comme une Govee, elles ne gardent
+// Socle commun aux lumières animées en direct : WLED, LIFX, Nanoleaf, Yeelight, WiZ et IKEA. Comme une Govee, elles ne gardent
 // pas l'effet : Lumignon calcule chaque image et l'envoie. Chaque marque ne décrit que son protocole.
 
 import (
@@ -57,6 +57,7 @@ var fabriques = map[string]func(*directe) lampe{
 	"nanoleaf": func(d *directe) lampe { return &nanoleaf{d: d} },
 	"yeelight": func(d *directe) lampe { return &yeelight{d: d} },
 	"wiz":      func(d *directe) lampe { return &wiz{d: d} },
+	"ikea":     func(d *directe) lampe { return &ikea{d: d} },
 }
 
 // directe anime une lampe.
@@ -140,6 +141,9 @@ func (d *directe) preparer(a *Appareil, p piste) (func() error, error) {
 	d.zones = s.Zones
 	z := s.Zones
 	d.mu.Unlock()
+	if _, lente := d.lampe.(*ikea); lente && p.musique {
+		return nil, errors.New("Les lampes IKEA changent trop lentement pour suivre la musique.")
+	}
 	if !s.Allume {
 		if err := d.lampe.allumer(true); err != nil {
 			return nil, err
@@ -588,6 +592,41 @@ func hoteSeul(ip string) string {
 		return h
 	}
 	return ip
+}
+
+// aAssocier : lampes et boîtiers trouvés, qui attendent un appui sur leur bouton.
+type aAssocier struct {
+	Marque string `json:"marque"`
+	IP     string `json:"ip"`
+}
+
+var (
+	associerMu sync.Mutex
+	attente    = map[string][]string{} // marque -> adresses
+)
+
+func poserAAssocier(marque string, ips []string) {
+	associerMu.Lock()
+	attente[marque] = ips[:min(len(ips), 20)]
+	associerMu.Unlock()
+}
+
+func retirerAAssocier(marque, ip string) {
+	associerMu.Lock()
+	attente[marque] = slices.DeleteFunc(slices.Clone(attente[marque]), func(x string) bool { return x == ip })
+	associerMu.Unlock()
+}
+
+func resteAAssocier() []aAssocier {
+	associerMu.Lock()
+	defer associerMu.Unlock()
+	out := []aAssocier{}
+	for _, m := range []string{"nanoleaf", "ikea"} {
+		for _, ip := range attente[m] {
+			out = append(out, aAssocier{m, ip})
+		}
+	}
+	return out
 }
 
 // sonderMarque interroge une adresse saisie par l'utilisateur.

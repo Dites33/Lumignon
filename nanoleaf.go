@@ -162,17 +162,6 @@ func trameNanoleaf(ids []uint16, p []px) []byte {
 
 // --- Recherche et association ---
 
-var (
-	nanoleafMu sync.Mutex
-	nanoleafs  []string // trouvés, pas encore associés
-)
-
-func nanoleafAAssocier() []string {
-	nanoleafMu.Lock()
-	defer nanoleafMu.Unlock()
-	return append([]string{}, nanoleafs...)
-}
-
 // chercherNanoleaf parcourt les réseaux. Un Nanoleaf déjà associé est reconnu à son jeton, même s'il a changé d'adresse.
 func chercherNanoleaf(reseaux []string) []*Appareil {
 	mu.Lock()
@@ -228,9 +217,7 @@ func chercherNanoleaf(reseaux []string) []*Appareil {
 		}
 	}
 	slices.Sort(inconnus)
-	nanoleafMu.Lock()
-	nanoleafs = inconnus[:min(len(inconnus), 20)]
-	nanoleafMu.Unlock()
+	poserAAssocier("nanoleaf", inconnus)
 	return out
 }
 
@@ -259,8 +246,6 @@ func associerNanoleaf(ip string) (*Appareil, error) {
 	if a == nil {
 		return nil, errMuette
 	}
-	nanoleafMu.Lock()
-	nanoleafs = slices.DeleteFunc(nanoleafs, func(x string) bool { return x == ip })
-	nanoleafMu.Unlock()
+	retirerAAssocier("nanoleaf", ip)
 	return a, nil
 }

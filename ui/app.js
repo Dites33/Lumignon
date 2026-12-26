@@ -228,7 +228,7 @@ function vueGuirlandes() {
     al.innerHTML = `<div class="note"><span>${esc(tr`${trs(a.erreur)} Il faut tous les effacer pour charger celui-ci.`)}</span><button class="btn p" id="forcer">${tr('Effacer et charger')}</button></div>`;
     $('#forcer').onclick = () => faire('jouer', {appareils: [a.id], contenu: demande[a.id] || a.dernier, forcer: true});
   } else if (a.erreur) al.innerHTML = `<div class="note err">${esc(trs(a.erreur))}</div>`;
-  else if (a.marque !== 'twinkly') al.innerHTML = `<div class="note"><span>${a.marque === 'wled' ? tr('Lumignon anime ces LED en direct. Si vous le quittez, WLED reprend son propre effet. Fermer la fenêtre n’arrête rien : Lumignon continue près de l’horloge.') : ['yeelight', 'wiz'].includes(a.marque) ? tr('Lumignon anime cette lampe en direct. Éteignez-la d’ici : si vous l’éteignez avec une autre appli, l’animation la rallume. Fermer la fenêtre ne l’arrête pas.') : tr('Lumignon anime cette lampe en direct. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation. Fermer la fenêtre ne l’arrête pas : il continue près de l’horloge.')}</span></div>`;
+  else if (a.marque !== 'twinkly') al.innerHTML = `<div class="note"><span>${a.marque === 'wled' ? tr('Lumignon anime ces LED en direct. Si vous le quittez, WLED reprend son propre effet. Fermer la fenêtre n’arrête rien : Lumignon continue près de l’horloge.') : a.marque === 'ikea' ? (a.blanc ? tr('Cette lampe ne fait que du blanc. Un effet y devient un blanc fixe, plus chaud ou plus froid selon ses couleurs, si la lampe sait le régler. La luminosité, les horaires et les fondus fonctionnent.') : tr('Cette lampe suit les couleurs de l’effet lentement, en fondu, car la Dirigera relaie chaque ordre par radio. Pour animer la pièce, Lumignon doit rester ouvert.')) : ['yeelight', 'wiz'].includes(a.marque) ? tr('Lumignon anime cette lampe en direct. Éteignez-la d’ici : si vous l’éteignez avec une autre appli, l’animation la rallume. Fermer la fenêtre ne l’arrête pas.') : tr('Lumignon anime cette lampe en direct. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation. Fermer la fenêtre ne l’arrête pas : il continue près de l’horloge.')}</span></div>`;
   contenuOnglet(a);
 }
 const demande = {}; // dernier contenu demandé, pour le relancer après accord
@@ -259,10 +259,11 @@ function contenuOnglet(a) {
   if (onglet === 'effets') {
     const f = sans(filtre), l = proposes(e => e.genre === a.genre && (!f || sans(e.nom + ' ' + e.description).includes(f)));
     z.innerHTML = C.categories.map(c => { const m = l.filter(e => e.categorie === c); return !m.length ? '' : `<h2 class="cat">${esc(c)}</h2><div class="tuiles">${m.map(e => tuile(e, a)).join('')}</div>`; }).join('') || `<div class="rien">${tr('Aucun effet ne correspond.')}</div>`;
-    if (!f) z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Couleur unie')}</h2><div class="rang"><input type="color" id="c-uni" value="${esc(memo.lire('couleur', '#ff9632'))}" aria-label="${tr('Couleur unie')}"><button class="btn" id="c-ok">${ico('jouer')}${tr('Afficher cette couleur')}</button></div>`);
+    if (!f && a.blanc) z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Blanc réglable')}</h2>`);
+    if (!f && !a.blanc) z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Couleur unie')}</h2><div class="rang"><input type="color" id="c-uni" value="${esc(memo.lire('couleur', '#ff9632'))}" aria-label="${tr('Couleur unie')}"><button class="btn" id="c-ok">${ico('jouer')}${tr('Afficher cette couleur')}</button></div>`);
     if (!f) z.insertAdjacentHTML('beforeend', `<div class="rang" style="margin-top:14px"><input type="range" id="c-k" min="2000" max="6500" step="100" value="${memo.lire('kelvins', 2700)}" style="width:260px" aria-label="${tr('Blanc réglable')}"><span class="pastille" id="c-kv" style="color:#10131a"></span><button class="btn" id="c-ko">${ico('jouer')}${tr('Afficher ce blanc')}</button></div>`);
     if ($('#c-k')) { const v = () => { $('#c-kv').textContent = $('#c-k').value + ' K'; $('#c-kv').style.background = ecran('k' + $('#c-k').value); }; v(); $('#c-k').oninput = v; $('#c-ko').onclick = () => { memo.ecrire('kelvins', +$('#c-k').value); jouer({type: 'couleur', id: 'k' + $('#c-k').value}); }; }
-    if (!f) { z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Musique')}</h2><div id="musique"></div>`); blocMusique(); }
+    if (!f && a.marque !== 'ikea') { z.insertAdjacentHTML('beforeend', `<h2 class="cat">${tr('Musique')}</h2><div id="musique"></div>`); blocMusique(); }
     if ($('#c-ok')) $('#c-ok').onclick = () => { const id = $('#c-uni').value; memo.ecrire('couleur', id); jouer({type: 'couleur', id}); };
     $$('[data-e]', z).forEach(b => b.onclick = () => b.dataset.e === 'rideau/texte' ? ecrireTexte(a) : jouer({type: 'effet', id: b.dataset.e}));
   } else if (onglet === 'playlists') {
@@ -333,10 +334,11 @@ const aideMarque = m => ({
   lifx: tr('Rien à activer : les lampes LIFX en couleurs du réseau sont trouvées.'),
   nanoleaf: tr('Maintenez le bouton marche du contrôleur 5 à 7 secondes, jusqu’à ce que ses voyants clignotent, puis cliquez sur Associer. Les ampoules et rubans Essentials ne se pilotent pas.'),
   yeelight: tr('Dans l’appli Yeelight, ouvrez les réglages de la lampe et activez « Contrôle LAN ». Si Windows le demande, autorisez Lumignon sur le réseau privé : la lampe s’y connecte pour une animation fluide.'),
+  ikea: tr('Il faut le boîtier Dirigera. Cliquez sur Associer, puis appuyez une fois sur le bouton placé sous le boîtier, dans la minute. Toutes ses lampes sont ajoutées.'),
   wiz: tr('Dans l’appli WiZ, laissez activée la communication locale. Seules les lampes en couleurs sont prises en charge.'),
 })[m];
-const aAssocier = () => !E.associer.length ? '' : `<h2>${tr('Nanoleaf à associer')}</h2>${E.associer.map(ip => `<button class="ligne" data-associer="${esc(ip)}"><span class="t"><b>Nanoleaf</b><small>${esc(ip)}</small></span>${ico('plus')}</button>`).join('')}`;
-const lierAssocier = () => $$('[data-associer]').forEach(b => b.onclick = () => ajouter('nanoleaf', b.dataset.associer));
+const aAssocier = () => !E.associer.length ? '' : `<h2>${tr('À associer')}</h2>${E.associer.map(x => `<button class="ligne" data-associer="${esc(x.ip)}" data-marque="${esc(x.marque)}"><span class="t"><b>${x.marque === 'ikea' ? 'IKEA Dirigera' : esc(MARQUES[x.marque])}</b><small>${esc(x.ip)}</small></span>${ico('plus')}</button>`).join('')}`;
+const lierAssocier = () => $$('[data-associer]').forEach(b => b.onclick = () => ajouter(b.dataset.marque, b.dataset.associer));
 async function chercher() {
   E.recherche = true; rendre(); relancer();
   const n = E.appareils.length; if (await faire('recherche', {})) avis(E.appareils.length > n ? tr('Nouvelle guirlande trouvée.') : E.appareils.length ? tr('Aucune nouvelle guirlande.') : tr('Aucune guirlande trouvée.'));
@@ -347,10 +349,10 @@ function ajouter(marque = 'twinkly', ip = '') {
     <input type="text" id="n-ip" value="${esc(ip)}" placeholder="192.168.1.20" aria-label="${tr('Adresse IP')}" required pattern="\\d{1,3}(\\.\\d{1,3}){3}" title="${tr('Quatre nombres séparés par des points')}" style="flex:1"></div>
     <p id="n-aide" style="margin:14px 0 0"></p><div id="n-err" class="doux" style="margin-top:14px" role="alert"></div>
     <div class="actions"><button type="button" class="btn" data-fermer>${tr('Annuler')}</button><button class="btn fort">${tr('Ajouter')}</button></div></form>`);
-  const aide = () => { const m = $('#n-m').value; $('#n-aide').textContent = aideMarque(m); $('.fort', d).textContent = m === 'nanoleaf' ? tr('Associer') : tr('Ajouter'); };
+  const aide = () => { const m = $('#n-m').value; $('#n-aide').textContent = aideMarque(m); $('.fort', d).textContent = ['nanoleaf', 'ikea'].includes(m) ? tr('Associer') : tr('Ajouter'); };
   $('#n-m').onchange = aide; aide();
   $('form', d).onsubmit = async e => {
-    e.preventDefault(); const b = $('.fort', d); b.disabled = true; $('#n-err').textContent = tr('Connexion…');
+    e.preventDefault(); const b = $('.fort', d); b.disabled = true; $('#n-err').textContent = $('#n-m').value === 'ikea' ? tr('Appuyez maintenant sur le bouton placé sous la Dirigera…') : tr('Connexion…');
     try { const avant = new Set(E.appareils.map(a => a.id)); recevoir(await api('ajouter', {marque: $('#n-m').value, ip: $('#n-ip').value})); choixApp = E.appareils.find(a => !avant.has(a.id))?.id || choixApp; d.close(); rendre(); }
     catch (x) { $('#n-err').textContent = x.message; b.disabled = false; }
   };
@@ -625,7 +627,7 @@ function vueReglages() {
       <form class="champ" id="n-f"><div>${tr('Ajouter un réseau')}<small>${tr('Adresse du réseau et masque de sous-réseau')}</small></div><div class="rang"><input type="text" id="n-r" placeholder="192.168.2.0" required aria-label="${tr('Adresse du réseau')}" style="width:150px"><select id="n-ma" aria-label="${tr('Masque de sous-réseau')}">${masques.map(([b, t]) => `<option value="${b}">${t}</option>`).join('')}</select><button class="btn">${ico('plus')}${tr('Ajouter')}</button></div></form></div>
       <div class="carte"><h2>${tr('Recherche')}</h2><div class="champ" style="margin-top:10px"><div>${tr('Chercher maintenant')}</div><button class="btn" id="n-c">${ico('tour')}${tr('Chercher')}</button></div><div class="champ"><div>${tr('Ajouter une guirlande par son adresse')}</div><button class="btn" id="n-a">${ico('plus')}${tr('Ajouter')}</button></div>
       ${E.erreurGovee ? `<div class="note err">${esc(trs(E.erreurGovee))}</div>` : ''}</div>
-      <div class="carte"><h2>${tr('Autoriser le pilotage local')}</h2>${['govee', 'yeelight', 'wiz', 'nanoleaf', 'wled', 'lifx'].map(m => `<div class="champ"><div>${MARQUES[m]}<small>${aideMarque(m)}</small></div></div>`).join('')}</div></div>`;
+      <div class="carte"><h2>${tr('Autoriser le pilotage local')}</h2>${['govee', 'yeelight', 'wiz', 'ikea', 'nanoleaf', 'wled', 'lifx'].map(m => `<div class="champ"><div>${MARQUES[m]}<small>${aideMarque(m)}</small></div></div>`).join('')}</div></div>`;
     api('reseaux').then(r => { const z = $('#n-pc'); if (z) z.textContent = r.join(', ') || tr('Aucun'); }).catch(() => {});
     $$('[data-nx]').forEach(b => b.onclick = () => regler({reseaux: l.filter((_, i) => i !== +b.dataset.nx)}));
     $('#n-f').onsubmit = async e => { e.preventDefault(); const v = $('#n-r').value.trim(); if (await regler({reseaux: [...l, v.includes('/') ? v : v + '/' + $('#n-ma').value]})) avis(tr('Réseau enregistré. Lancez une recherche pour l’explorer.')); };

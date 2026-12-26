@@ -1,6 +1,6 @@
 # Lumignon
 
-A portable Windows app (a single `.exe`, nothing to install) that animates **Twinkly**, **Govee**, **WLED**, **LIFX**, **Nanoleaf**, **Yeelight** and **WiZ** lights over your local network. The app speaks English, French, German and Spanish. Independent project, not affiliated with these brands.
+A portable Windows app (a single `.exe`, nothing to install) that animates **Twinkly**, **Govee**, **WLED**, **LIFX**, **Nanoleaf**, **Yeelight**, **WiZ** and **IKEA** lights over your local network. The app speaks English, French, German and Spanish. Independent project, not affiliated with these brands.
 
 ![Lights](captures/lights-en.jpg)
 
@@ -26,7 +26,8 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 - **Nanoleaf**: Light Panels, Canvas, Shapes, Elements, Lines and other lights with a controller. Hold the controller's power button for 5 to 7 seconds, then click "Pair". Essentials bulbs and strips cannot be controlled.
 - **Yeelight**: colour lamps with "LAN Control" turned on in the Yeelight app.
 - **WiZ**: colour lamps with local communication left on in the WiZ app.
-- **Tested on real lights**: a 400-LED Twinkly curtain, Govee H619A and H618A strips. **WLED, LIFX, Nanoleaf, Yeelight and WiZ are new in 1.2.0 and have only been tested against simulated lamps**: please report what works and what does not. The "Products" screen says, for each other model, whether it is documented, likely to work or impossible to control.
+- **IKEA**: lamps connected to a Dirigera hub, colour or white. Click "Pair", then press the button under the hub once, within a minute. All its lamps are added. The older TRÅDFRI gateway is not supported.
+- **Tested on real lights**: a 400-LED Twinkly curtain, Govee H619A and H618A strips. **WLED, LIFX, Nanoleaf, Yeelight, WiZ and IKEA are new and have only been tested against simulated lamps**: please report what works and what does not. The "Products" screen says, for each other model, whether it is documented, likely to work or impossible to control.
 - **Warning on first launch**: the `.exe` is not signed. Click "More info", then "Run anyway".
 
 ## Screenshots
@@ -39,9 +40,9 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 
 ## What it does
 
-- **Finds** lights of the seven brands on the PC's network and on other private networks or subnets (up to eight), or lets you add one by IP address.
+- **Finds** lights of the eight brands on the PC's network and on other private networks or subnets (up to eight), or lets you add one by IP address.
 - **93 effects**, each made for one type: 30 for a tree, 35 for a curtain, 28 for a string or strip. They cover Christmas, Valentine's Day, Halloween, birthdays, New Year, the seasons, and a few showstoppers (galaxy, phoenix, supernova).
-- **Supported products**: a "Products" screen lists 149 products from seven brands, with their specifications, how sure we are that they work, and at least ten effects that suit each one that can be controlled.
+- **Supported products**: a "Products" screen lists 157 products from eight brands, with their specifications, how sure we are that they work, and at least ten effects that suit each one that can be controlled.
 - **Scrolling text** on a curtain: click "Text", type your message (80 characters) and see it live. Latin alphabet, digits and common punctuation; accents are removed.
 - **Effect creator**: up to five layers (gradient, comets, spiral, twinkle, flames, scrolling text…) with colours, speed, size, direction and blending, and a live preview on a tree, curtain or string. Your effects then work everywhere, on every brand.
 - **Images and GIFs**: converted to 32 × 32 points and 60 frames at most. They look sharpest on a curtain.
@@ -65,7 +66,8 @@ A portable Windows app (a single `.exe`, nothing to install) that animates **Twi
 - On Govee strips, effects move from segment to segment. This is automatic for 10 models (H16C0, H6056, H608B, H610A, H612B, H616D, H618A, H619A, H61D3, H7038). For others, set the number of segments in the light's settings, otherwise the whole strip changes colour at once; for about thirty more models, the settings suggest a number. This mode is not documented by Govee, so it stays experimental.
 - WLED, LIFX, Nanoleaf, Yeelight and WiZ lights are animated live too, so Lumignon has to keep running. If you quit, WLED goes back to its own effect.
 - Turn a live-animated lamp off from Lumignon: if you turn it off in another app, the animation may turn it back on.
-- A single-colour lamp (most Yeelight and WiZ lamps, LIFX bulbs) shows the colours of an effect one after the other. White-only lamps are not supported.
+- A single-colour lamp (most Yeelight and WiZ lamps, LIFX bulbs) shows the colours of an effect one after the other. White-only lamps are not supported, except IKEA ones.
+- IKEA lamps receive each command by radio through the hub. A colour lamp follows an effect slowly, with fades, at most one colour every two seconds. A white lamp shows a steady white, warmer or cooler depending on the effect if it can adjust it. Both follow schedules and fades; they do not follow music.
 - For a smooth animation, a Yeelight lamp connects back to the PC: allow Lumignon on private networks if Windows asks. Otherwise the animation is slower.
 - Lumignon corrects colours for Govee LEDs. Whites and warm tones still vary between models: the "Tint" slider in the light's settings corrects them live.
 - Schedules and dates need Lumignon running and the PC on, not asleep. They follow the Windows clock.
@@ -87,8 +89,9 @@ Settings are stored in `%APPDATA%\Lumignon\config.json`.
 - A `.lumignon` file only holds settings and a small image, never code. It is checked before being added.
 - Internet services used: Sunrise-Sunset.org or ipgeolocation.io for sun times (your location is sent to them), and Open-Meteo to search for a city. Calculating on this PC avoids the first two. No usage statistics.
 - The sun API key is stored unencrypted in `config.json`, in your Windows profile; the interface never shows it again.
-- The access token of a paired Nanoleaf is stored the same way, and the interface never shows it. Removing the light from Lumignon forgets it.
-- None of the seven brands encrypts the local network traffic Lumignon uses: someone already on your network can control the lights too.
+- The access token of a paired Nanoleaf or Dirigera is stored the same way, and the interface never shows it. Removing its lights from Lumignon forgets it.
+- The Dirigera uses an encrypted connection. Lumignon only sends the token to the hub it was paired with, or to a hub whose certificate is signed by IKEA.
+- The seven other brands do not encrypt the local network traffic Lumignon uses: someone already on your network can control the lights too.
 - When a Yeelight animation starts, Lumignon opens a port for a few seconds at most and only accepts the connection of that lamp.
 
 ## Reporting a security problem
@@ -148,6 +151,7 @@ DEMO=1 go test -run TestDemo -timeout 0 .     # interface with fake lights of ea
 | `twinkly.go`, `govee.go` | Protocols and detection |
 | `marques.go` | Common base of the lamps animated live: detection, animation, music |
 | `wled.go`, `lifx.go`, `nanoleaf.go`, `yeelight.go`, `wiz.go` | Protocol of each brand |
+| `ikea.go` | IKEA lamps through the Dirigera hub |
 | `lifx_modeles.go` | Colour LIFX models, from the list published by LIFX |
 | `segments_govee.go` | Colours by segment on Govee strips |
 | `langues.go`, `ui/langues.json` | Translations: the French text is the key |
@@ -165,4 +169,4 @@ Solar data: [Sunrise-Sunset.org](https://sunrise-sunset.org/). City search: [Ope
 
 Ideas and observations came from [govee-lights-app](https://github.com/SaarthurR/govee-lights-app), [govee-toolkit](https://github.com/damient/govee-toolkit), [govee-local-api](https://github.com/Galorhallen/govee-local-api), [twinklyjs](https://github.com/twinklyjs/twinklyjs), [twinkly-web](https://github.com/twinklyjs/twinkly-web) and [xled-docs](https://github.com/xled/xled-docs). No code was copied.
 
-The protocols of the other brands were read in [WLED](https://github.com/wled/WLED), the [LIFX product list](https://github.com/LIFX/products), [aionanoleaf](https://github.com/milanmeu/aionanoleaf), [python-yeelight](https://gitlab.com/stavros/python-yeelight) and [pywizlight](https://github.com/sbidy/pywizlight).
+The protocols of the other brands were read in [WLED](https://github.com/wled/WLED), the [LIFX product list](https://github.com/LIFX/products), [aionanoleaf](https://github.com/milanmeu/aionanoleaf), [python-yeelight](https://gitlab.com/stavros/python-yeelight) [pywizlight](https://github.com/sbidy/pywizlight), dirigera by [lpgera](https://github.com/lpgera/dirigera) and [Leggin](https://github.com/Leggin/dirigera), and [zigbee-herdsman-converters](https://github.com/Koenkk/zigbee-herdsman-converters).
