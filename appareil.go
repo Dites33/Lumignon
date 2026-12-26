@@ -62,7 +62,7 @@ type Appareil struct {
 
 // Contenu : ce qu'une guirlande joue.
 type Contenu struct {
-	Type string `json:"type"` // effet, playlist, couleur, musique, inventaire, reprendre
+	Type string `json:"type"` // effet, playlist, couleur, musique, reprendre
 	ID   string `json:"id"`   // pour une couleur : #rrggbb ; un compteur porte son réglage (minuteur.go)
 }
 
@@ -180,12 +180,6 @@ func preparerPiste(a *Appareil, c Contenu) (piste, error) {
 			return p, errors.New("Couleur invalide.")
 		}
 		return piste{couleur: c.ID}, nil
-	case "inventaire":
-		e := effetInventaire(c.ID, a.Genre)
-		if e == nil {
-			return p, errListe
-		}
-		return piste{effets: []*effet{e}, secondes: []int{0}, reglage: c.ID}, nil
 	case "reprendre":
 		if a.Dernier.Type == "" || a.Dernier.Type == "reprendre" {
 			return p, errors.New("Aucun effet n'a encore été joué sur cette guirlande.")

@@ -25,9 +25,6 @@ func (e *effet) direct() bool {
 
 // effetDirect dit si un contenu suit l'horloge.
 func effetDirect(c Contenu) bool {
-	if c.Type == "inventaire" {
-		return true
-	}
 	e := effetParID(c.ID)
 	return c.Type == "effet" && e != nil && e.direct()
 }

@@ -43,7 +43,6 @@ const I = {
   reglages: '<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', tour: '<path d="M20 12a8 8 0 1 1-2.500-5.800L20 8.500"/><path d="M20 4v4.500h-4.500"/>', loupe: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/>',
   marche: '<path d="M12 3v8"/><path d="M17.700 6.300a8 8 0 1 1-11.400 0"/>', lune: '<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',
-  boites: '<path d="M4 4.500v15M7.500 4.500v15M10.500 4.500v15M14.500 4.500v15M17 4.500v15M20 4.500v15"/>',
   gomme: '<path d="m8.500 19-5-5 9.500-9.500 7 7L12.500 19zM8 9.500l7 7M8.500 19H20"/>', seau: '<path d="m11 4 8 8-7.500 7.500a1.500 1.500 0 0 1-2 0l-6-6a1.500 1.500 0 0 1 0-2z"/><path d="M3.500 12.500H18M20.500 16c1 1.500 1 3 0 3s-1-1.500 0-3z"/>', trait: '<path d="M5 19 19 5"/>', cadre: '<rect x="4.500" y="6" width="15" height="12"/>', plein: '<rect x="4.500" y="6" width="15" height="12" fill="currentColor"/>', pipette: '<path d="m13 7 4 4M4.500 19.500l1-4L14 7l3 3-8.500 8.500zM15.500 5.500l1-1a2 2 0 0 1 3 3l-1 1"/>', annuler: '<path d="M8.500 5 4 9.500 8.500 14"/><path d="M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/>', refaire: '<path d="M15.500 5 20 9.500 15.500 14"/><path d="M20 9.500H10a5.500 5.500 0 0 0 0 11h3"/>', croix: '<path d="M12 4v16M4 12h16"/>',
   soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',
   ecran: '<rect x="3.500" y="5" width="17" height="11" rx="2"/><path d="M9 20h6M12 16v4"/>', poubelle: '<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7"/>',
@@ -53,6 +52,7 @@ const I = {
   melange: '<path d="M4 7h3.500l8 10H20M4 17h3.500l2.200-2.800M13.300 9.800 15.500 7H20"/><path d="m17.500 4.500 2.500 2.500-2.500 2.500M17.500 14.500 20 17l-2.500 2.500"/>', volume: '<path d="M5 10v4h3l4 3.500v-11L8 10zM15.500 9.500a4 4 0 0 1 0 5M18 7a7.500 7.500 0 0 1 0 10"/>',
   dossier: '<path d="M3.500 18V6.500h6l2 2.500h9v9z"/>',
   ok: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', soin: '<path d="M12 20s-7.500-4.500-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.500-7.500 10-7.500 10z"/><path d="M12 10.500v4M10 12.500h4"/>',
+  aide: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.700a2.500 2.500 0 1 1 3.600 2.200c-.8.4-1.100.9-1.100 1.800M12 16.700h.01"/>',
   info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.800h.01"/>',
   liste: '<path d="M9 7h11M9 12h11M9 17h11"/><path d="m3.500 7 1.200 1.200L7 5.800M3.500 12l1.200 1.200L7 10.800M3.500 17l1.200 1.200L7 15.800"/>',
   langue: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
@@ -118,7 +118,6 @@ function effetsDe(contenu, a) { // ce que joue réellement cette guirlande
 }
 function nomContenu(c, a) {
   if (!c?.id && c?.type !== 'musique') return '';
-  if (c.type === 'inventaire') return tr('Inventaire');
   if (c.type === 'couleur') return c.id === 'soleil' ? tr('Blanc qui suit le soleil') : c.id[0] === 'k' ? tr`Blanc ${+c.id.slice(1)} K` : tr('Couleur unie');
   if (c.type === 'musique') return tr('Musique');
   if (c.type === 'playlist') { const p = E.playlists.find(p => p.id === c.id); return p ? nomPl(p) : tr('Playlist supprimée'); }
@@ -158,15 +157,15 @@ function confirmer(titre, texte, bouton) {
 
 // --- Cadre ---
 function rendre() {
-  const page = $('#page'), haut = page.scrollTop, liste = $('#panneau .liste')?.scrollTop, cle = [vue, onglet, section, choixApp, choixPl, choixRegle, choixBouton, choixInv, choixProduit].join();
+  const page = $('#page'), haut = page.scrollTop, liste = $('#panneau .liste')?.scrollTop, cle = [vue, onglet, section, choixApp, choixPl, choixRegle, choixBouton, choixProduit].join();
   const f = document.activeElement, m = f?.closest?.('#page,#panneau,#rail') && [...f.attributes].find(x => x.name === 'id' || x.name.startsWith('data-'));
   appliquerTheme(E.reglages.apparence); decor();
   $('#rail').innerHTML = `<img class="logo" src="logo.svg" alt="Lumignon">` +
-    [['guirlandes', 'guirlande', tr('Guirlandes')], ['playlists', 'playlists', tr('Playlists')], ['createur', 'pinceau', tr('Créer')], ['programme', 'horloge', tr('Horaires')], ['inventaire', 'boites', tr('Inventaire')], ['produits', 'liste', tr('Produits')]].map(([v, i, n]) =>
+    [['guirlandes', 'guirlande', tr('Guirlandes')], ['playlists', 'playlists', tr('Playlists')], ['createur', 'pinceau', tr('Créer')], ['programme', 'horloge', tr('Horaires')], ['produits', 'liste', tr('Produits')]].map(([v, i, n]) =>
       `<button data-v="${v}" ${vue === v || v === 'programme' && vue === 'boutons' ? 'aria-current="page"' : ''} title="${n}">${ico(i)}${n}</button>`).join('') +
-    `<span class="vide"></span><button data-v="reglages" ${vue === 'reglages' ? 'aria-current="page"' : ''} title="${tr('Réglages')}">${ico('reglages')}${tr('Réglages')}</button>`;
+    `<span class="vide"></span><button data-v="aide" ${vue === 'aide' ? 'aria-current="page"' : ''} title="${tr('Aide')}">${ico('aide')}${tr('Aide')}</button><button data-v="reglages" ${vue === 'reglages' ? 'aria-current="page"' : ''} title="${tr('Réglages')}">${ico('reglages')}${tr('Réglages')}</button>`;
   $$('#rail [data-v]').forEach(b => b.onclick = () => aller(b.dataset.v));
-  ({guirlandes: vueGuirlandes, playlists: vuePlaylists, createur: vueCreateur, programme: vueProgramme, boutons: vueBoutons, inventaire: vueInventaire, produits: vueProduits, reglages: vueReglages})[vue]();
+  ({guirlandes: vueGuirlandes, playlists: vuePlaylists, createur: vueCreateur, programme: vueProgramme, boutons: vueBoutons, produits: vueProduits, aide: vueAide, reglages: vueReglages})[vue]();
   barre(); animer(); vivant(); Lecteur.dessiner();
   if (E.illisible) page.insertAdjacentHTML('afterbegin', `<div class="note err" style="margin:0 0 20px">${tr('Le fichier des réglages existe mais Windows refuse sa lecture. Rien ne sera enregistré. Quittez Lumignon puis relancez-le.')}</div>`);
   if (m) $(`[${m.name}="${CSS.escape(m.value)}"]`)?.focus({preventScroll: true}); // la page est redessinée : le clavier reste au même endroit
@@ -183,20 +182,22 @@ async function aller(v) {
 }
 function barre() {
   const fil = {guirlandes: [tr('Guirlandes'), app(choixApp)?.nom], playlists: [tr('Playlists'), nomPl(E.playlists.find(p => p.id === choixPl))],
-    createur: [tr('Mes effets'), atelier?.nom], programme: [tr('Horaires'), brouillon?.nom], boutons: [tr('Boutons'), bouton && (bouton.nom || nomCommande(bouton.source))], inventaire: [tr('Inventaire'), inventaire(choixInv)?.nom], produits: [tr('Produits supportés'), tr(C.produits.find(p => idProduit(p) === choixProduit)?.nom || '')], reglages: [tr('Réglages'), tr(SECTIONS.find(s => s[0] === section)[1])]}[vue];
+    createur: [tr('Mes effets'), atelier?.nom], programme: [tr('Horaires'), brouillon?.nom], boutons: [tr('Boutons'), bouton && (bouton.nom || nomCommande(bouton.source))], produits: [tr('Produits supportés'), tr(C.produits.find(p => idProduit(p) === choixProduit)?.nom || '')], aide: [tr('Aide'), AIDE?.find(c => c.id === choixAide)?.titre], reglages: [tr('Réglages'), tr(SECTIONS.find(s => s[0] === section)[1])]}[vue];
   const now = Date.now(), suite = E.agenda.filter(e => new Date(e.fin) > now)[0];
   const p = E.pause ? tr('Horaires en pause') : !suite ? '' : new Date(suite.debut) <= now ? tr`${suite.nom} jusqu’à ${heure(suite.fin)}` : `${suite.nom}, ${quand(suite.debut)}`;
-  const cherche = vue === 'produits' || vue === 'guirlandes' && choixApp && onglet === 'effets', quoi = vue === 'produits' ? tr('Rechercher un produit') : tr('Rechercher un effet');
+  const cherche = ['produits', 'aide'].includes(vue) || vue === 'guirlandes' && choixApp && onglet === 'effets', quoi = vue === 'produits' ? tr('Rechercher un produit') : vue === 'aide' ? tr('Rechercher dans l’aide') : tr('Rechercher un effet');
   $('#barre').innerHTML = `<div class="fil">${fil[0]}${fil[1] ? ` / <b>${esc(fil[1])}</b>` : ''}</div>` +
     (p ? `<button class="pastille vers" id="vers">${ico('horloge')}${esc(p)}</button>` : '') +
     (E.essai ? `<button class="pastille" id="e-non">${ico('fermer')}${tr('Arrêter l’essai')}</button>` : '') +
     (suitMusique() ? `<button class="pastille" id="m-non">${ico('fermer')}${tr('Ne plus suivre la musique')}</button>` : '') +
-    (cherche ? `<label class="recherche">${ico('loupe')}<input type="search" id="q" placeholder="${quoi}" aria-label="${quoi}" value="${esc(filtre)}"></label>` : '');
+    (cherche ? `<label class="recherche">${ico('loupe')}<input type="search" id="q" placeholder="${quoi}" aria-label="${quoi}" value="${esc(filtre)}"></label>` : '') +
+    (vue === 'aide' ? '' : `<button class="rond" id="b-aide" title="${tr('Aide sur cet écran')}" aria-label="${tr('Aide sur cet écran')}">${ico('aide')}</button>`);
+  if ($('#b-aide')) $('#b-aide').onclick = ouvrirAide;
   $('#barre').classList.toggle('vide', !E.essai && !suitMusique() && !cherche);
   if ($('#m-non')) $('#m-non').onclick = arreterMusique;
   if ($('#e-non')) $('#e-non').onclick = () => faire('essayer', {cibles: []}, {tout: false});
   if ($('#vers')) $('#vers').onclick = () => aller('programme');
-  if (cherche) $('#q').oninput = e => { filtre = e.target.value; if (vue === 'produits') { vueProduits(); return animer(); } contenuOnglet(app(choixApp)); animer(); vivant(); };
+  if (cherche) $('#q').oninput = e => { filtre = e.target.value; if (vue === 'produits') { vueProduits(); return animer(); } if (vue === 'aide') return vueAide(); contenuOnglet(app(choixApp)); animer(); vivant(); };
 }
 function quand(d) {
   const x = new Date(d), n = new Date(), j = Math.round((new Date(x).setHours(0, 0, 0, 0) - new Date(n).setHours(0, 0, 0, 0)) / 864e5);
@@ -249,7 +250,7 @@ function vueGuirlandes() {
 const demande = {}; // dernier contenu demandé, pour le relancer après accord
 function jouer(contenu, ids) {
   ids = ids || [choixApp, ...[...avec].filter(i => i !== choixApp && app(i))];
-  const ok = ids.filter(i => ['couleur', 'musique', 'inventaire'].includes(contenu.type) || effetsDe(contenu, app(i)).length);
+  const ok = ids.filter(i => ['couleur', 'musique'].includes(contenu.type) || effetsDe(contenu, app(i)).length);
   if (!ok.length) return avis(tr('Aucun effet prévu pour ces guirlandes.'));
   if (ok.length < ids.length) avis(tr('Une guirlande n’a pas d’effet prévu ici : elle ne change pas.'));
   ok.forEach(i => demande[i] = contenu);

@@ -740,7 +740,7 @@ func TestLangues(t *testing.T) {
 	cre, _ := os.ReadFile("ui/createur.js")
 	pro, _ := os.ReadFile("ui/produits.js")
 	js = append(append(append(append(js, tel...), lec...), cre...), pro...)
-	for _, f := range []string{"dessin", "boutons", "inventaire"} {
+	for _, f := range []string{"dessin", "boutons", "aide"} {
 		b, err := os.ReadFile("ui/" + f + ".js")
 		if err != nil {
 			t.Fatal(err)

@@ -70,9 +70,11 @@ jobs:
             fi
             gh release upload "v$VERSION" Lumignon.exe Lumignon.exe.sha256 --clobber
           else
+            notes=(--generate-notes)
+            if [ -f "notes/$VERSION.md" ]; then notes=(--notes-file "notes/$VERSION.md"); fi
             gh release create "v$VERSION" Lumignon.exe Lumignon.exe.sha256 \
               --target "$GITHUB_SHA" \
               --title "Lumignon $VERSION" \
               --latest \
-              --generate-notes
+              "${notes[@]}"
           fi

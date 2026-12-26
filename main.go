@@ -377,8 +377,6 @@ func routes() http.Handler {
 		repondre(w, l)
 	})
 
-	routesInventaire(m)
-
 	post := func(route string, f func(r *http.Request, lire func(any) bool) (int, string)) {
 		m.HandleFunc("POST /api/"+route, func(w http.ResponseWriter, r *http.Request) {
 			code, msg := f(r, func(v any) bool { return json.NewDecoder(http.MaxBytesReader(w, r.Body, 3<<20)).Decode(v) == nil })

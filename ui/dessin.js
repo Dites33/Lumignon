@@ -166,3 +166,5 @@ function ecrireGIF(images, L, H, k, ips) {
   }
   o.push(0x3b); return new Uint8Array(o);
 }
+function telecharger(blob, nom) { const u = URL.createObjectURL(blob); Object.assign(document.createElement('a'), {href: u, download: nom}).click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+const nomFichier = (s, defaut) => sans(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || defaut;
