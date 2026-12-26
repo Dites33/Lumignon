@@ -47,6 +47,7 @@ type etatApp struct {
 	Illisible   bool           `json:"illisible"` // réglages impossibles à lire : rien n'est enregistré
 	Recherche   bool           `json:"recherche"`
 	ErreurGovee string         `json:"erreurGovee"`
+	Associer    []string       `json:"associer"` // adresses des Nanoleaf trouvés, pas encore associés
 	RetardSon   int            `json:"retardSon"`
 	Langue      string         `json:"langue"` // langue affichée
 }
@@ -74,11 +75,11 @@ func etatComplet() etatApp {
 	soleilMu.Lock()
 	es := soleilErreur
 	soleilMu.Unlock()
-	tel, ess := etatTelephone(), essaiEnCours()
+	tel, ess, assoc := etatTelephone(), essaiEnCours(), nanoleafAAssocier()
 	mu.Lock()
 	defer mu.Unlock()
 	e := etatApp{Telephone: tel, Essai: ess, Appareils: []vueAppareil{}, Playlists: append([]Playlist{}, cfg.Playlists...), Regles: append([]Regle{}, cfg.Regles...), Creations: append([]Creation{}, cfg.Creations...),
-		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg, RetardSon: cfg.RetardSon, Langue: langueActive()}
+		Pause: cfg.Pause, Recherche: rechercheEnCours, ErreurGovee: eg, Associer: assoc, RetardSon: cfg.RetardSon, Langue: langueActive()}
 	for _, a := range cfg.Appareils {
 		e.Appareils = append(e.Appareils, vue(a))
 	}
@@ -393,6 +394,9 @@ func routes() http.Handler {
 		if a.gv != nil {
 			a.gv.teinte.Store(int32(a.Teinte))
 		}
+		if a.di != nil {
+			a.di.teinte.Store(int32(a.Teinte))
+		}
 		enregistrer()
 		return 0, ""
 	})
@@ -410,6 +414,9 @@ func routes() http.Handler {
 				}
 				if a.tw != nil {
 					go a.tw.direct.arreter()
+				}
+				if a.di != nil {
+					go a.di.direct.arreter()
 				}
 				cfg.Appareils = append(cfg.Appareils[:i:i], cfg.Appareils[i+1:]...)
 				delete(cfg.Applique, q.ID)

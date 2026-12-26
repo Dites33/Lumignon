@@ -309,7 +309,7 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 		g.mu.Unlock()
 		go func() {
 			defer close(fini)
-			g.animer(a, p, f, texte, seg, stop)
+			g.animer(a, p, texte, seg, stop)
 		}()
 		return nil
 	}, nil
@@ -319,7 +319,7 @@ func (g *govee) preparer(a *Appareil, p piste) (func() error, error) {
 // Avec trop peu de points, les motifs serrés donnaient une moyenne qui saute : la lampe semblait scintiller.
 const pointsUni = 64
 
-func (g *govee) animer(a *Appareil, p piste, f forme, texte string, seg int, stop chan struct{}) {
+func (g *govee) animer(a *Appareil, p piste, texte string, seg int, stop chan struct{}) {
 	cadence := 4 // une couleur unie à la fois : inutile d'inonder la lampe
 	var montrer func([][3]byte)
 	if seg > 0 {
@@ -327,24 +327,43 @@ func (g *govee) animer(a *Appareil, p piste, f forme, texte string, seg int, sto
 		cadence, montrer, fermer = g.ouvrirSegments(a)
 		defer fermer()
 	}
+	var avant [3]byte
+	derouler(a, p, texte, cadence, stop, func(e *effet) (forme, func([]px, float64) bool) {
+		if seg > 0 {
+			f, groupe := formeSegments(e, seg, a.Inverser)
+			return f, func(pix []px, sat float64) bool {
+				var c [][3]byte
+				for _, q := range regrouper(pix, groupe) {
+					c = append(c, octetsGovee(saturer(couleurGovee(q), sat), float64(g.teinte.Load())/100))
+				}
+				montrer(c)
+				return true
+			}
+		}
+		f := formeUnie(e, a.Inverser)
+		gain := gainUni(e, f, texte, cadence)
+		return f, func(pix []px, sat float64) bool {
+			c := octetsGovee(saturer(mul(moyenneGovee(pix), gain), sat), float64(g.teinte.Load())/100)
+			if c != avant {
+				avant = c
+				g.image("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": 0})
+			}
+			return true
+		}
+	})
+}
+
+// derouler joue une piste en direct, image par image, jusqu'à l'arrêt. preparer donne, pour chaque effet, la forme à
+// calculer et de quoi la montrer ; montrer renvoie faux si la lampe a été éteinte ou reprise ailleurs. Vrai : arrêt demandé.
+func derouler(a *Appareil, p piste, texte string, cadence int, stop chan struct{}, preparer func(*effet) (forme, func(pix []px, sat float64) bool)) bool {
 	tic := time.NewTicker(time.Second / time.Duration(cadence))
 	defer tic.Stop()
-	var avant [3]byte
 	for k := 0; ; k = (k + 1) % len(p.effets) {
 		mu.Lock()
 		vit, sat := a.rendu(p.effets[k])
 		mu.Unlock()
-		groupe := 1
-		if seg > 0 {
-			f, groupe = formeSegments(p.effets[k], seg, a.Inverser)
-		} else {
-			f = formeUnie(p.effets[k], a.Inverser)
-		}
+		f, montrer := preparer(p.effets[k])
 		an := animationReglee(p.effets[k], f, texte, cadence, vit)
-		gain := 1.0
-		if seg < 1 {
-			gain = gainUni(p.effets[k], f, texte, cadence)
-		}
 		debut := time.Now()
 		depart := p.depart
 		if depart.IsZero() {
@@ -353,25 +372,14 @@ func (g *govee) animer(a *Appareil, p piste, f forme, texte string, seg int, sto
 		for {
 			select {
 			case <-stop:
-				return
+				return true
 			case <-tic.C:
 			}
 			if p.effets[k].cle() == "decompte" { // calé sur l'horloge : une image perdue ne décale pas minuit
 				an.i = min(max(int(horloge().Sub(depart).Seconds()*float64(cadence)), 0), an.nb-1)
 			}
-			pix, teinte := an.suivante(), float64(g.teinte.Load())/100
-			if seg > 0 {
-				var c [][3]byte
-				for _, q := range regrouper(pix, groupe) {
-					c = append(c, octetsGovee(saturer(couleurGovee(q), sat), teinte))
-				}
-				montrer(c)
-			} else {
-				c := octetsGovee(saturer(mul(moyenneGovee(pix), gain), sat), teinte)
-				if c != avant {
-					avant = c
-					g.image("colorwc", map[string]any{"color": map[string]int{"r": int(c[0]), "g": int(c[1]), "b": int(c[2])}, "colorTemInKelvin": 0})
-				}
+			if !montrer(an.suivante(), sat) {
+				return false
 			}
 			if len(p.effets) > 1 && time.Since(debut) >= time.Duration(p.secondes[k])*time.Second {
 				break

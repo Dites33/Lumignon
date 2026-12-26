@@ -35,6 +35,8 @@ type Appareil struct {
 	Films           map[string]string `json:"films"` // signature de l'effet -> identifiant dans la guirlande
 	Dernier         Contenu           `json:"dernier"`
 
+	Cle string `json:"cle,omitempty"` // Nanoleaf : jeton reçu à l'association, jamais renvoyé par l'API
+
 	LumiereARendre int `json:"lumiereARendre,omitempty"` // un fondu a baissé la lumière : valeur normale à remettre
 
 	// En cours
@@ -50,6 +52,7 @@ type Appareil struct {
 	op sync.Mutex // une opération à la fois
 	tw *twinkly
 	gv *govee
+	di *directe // WLED, LIFX, Nanoleaf, Yeelight, WiZ
 }
 
 // Contenu : ce qu'une guirlande joue.
@@ -247,7 +250,9 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 			mu.Unlock()
 			var lancer func() error
 			if err == nil {
-				if c.a.Marque == "govee" {
+				if c.a.di != nil {
+					lancer, err = c.a.di.preparer(c.a, p)
+				} else if c.a.Marque == "govee" {
 					lancer, err = c.a.gv.preparer(c.a, p)
 				} else {
 					c.a.tw.direct.arreter()
@@ -336,6 +341,9 @@ func jouer(cibles []cible, forcer bool) map[string]error {
 }
 
 func (a *Appareil) reglerLumiere(v int) error {
+	if a.di != nil {
+		return a.di.regler(v)
+	}
 	if a.Marque == "govee" {
 		return a.gv.envoyer("brightness", map[string]int{"value": v})
 	}
@@ -346,7 +354,10 @@ func (a *Appareil) eteindre() error {
 	a.op.Lock()
 	defer a.op.Unlock()
 	var err error
-	if a.Marque == "govee" {
+	if a.di != nil {
+		a.di.direct.arreter()
+		err = a.di.lampe.allumer(false)
+	} else if a.Marque == "govee" {
 		a.gv.arreter()
 		err = a.gv.envoyerVerifie("turn", map[string]int{"value": 0})
 	} else {
@@ -376,7 +387,11 @@ func (a *Appareil) eteindre() error {
 
 // pilote donne à l'appareil de quoi lui parler, avant même la première recherche.
 func (a *Appareil) pilote() {
-	if a.Marque == "govee" && a.gv == nil {
+	if fabriques[a.Marque] != nil {
+		if a.di == nil {
+			a.di = nouvelleDirecte(a)
+		}
+	} else if a.Marque == "govee" && a.gv == nil {
 		a.gv = &govee{ip: a.IP}
 	} else if a.Marque != "govee" && a.tw == nil {
 		a.tw = &twinkly{ip: a.IP}
@@ -389,7 +404,23 @@ func (a *Appareil) reperer() error {
 	defer a.op.Unlock()
 	var regler func(int) error
 	var finir func()
-	if a.Marque == "govee" {
+	if a.di != nil {
+		s, err := a.di.lampe.etat()
+		if err != nil {
+			return err
+		}
+		if !s.Allume {
+			a.di.lampe.allumer(true)
+		}
+		lum := int(a.di.lum.Load())
+		regler = a.reglerLumiere
+		finir = func() {
+			a.reglerLumiere(lum)
+			if !s.Allume {
+				a.di.lampe.allumer(false)
+			}
+		}
+	} else if a.Marque == "govee" {
 		s, ok := a.gv.etat()
 		if !ok {
 			return errors.New("La lampe Govee ne répond pas.")
@@ -448,6 +479,10 @@ func (a *Appareil) rejoindre() {
 	a.op.Lock()
 	defer a.op.Unlock()
 	a.pilote()
+	if a.di != nil {
+		a.di.rejoindre(a)
+		return
+	}
 	if a.Marque == "govee" {
 		a.gv.ip = a.IP
 		s, ok := a.gv.etat()
@@ -473,20 +508,22 @@ func (a *Appareil) rejoindre() {
 func decouvrir() {
 	mu.Lock()
 	reseaux := append([]string(nil), cfg.Reseaux...)
-	var ips []string
+	connues := map[string][]string{}
 	for _, a := range cfg.Appareils {
-		if a.Marque == "govee" {
-			ips = append(ips, a.IP)
-		}
+		connues[a.Marque] = append(connues[a.Marque], a.IP)
 	}
 	mu.Unlock()
 	var trouves []*Appareil
 	var wg sync.WaitGroup
 	var m sync.Mutex
 	ajoute := func(l []*Appareil) { m.Lock(); trouves = append(trouves, l...); m.Unlock() }
-	wg.Add(2)
+	wg.Add(6)
 	go func() { defer wg.Done(); ajoute(chercherTwinkly(reseaux)) }()
-	go func() { defer wg.Done(); ajoute(chercherGovee(ips, reseaux, 2500*time.Millisecond)) }()
+	go func() { defer wg.Done(); ajoute(chercherGovee(connues["govee"], reseaux, 2500*time.Millisecond)) }()
+	go func() { defer wg.Done(); ajoute(chercherLifx(connues["lifx"], reseaux)) }()
+	go func() { defer wg.Done(); ajoute(chercherWiz(connues["wiz"], reseaux)) }()
+	go func() { defer wg.Done(); ajoute(chercherYeelight(connues["yeelight"], reseaux)) }()
+	go func() { defer wg.Done(); ajoute(chercherNanoleaf(reseaux)) }()
 	wg.Wait()
 	for _, t := range trouves {
 		inscrire(t)
@@ -500,6 +537,9 @@ func inscrire(t *Appareil) *Appareil {
 	defer mu.Unlock()
 	if a := appareilParID(t.ID); a != nil {
 		a.IP, a.NomUsine, a.Modele, a.LEDs = t.IP, t.NomUsine, t.Modele, t.LEDs
+		if t.Cle != "" {
+			a.Cle = t.Cle
+		}
 		a.segmentsAuto()
 		enregistrer()
 		return a
@@ -545,7 +585,12 @@ func ajouterManuel(marque, ip string) (*Appareil, error) {
 		return nil, errors.New("Saisissez une adresse du réseau local, par exemple 192.168.1.20.")
 	}
 	var t *Appareil
-	if marque == "govee" {
+	if fabriques[marque] != nil {
+		var err error
+		if t, err = sonderMarque(marque, ip); err != nil {
+			return nil, err
+		}
+	} else if marque == "govee" {
 		if l := chercherGovee([]string{ip}, nil, 2*time.Second); len(l) > 0 {
 			for _, x := range l {
 				if x.IP == ip {

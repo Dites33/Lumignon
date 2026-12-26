@@ -29,6 +29,23 @@ func TestDemo(t *testing.T) {
 		}
 		a.Nom = f.nom
 	}
+	// Une lampe de chaque autre marque.
+	bouton := true
+	_, ip := fauxWled(t, 256, 32, 8, true)
+	fauxLifx(t, 117, 80, 60, nil)
+	fauxWiz(t, "ESP01_SHRGB1C_31")
+	fauxYeelight(t, false)
+	fauxNanoleaf(t, &bouton)
+	nanoleafs = []string{"192.168.1.40"}
+	for _, m := range []string{"wled", "lifx", "wiz", "yeelight", "nanoleaf"} {
+		x := "127.0.0.1"
+		if m == "wled" {
+			x = ip
+		}
+		if _, err := ajouterManuel(m, x); err != nil {
+			t.Fatal(err)
+		}
+	}
 	go boucleProgrammation()
 	fmt.Println(http.ListenAndServe("127.0.0.1:48631", routes()))
 }

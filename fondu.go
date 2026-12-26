@@ -38,7 +38,15 @@ func (a *Appareil) fondre(n int, vues [2]int) error {
 	a.op.Lock()
 	defer a.op.Unlock()
 	allumee, lum := false, 0
-	if a.Marque == "govee" {
+	if a.di != nil {
+		s, err := a.di.lampe.etat()
+		if err != nil {
+			return errAbsente
+		}
+		if allumee, lum = s.Allume, s.Lumiere; lum == 0 { // luminosité tenue par Lumignon
+			lum = int(a.di.lum.Load())
+		}
+	} else if a.Marque == "govee" {
 		s, ok := a.gv.etat()
 		if !ok {
 			return errAbsente
