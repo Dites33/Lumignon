@@ -37,7 +37,7 @@ Application Windows (Go + WebView2, interface sans dépendance). L'interface et 
 - `boutons.go` : une écoute WebSocket par clé de Dirigera (`wss://ip:8443/v1`), rouverte seule. `isOn` d'un détecteur ne compte que s'il n'annonce pas `isDetected`. Messages lus dans les projets de lpgera et de Leggin : à confirmer sur les vrais boutons de Christophe.
 - Un effet lancé « pour un moment » passe par `passages`, qui remet l'état d'avant, sauf si la lampe a été changée à la main.
 - Blanc du soleil : contenu `couleur` d'identifiant `soleil`. `suivreSoleil` ne rallume jamais une lampe éteinte ailleurs.
-- Le mur d'inventaire est retiré de cette version depuis la 1.5.1 : il est réservé à la version Premium (dépôt privé). `inventaires.json` reste sur le PC, sans y toucher.
+- Le mur d'inventaire est retiré de cette version depuis la 1.1.0 : il est réservé à la version Premium (dépôt privé). `inventaires.json` reste sur le PC, sans y toucher.
 - Dessin : une couche `image` avec `Grille`, un point par LED (`surGrille`, `TestDessinSurGrille`). 1024 points au plus, 250 de côté. Le GIF exporté est agrandi 16 fois : rouvert dans l'atelier, il revient point pour point.
 - Une nouvelle page JS s'ajoute à `ui/index.html` et à la liste de `TestLangues`.
 

@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const version = "1.5.1"
+const version = "1.1.0"
 
 // empreinte distingue deux fichiers qui portent le même numéro de version.
 var empreinte = sync.OnceValue(func() string {
@@ -165,7 +165,7 @@ func charger() {
 	for _, a := range c.Appareils {
 		a.segmentsAuto()
 		a.pilote()
-		for _, c := range []*Contenu{&a.Joue, &a.Dernier} { // le mur d'inventaire de la 1.5.0 n'est plus dans cette version
+		for _, c := range []*Contenu{&a.Joue, &a.Dernier} { // le mur d'inventaire n'est plus dans cette version
 			if c.Type == "inventaire" {
 				*c = Contenu{}
 			}
