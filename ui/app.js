@@ -171,7 +171,7 @@ async function aller(v) {
 }
 function barre() {
   const fil = {guirlandes: [tr('Guirlandes'), app(choixApp)?.nom], playlists: [tr('Playlists'), nomPl(E.playlists.find(p => p.id === choixPl))],
-    createur: [tr('Mes effets'), atelier?.nom], programme: [tr('Horaires'), brouillon?.nom], produits: [tr('Produits supportés'), C.produits.find(p => idProduit(p) === choixProduit)?.nom], reglages: [tr('Réglages'), tr(SECTIONS.find(s => s[0] === section)[1])]}[vue];
+    createur: [tr('Mes effets'), atelier?.nom], programme: [tr('Horaires'), brouillon?.nom], produits: [tr('Produits supportés'), tr(C.produits.find(p => idProduit(p) === choixProduit)?.nom || '')], reglages: [tr('Réglages'), tr(SECTIONS.find(s => s[0] === section)[1])]}[vue];
   const now = Date.now(), suite = E.agenda.filter(e => new Date(e.fin) > now)[0];
   const p = E.pause ? tr('Horaires en pause') : !suite ? '' : new Date(suite.debut) <= now ? tr`${suite.nom} jusqu’à ${heure(suite.fin)}` : `${suite.nom}, ${quand(suite.debut)}`;
   const cherche = vue === 'produits' || vue === 'guirlandes' && choixApp && onglet === 'effets', quoi = vue === 'produits' ? tr('Rechercher un produit') : tr('Rechercher un effet');
@@ -198,19 +198,19 @@ function vueGuirlandes() {
   pan.innerHTML = `<div class="ptete"><h1>${tr('Guirlandes')}</h1><button class="rond" id="plus" title="${tr('Ajouter par adresse')}" aria-label="${tr('Ajouter par adresse')}">${ico('plus')}</button>
     <button class="rond" id="cher" title="${tr('Chercher sur le réseau')}" aria-label="${tr('Chercher sur le réseau')}">${ico('tour')}</button></div><div class="liste">` +
     C.genres.map(g => { const l = E.appareils.filter(a => a.genre === g.id); return !l.length ? '' : `<h2>${esc(g.nom)}</h2>` + l.map(a =>
-      `<button class="ligne" data-id="${esc(a.id)}" ${a.id === choixApp ? 'aria-current="true"' : ''}><canvas class="mini" data-ap="" data-mini aria-hidden="true"></canvas><span class="t"><b>${esc(a.nom)}</b><small data-etat></small></span><span class="pt" data-pt></span></button>`).join(''); }).join('') + '</div>';
-  $('#plus').onclick = ajouter; $('#cher').onclick = chercher;
-  $$('.ligne', pan).forEach(b => b.onclick = () => { choixApp = b.dataset.id; rendre(); });
+      `<button class="ligne" data-id="${esc(a.id)}" ${a.id === choixApp ? 'aria-current="true"' : ''}><canvas class="mini" data-ap="" data-mini aria-hidden="true"></canvas><span class="t"><b>${esc(a.nom)}</b><small data-etat></small></span><span class="pt" data-pt></span></button>`).join(''); }).join('') + (E.appareils.length ? aAssocier() : '') + '</div>';
+  lierAssocier(); $('#plus').onclick = () => ajouter(); $('#cher').onclick = chercher;
+  $$('.ligne[data-id]', pan).forEach(b => b.onclick = () => { choixApp = b.dataset.id; rendre(); });
   const a = app(choixApp), page = $('#page');
   if (!a) {
-    page.innerHTML = `<div class="rien"><h2>${E.recherche ? tr('Recherche des guirlandes…') : tr('Aucune guirlande trouvée')}</h2><p style="max-width:52ch">${tr('Le PC doit être sur le même réseau que les guirlandes. Pour une lampe Govee, activez « Contrôle LAN » dans l’appli Govee Home.')}</p>
+    page.innerHTML = `<div class="rien"><h2>${E.recherche ? tr('Recherche des guirlandes…') : tr('Aucune guirlande trouvée')}</h2><p style="max-width:52ch">${tr('Le PC doit être sur le même réseau que les guirlandes. Pour une lampe Govee ou Yeelight, activez « Contrôle LAN » dans l’appli de la marque.')}</p>${aAssocier()}
       <div class="rang"><button class="btn fort" id="c2">${ico('tour')}${tr('Chercher')}</button><button class="btn" id="p2">${ico('plus')}${tr('Ajouter par adresse')}</button></div></div>`;
-    $('#c2').onclick = chercher; $('#p2').onclick = ajouter; return;
+    $('#c2').onclick = chercher; $('#p2').onclick = () => ajouter(); lierAssocier(); return;
   }
   const autres = E.appareils.filter(x => x.id !== a.id);
   page.innerHTML = `<div class="dedans"><section class="hero" data-hero="${esc(a.id)}"><canvas data-ap="" data-grand data-centre=".77" aria-hidden="true"></canvas><div class="txt">
       <span class="etat"><span class="pt" data-pt></span><span data-etat></span></span><h1>${esc(a.nom)}</h1>
-      <div class="meta">${a.marque === 'govee' ? 'Govee' : 'Twinkly'} · ${esc(a.modele)}${a.leds ? ` · ${a.leds} LED` : ''} · ${esc(a.ip)}</div>
+      <div class="meta">${MARQUES[a.marque]} · ${esc(a.modele)}${a.leds ? ` · ${a.leds} LED` : ''} · ${esc(a.ip)}</div>
       <div class="rang"><button class="btn fort" id="rallumer">${ico('jouer')}<span></span></button><button class="btn" id="eteindre">${ico('marche')}${tr('Éteindre')}</button></div>
       <label class="lum">${ico('soleil')}<input type="range" min="1" max="100" value="${a.lumiere}" id="lum" aria-label="${tr('Luminosité')}"><span class="num" id="lumv">${a.lumiere} %</span></label></div></section>
     <div id="alerte"></div>
@@ -228,7 +228,7 @@ function vueGuirlandes() {
     al.innerHTML = `<div class="note"><span>${esc(tr`${trs(a.erreur)} Il faut tous les effacer pour charger celui-ci.`)}</span><button class="btn p" id="forcer">${tr('Effacer et charger')}</button></div>`;
     $('#forcer').onclick = () => faire('jouer', {appareils: [a.id], contenu: demande[a.id] || a.dernier, forcer: true});
   } else if (a.erreur) al.innerHTML = `<div class="note err">${esc(trs(a.erreur))}</div>`;
-  else if (a.marque === 'govee') al.innerHTML = `<div class="note"><span>${tr('Lumignon anime cette lampe en direct. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation. Fermer la fenêtre ne l’arrête pas : il continue près de l’horloge.')}</span></div>`;
+  else if (a.marque !== 'twinkly') al.innerHTML = `<div class="note"><span>${a.marque === 'wled' ? tr('Lumignon anime ces LED en direct. Si vous le quittez, WLED reprend son propre effet. Fermer la fenêtre n’arrête rien : Lumignon continue près de l’horloge.') : ['yeelight', 'wiz'].includes(a.marque) ? tr('Lumignon anime cette lampe en direct. Éteignez-la d’ici : si vous l’éteignez avec une autre appli, l’animation la rallume. Fermer la fenêtre ne l’arrête pas.') : tr('Lumignon anime cette lampe en direct. Si vous le quittez, elle reste allumée sur sa dernière couleur, sans animation. Fermer la fenêtre ne l’arrête pas : il continue près de l’horloge.')}</span></div>`;
   contenuOnglet(a);
 }
 const demande = {}; // dernier contenu demandé, pour le relancer après accord
@@ -313,7 +313,7 @@ function reglagesAppareil(z, a) {
     <div class="champ"><div>${tr('Inverser le sens')}<small>${r ? tr('Si l’image est tête en bas.') : a.genre === 'arbre' ? tr('Si les effets partent de la cime.') : tr('Si les effets partent du mauvais bout.')}</small></div>${inter('a-inv', a.inverser, tr('Inverser le sens'))}</div>
     ${r ? `<div class="champ"><div>${tr('Effet miroir')}<small>${tr('Si le texte se lit à l’envers.')}</small></div>${inter('a-mir', a.miroir, tr('Effet miroir'))}</div>` : ''}
     ${tw ? `<div class="champ"><div>${tr('Libérer la mémoire sans demander')}<small>${tr('Une guirlande garde 16 effets au plus. S’il manque de la place, tous sont effacés, même ceux créés avec l’appli Twinkly.')}</small></div>${inter('a-place', a.faireDePlace, tr('Libérer la mémoire sans demander'))}</div>`
-      : `<div class="champ"><div>${tr('Nombre de segments (expérimental)')}<small>${tr('Une couleur par segment, avec un mode que Govee ne documente pas. Mettez 0 si la lampe réagit mal : elle change alors de couleur en entier, et les effets ne défilent plus.')}${conseil ? ' ' + tr`Valeur conseillée pour ce modèle : ${conseil}.` : ''}</small></div><input type="number" id="a-seg" data-relance min="0" max="60" value="${a.segments}" style="width:96px" aria-label="${tr('Nombre de segments')}"></div>
+      : `${a.marque !== 'govee' ? '' : `<div class="champ"><div>${tr('Nombre de segments (expérimental)')}<small>${tr('Une couleur par segment, avec un mode que Govee ne documente pas. Mettez 0 si la lampe réagit mal : elle change alors de couleur en entier, et les effets ne défilent plus.')}${conseil ? ' ' + tr`Valeur conseillée pour ce modèle : ${conseil}.` : ''}</small></div><input type="number" id="a-seg" data-relance min="0" max="60" value="${a.segments}" style="width:96px" aria-label="${tr('Nombre de segments')}"></div>`}
         <div class="champ"><div>${tr('Teinte')}<small>${tr('À gauche plus froide, à droite plus chaude. Le changement se voit tout de suite sur l’effet en cours.')}</small></div><input type="range" id="a-teinte" min="-100" max="100" step="10" value="${a.teinte}" style="width:192px" aria-label="${tr('Teinte, de froide à chaude')}"></div>`}
     <div class="champ"><div>${tr('Vitesse des effets')}<small>${tr('L’effet en cours est relancé avec ce réglage. L’aperçu ne change pas.')}</small></div><label class="reglette"><input type="range" id="a-vit" data-relance min="50" max="200" step="10" value="${a.vitesse || 100}" aria-label="${tr('Vitesse des effets')}"><span class="num">${a.vitesse || 100} %</span></label></div>
     <div class="champ"><div>${tr('Intensité des couleurs')}<small>${tr('À gauche plus pastel, à droite plus vives.')}</small></div><label class="reglette"><input type="range" id="a-sat" data-relance min="50" max="150" step="10" value="${a.saturation || 100}" aria-label="${tr('Intensité des couleurs')}"><span class="num">${a.saturation || 100} %</span></label></div>
@@ -326,16 +326,29 @@ function reglagesAppareil(z, a) {
   $('#a-rep').onclick = async e => { const b = e.currentTarget; b.disabled = true; await faire('reperer', {id: a.id}, {tout: false}); b.disabled = false; };
   $('#a-ret').onclick = async () => { if (await confirmer(tr`Retirer « ${a.nom} » ?`, tr('Elle disparaît de la liste et des horaires. Une recherche la retrouvera si elle est allumée.'), tr('Retirer'))) faire('retirer', {id: a.id}); };
 }
+const aideMarque = m => ({
+  twinkly: tr('Fermez l’appli Twinkly pendant l’ajout.'),
+  govee: tr('Dans l’appli Govee Home, ouvrez les réglages de chaque lampe et activez « Contrôle LAN ». Si l’option n’apparaît pas, ce modèle ne se pilote pas par le réseau local.'),
+  wled: tr('Rien à activer : tout contrôleur WLED du réseau est trouvé.'),
+  lifx: tr('Rien à activer : les lampes LIFX en couleurs du réseau sont trouvées.'),
+  nanoleaf: tr('Maintenez le bouton marche du contrôleur 5 à 7 secondes, jusqu’à ce que ses voyants clignotent, puis cliquez sur Associer. Les ampoules et rubans Essentials ne se pilotent pas.'),
+  yeelight: tr('Dans l’appli Yeelight, ouvrez les réglages de la lampe et activez « Contrôle LAN ». Si Windows le demande, autorisez Lumignon sur le réseau privé : la lampe s’y connecte pour une animation fluide.'),
+  wiz: tr('Dans l’appli WiZ, laissez activée la communication locale. Seules les lampes en couleurs sont prises en charge.'),
+})[m];
+const aAssocier = () => !E.associer.length ? '' : `<h2>${tr('Nanoleaf à associer')}</h2>${E.associer.map(ip => `<button class="ligne" data-associer="${esc(ip)}"><span class="t"><b>Nanoleaf</b><small>${esc(ip)}</small></span>${ico('plus')}</button>`).join('')}`;
+const lierAssocier = () => $$('[data-associer]').forEach(b => b.onclick = () => ajouter('nanoleaf', b.dataset.associer));
 async function chercher() {
   E.recherche = true; rendre(); relancer();
   const n = E.appareils.length; if (await faire('recherche', {})) avis(E.appareils.length > n ? tr('Nouvelle guirlande trouvée.') : E.appareils.length ? tr('Aucune nouvelle guirlande.') : tr('Aucune guirlande trouvée.'));
 }
-function ajouter() {
+function ajouter(marque = 'twinkly', ip = '') {
   const d = dialogue(`<h2>${tr('Ajouter par adresse')}</h2><p>${tr('L’adresse se trouve dans l’appli de la marque ou dans la liste des appareils de votre box.')}</p><form><div class="rang">
-    <select id="n-m" aria-label="${tr('Marque')}"><option value="twinkly">Twinkly</option><option value="govee">Govee</option></select>
-    <input type="text" id="n-ip" placeholder="192.168.1.20" aria-label="${tr('Adresse IP')}" required pattern="\\d{1,3}(\\.\\d{1,3}){3}" title="${tr('Quatre nombres séparés par des points')}" style="flex:1"></div>
-    <div id="n-err" class="doux" style="margin-top:14px" role="alert"></div>
+    <select id="n-m" aria-label="${tr('Marque')}">${Object.entries(MARQUES).map(([k, n]) => `<option value="${k}" ${k === marque ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <input type="text" id="n-ip" value="${esc(ip)}" placeholder="192.168.1.20" aria-label="${tr('Adresse IP')}" required pattern="\\d{1,3}(\\.\\d{1,3}){3}" title="${tr('Quatre nombres séparés par des points')}" style="flex:1"></div>
+    <p id="n-aide" style="margin:14px 0 0"></p><div id="n-err" class="doux" style="margin-top:14px" role="alert"></div>
     <div class="actions"><button type="button" class="btn" data-fermer>${tr('Annuler')}</button><button class="btn fort">${tr('Ajouter')}</button></div></form>`);
+  const aide = () => { const m = $('#n-m').value; $('#n-aide').textContent = aideMarque(m); $('.fort', d).textContent = m === 'nanoleaf' ? tr('Associer') : tr('Ajouter'); };
+  $('#n-m').onchange = aide; aide();
   $('form', d).onsubmit = async e => {
     e.preventDefault(); const b = $('.fort', d); b.disabled = true; $('#n-err').textContent = tr('Connexion…');
     try { const avant = new Set(E.appareils.map(a => a.id)); recevoir(await api('ajouter', {marque: $('#n-m').value, ip: $('#n-ip').value})); choixApp = E.appareils.find(a => !avant.has(a.id))?.id || choixApp; d.close(); rendre(); }
@@ -612,21 +625,21 @@ function vueReglages() {
       <form class="champ" id="n-f"><div>${tr('Ajouter un réseau')}<small>${tr('Adresse du réseau et masque de sous-réseau')}</small></div><div class="rang"><input type="text" id="n-r" placeholder="192.168.2.0" required aria-label="${tr('Adresse du réseau')}" style="width:150px"><select id="n-ma" aria-label="${tr('Masque de sous-réseau')}">${masques.map(([b, t]) => `<option value="${b}">${t}</option>`).join('')}</select><button class="btn">${ico('plus')}${tr('Ajouter')}</button></div></form></div>
       <div class="carte"><h2>${tr('Recherche')}</h2><div class="champ" style="margin-top:10px"><div>${tr('Chercher maintenant')}</div><button class="btn" id="n-c">${ico('tour')}${tr('Chercher')}</button></div><div class="champ"><div>${tr('Ajouter une guirlande par son adresse')}</div><button class="btn" id="n-a">${ico('plus')}${tr('Ajouter')}</button></div>
       ${E.erreurGovee ? `<div class="note err">${esc(trs(E.erreurGovee))}</div>` : ''}</div>
-      <div class="carte"><h2>${tr('Lampes Govee')}</h2><p style="margin:0">${tr('Dans l’appli Govee Home, ouvrez les réglages de chaque lampe et activez « Contrôle LAN ». Si l’option n’apparaît pas, ce modèle ne se pilote pas par le réseau local.')}</p></div></div>`;
+      <div class="carte"><h2>${tr('Autoriser le pilotage local')}</h2>${['govee', 'yeelight', 'wiz', 'nanoleaf', 'wled', 'lifx'].map(m => `<div class="champ"><div>${MARQUES[m]}<small>${aideMarque(m)}</small></div></div>`).join('')}</div></div>`;
     api('reseaux').then(r => { const z = $('#n-pc'); if (z) z.textContent = r.join(', ') || tr('Aucun'); }).catch(() => {});
     $$('[data-nx]').forEach(b => b.onclick = () => regler({reseaux: l.filter((_, i) => i !== +b.dataset.nx)}));
     $('#n-f').onsubmit = async e => { e.preventDefault(); const v = $('#n-r').value.trim(); if (await regler({reseaux: [...l, v.includes('/') ? v : v + '/' + $('#n-ma').value]})) avis(tr('Réseau enregistré. Lancez une recherche pour l’explorer.')); };
-    $('#n-c').onclick = chercher; $('#n-a').onclick = ajouter;
+    $('#n-c').onclick = chercher; $('#n-a').onclick = () => ajouter();
   } else if (section === 'apropos') {
     const lien = (u, t) => `<a href="${u}" data-lien style="color:var(--accent2)">${t}</a>`, l = (n, v) => `<div class="champ"><div>${n}</div><span class="num">${v}</span></div>`;
     page.innerHTML = `<div class="dedans"><div class="carte"><div class="rang" style="gap:18px;margin-bottom:14px"><img src="logo.svg" alt="" width="64" height="64"><div><h2 style="margin:0">Lumignon</h2><p style="margin:0">${tr`Réalisée par ${lien('https://github.com/Dites33', 'Dites33')}`}</p></div></div>
       ${l(tr('Version'), esc(C.version))}${l(tr('Go version'), esc(C.go.replace(/^go/, '')))}${l(tr('Claude Code version'), esc(C.claudeCode))}${l(tr('Code source'), lien('https://github.com/Dites33/Lumignon', 'github.com/Dites33/Lumignon'))}</div>
-      <div class="carte"><h2>${tr('Projet indépendant')}</h2><p style="margin:0">${tr('Lumignon n’a aucun lien avec Twinkly ni Govee. Il pilote vos guirlandes par le réseau local, sans compte.')}</p></div>
+      <div class="carte"><h2>${tr('Projet indépendant')}</h2><p style="margin:0">${tr('Lumignon n’a aucun lien avec les marques qu’il pilote. Il pilote vos guirlandes par le réseau local, sans compte.')}</p></div>
       <div class="carte"><h2>${tr('Bibliothèques utilisées')}</h2><p>${tr('Lumignon s’appuie sur des logiciels libres. Merci à leurs auteurs.')}</p><button class="btn" id="x-lic">${tr('Lire les licences')}</button></div></div>`;
     $('#x-lic').onclick = async () => { const t = await (await fetch('licences.txt')).text(); dialogue(`<h2>${tr('Bibliothèques utilisées')}</h2><pre class="licences">${esc(t)}</pre><div class="actions"><button class="btn" data-fermer>${tr('Fermer')}</button></div>`, true); };
   } else {
     page.innerHTML = `<div class="dedans"><div class="carte"><h2>${tr('Démarrage')}</h2><div class="champ" style="margin-top:10px"><div>${tr('Lancer avec Windows')}<small>${tr('Lumignon démarre sans fenêtre, près de l’horloge.')}</small></div>${inter('x-auto', R.demarrageAuto, tr('Lancer avec Windows'))}</div>
-      <div class="champ"><div>${tr('Continuer quand la fenêtre est fermée')}<small>${tr('Nécessaire pour les horaires et pour animer les lampes Govee.')}</small></div>${inter('x-fond', R.arrierePlan, tr('Continuer quand la fenêtre est fermée'))}</div></div></div>`;
+      <div class="champ"><div>${tr('Continuer quand la fenêtre est fermée')}<small>${tr('Nécessaire pour les horaires et pour animer les lampes en direct.')}</small></div>${inter('x-fond', R.arrierePlan, tr('Continuer quand la fenêtre est fermée'))}</div></div></div>`;
     $('#x-auto').onchange = e => regler({demarrageAuto: e.target.checked}); $('#x-fond').onchange = e => regler({arrierePlan: e.target.checked});
   }
 }

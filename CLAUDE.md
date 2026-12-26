@@ -47,6 +47,14 @@ Application Windows (Go + WebView2, interface sans dépendance). L'interface et 
 - Après `B1 01`, attendre avant d'envoyer des couleurs. Pendant le flux, une lampe peut ne pas répondre à `devStatus`.
 - Un ruban a 10 à 20 segments : un motif de moins de 4 segments clignote au lieu d'avancer, un point plus fin qu'un segment aussi (`fins`).
 
+## Autres marques (WLED, LIFX, Nanoleaf, Yeelight, WiZ)
+
+- Base commune `directe` (`marques.go`) : une marque écrit l'interface `lampe` et s'inscrit dans `fabriques`. `errFlux` veut dire « cette couleur passe par le flux ». Tout est essayé sur les fausses lampes de `marques_test.go`, rien sur de vraies.
+- WLED : DDP sur UDP 4048, il reprend son effet quand le flux s'arrête. LIFX : UDP 56700. Nanoleaf : HTTP 16021, puis extControl v2 sur UDP 60222. Yeelight : TCP 55443 ; en mode musique, c'est la lampe qui se connecte au PC, sinon repli lent. WiZ : UDP 38899.
+- Le jeton Nanoleaf (`Cle`) ne ressort jamais de l'API locale. Les Essentials (Thread ou Bluetooth) ne se pilotent pas.
+- `lifx_modeles.go` vient de `products.json` de LIFX/products : le régénérer pour de nouveaux modèles.
+- À confirmer sur de vraies lampes : couleurs de chaque marque, luminosité Nanoleaf pendant le flux, sens des tuiles LIFX, rallumage d'une Yeelight ou d'une WiZ éteinte ailleurs.
+
 ## Produits
 
 - `produits.go` : fiches des boutiques fr-fr, relevées le 26 décembre 2026. Un état ne monte à « essayé » que si une vraie guirlande de ce modèle a servi. Ne rien deviner : un champ absent de la fiche reste vide.

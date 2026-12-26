@@ -694,7 +694,11 @@ func chercherTwinkly(reseaux []string) []*Appareil {
 		pw.Add(1)
 		go func() {
 			defer pw.Done()
-			if a := sonder(ip); a != nil {
+			a := sonder(ip)
+			if a == nil {
+				a = sonderWled(ip) // même port, même balayage
+			}
+			if a != nil {
 				m.Lock()
 				out = append(out, a)
 				m.Unlock()

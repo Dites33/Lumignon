@@ -124,11 +124,6 @@
 "Keine Lichterkette gefunden",
 "No se encontró ninguna guirnalda"
 ],
-"Le PC doit être sur le même réseau que les guirlandes. Pour une lampe Govee, activez « Contrôle LAN » dans l’appli Govee Home.": [
-"This PC must be on the same network as the lights. For a Govee light, turn on “LAN Control” in the Govee Home app.",
-"Der PC muss im selben Netzwerk sein wie die Lichterketten. Aktivieren Sie für eine Govee-Lampe „LAN-Steuerung“ in der Govee-Home-App.",
-"El PC debe estar en la misma red que las guirnaldas. Para una lámpara Govee, active «Control LAN» en la aplicación Govee Home."
-],
 "Chercher": [
 "Search",
 "Suchen",
@@ -1079,11 +1074,6 @@
 "Lichterkette per Adresse hinzufügen",
 "Añadir una guirnalda por su dirección"
 ],
-"Lampes Govee": [
-"Govee lights",
-"Govee-Lampen",
-"Lámparas Govee"
-],
 "Dans l’appli Govee Home, ouvrez les réglages de chaque lampe et activez « Contrôle LAN ». Si l’option n’apparaît pas, ce modèle ne se pilote pas par le réseau local.": [
 "In the Govee Home app, open each light’s settings and turn on “LAN Control”. If the option is missing, that model cannot be controlled over the local network.",
 "Öffnen Sie in der Govee-Home-App die Einstellungen jeder Lampe und aktivieren Sie „LAN-Steuerung“. Fehlt die Option, lässt sich dieses Modell nicht über das lokale Netzwerk steuern.",
@@ -1124,11 +1114,6 @@
 "Unabhängiges Projekt",
 "Proyecto independiente"
 ],
-"Lumignon n’a aucun lien avec Twinkly ni Govee. Il pilote vos guirlandes par le réseau local, sans compte.": [
-"Lumignon is not affiliated with Twinkly or Govee. It controls your lights over the local network, with no account.",
-"Lumignon steht in keiner Verbindung zu Twinkly oder Govee. Es steuert Ihre Lichterketten über das lokale Netzwerk, ohne Konto.",
-"Lumignon no tiene ninguna relación con Twinkly ni Govee. Controla sus guirnaldas por la red local, sin cuenta."
-],
 "Démarrage": [
 "Startup",
 "Start",
@@ -1148,11 +1133,6 @@
 "Keep running when the window is closed",
 "Bei geschlossenem Fenster weiterlaufen",
 "Seguir cuando se cierra la ventana"
-],
-"Nécessaire pour les horaires et pour animer les lampes Govee.": [
-"Needed for schedules and to animate Govee lights.",
-"Nötig für Zeitpläne und die Animation der Govee-Lampen.",
-"Necesario para los horarios y para animar las lámparas Govee."
 ],
 "Où sont vos guirlandes ?": [
 "Where are your lights?",
@@ -3114,11 +3094,6 @@
 "Das Modell wird in einer Dokumentation der lokalen API genannt. Wir hatten es nicht in der Hand.",
 "El modelo se cita en una documentación de la API local. No lo hemos tenido en las manos."
 ],
-"Les caractéristiques viennent des fiches des boutiques. Les accessoires et les appareils sans lumière sont laissés de côté. Un modèle absent peut quand même marcher : lancez une recherche.": [
-"Specifications come from the shops’ product pages. Accessories and devices without light are left out. A model that is not listed may still work: run a search.",
-"Die technischen Daten stammen von den Produktseiten der Shops. Zubehör und Geräte ohne Licht fehlen hier. Ein nicht aufgeführtes Modell kann trotzdem funktionieren: Starten Sie eine Suche.",
-"Las características proceden de las fichas de las tiendas. No se incluyen accesorios ni aparatos sin luz. Un modelo que no aparezca puede funcionar igualmente: inicie una búsqueda."
-],
 "Les effets avancent sur {0} segments, un nombre à régler ou à vérifier dans les réglages de la lampe.": [
 "Effects move across {0} segments, a number to set or check in the light’s settings.",
 "Die Effekte laufen über {0} Segmente. Diese Zahl in den Einstellungen der Lampe eintragen oder prüfen.",
@@ -3243,11 +3218,6 @@
 "{0} effects chosen for this product",
 "{0} ausgewählte Effekte für dieses Produkt",
 "{0} efectos elegidos para este producto"
-],
-"{0} produits des boutiques Twinkly et Govee, relevés en décembre 2026. Choisissez-en un pour voir ses caractéristiques et les effets qui lui vont.": [
-"{0} products from the Twinkly and Govee shops, collected in December 2026. Choose one to see its specifications and the effects that suit it.",
-"{0} Produkte aus den Shops von Twinkly und Govee, Stand Dezember 2026. Wählen Sie eines, um technische Daten und passende Effekte zu sehen.",
-"{0} productos de las tiendas de Twinkly y Govee, recopilados en diciembre de 2026. Elija uno para ver sus características y los efectos que le van bien."
 ],
 "Grand spectacle": [
 "Showstoppers",
@@ -3553,5 +3523,195 @@
 "Preview on a string. A single-colour light shows the same shades one after the other.",
 "Vorschau auf einer Lichterkette. Eine einfarbige Lampe zeigt dieselben Farbtöne nacheinander.",
 "Vista previa en una guirnalda. Una lámpara de un solo color muestra los mismos tonos uno tras otro."
+],
+"Le PC doit être sur le même réseau que les guirlandes. Pour une lampe Govee ou Yeelight, activez « Contrôle LAN » dans l’appli de la marque.": [
+"The PC must be on the same network as the lights. For a Govee or Yeelight lamp, turn on “LAN Control” in the brand’s app.",
+"Der PC muss im selben Netzwerk wie die Lichter sein. Bei einer Lampe von Govee oder Yeelight „LAN-Steuerung“ in der App der Marke einschalten.",
+"El PC debe estar en la misma red que las luces. Para una lámpara Govee o Yeelight, activa «Control LAN» en la app de la marca."
+],
+"Lumignon anime ces LED en direct. Si vous le quittez, WLED reprend son propre effet. Fermer la fenêtre n’arrête rien : Lumignon continue près de l’horloge.": [
+"Lumignon animates these LEDs live. If you quit it, WLED goes back to its own effect. Closing the window stops nothing: Lumignon keeps running next to the clock.",
+"Lumignon animiert diese LEDs live. Nach dem Beenden zeigt WLED wieder seinen eigenen Effekt. Das Schließen des Fensters stoppt nichts: Lumignon läuft neben der Uhr weiter.",
+"Lumignon anima estos LED en directo. Si sales de él, WLED vuelve a su propio efecto. Cerrar la ventana no detiene nada: Lumignon sigue junto al reloj."
+],
+"Lumignon anime cette lampe en direct. Éteignez-la d’ici : si vous l’éteignez avec une autre appli, l’animation la rallume. Fermer la fenêtre ne l’arrête pas.": [
+"Lumignon animates this lamp live. Turn it off from here: if you turn it off with another app, the animation turns it back on. Closing the window does not stop it.",
+"Lumignon animiert diese Lampe live. Bitte hier ausschalten: Wird sie mit einer anderen App ausgeschaltet, schaltet die Animation sie wieder ein. Das Schließen des Fensters stoppt sie nicht.",
+"Lumignon anima esta lámpara en directo. Apágala desde aquí: si la apagas con otra app, la animación la vuelve a encender. Cerrar la ventana no la detiene."
+],
+"Fermez l’appli Twinkly pendant l’ajout.": [
+"Close the Twinkly app while adding.",
+"Beim Hinzufügen die Twinkly-App schließen.",
+"Cierra la app Twinkly mientras la añades."
+],
+"Rien à activer : tout contrôleur WLED du réseau est trouvé.": [
+"Nothing to turn on: any WLED controller on the network is found.",
+"Nichts einzuschalten: Jeder WLED-Controller im Netzwerk wird gefunden.",
+"No hay que activar nada: se encuentra cualquier controlador WLED de la red."
+],
+"Rien à activer : les lampes LIFX en couleurs du réseau sont trouvées.": [
+"Nothing to turn on: colour LIFX lights on the network are found.",
+"Nichts einzuschalten: Farbige LIFX-Lampen im Netzwerk werden gefunden.",
+"No hay que activar nada: se encuentran las lámparas LIFX de color de la red."
+],
+"Maintenez le bouton marche du contrôleur 5 à 7 secondes, jusqu’à ce que ses voyants clignotent, puis cliquez sur Associer. Les ampoules et rubans Essentials ne se pilotent pas.": [
+"Hold the controller’s power button for 5 to 7 seconds, until its lights flash, then click Pair. Essentials bulbs and strips cannot be controlled.",
+"Einschalttaste des Controllers 5 bis 7 Sekunden halten, bis seine Anzeigen blinken, dann auf Koppeln klicken. Lampen und Streifen der Reihe Essentials lassen sich nicht steuern.",
+"Mantén pulsado el botón de encendido del controlador de 5 a 7 segundos, hasta que parpadeen sus luces, y haz clic en Vincular. Las bombillas y tiras Essentials no se pueden controlar."
+],
+"Dans l’appli Yeelight, ouvrez les réglages de la lampe et activez « Contrôle LAN ». Si Windows le demande, autorisez Lumignon sur le réseau privé : la lampe s’y connecte pour une animation fluide.": [
+"In the Yeelight app, open the lamp’s settings and turn on “LAN Control”. If Windows asks, allow Lumignon on private networks: the lamp connects to it for a smooth animation.",
+"In der Yeelight-App die Einstellungen der Lampe öffnen und „LAN-Steuerung“ einschalten. Fragt Windows nach, Lumignon in privaten Netzwerken erlauben: Die Lampe verbindet sich damit für eine flüssige Animation.",
+"En la app Yeelight, abre los ajustes de la lámpara y activa «Control LAN». Si Windows lo pregunta, permite Lumignon en redes privadas: la lámpara se conecta a él para una animación fluida."
+],
+"Dans l’appli WiZ, laissez activée la communication locale. Seules les lampes en couleurs sont prises en charge.": [
+"In the WiZ app, keep local communication turned on. Only colour lamps are supported.",
+"In der WiZ-App die lokale Kommunikation eingeschaltet lassen. Nur farbige Lampen werden unterstützt.",
+"En la app WiZ, deja activada la comunicación local. Solo se admiten lámparas de color."
+],
+"Nanoleaf à associer": [
+"Nanoleaf to pair",
+"Nanoleaf koppeln",
+"Nanoleaf por vincular"
+],
+"Autoriser le pilotage local": [
+"Allow local control",
+"Lokale Steuerung erlauben",
+"Permitir el control local"
+],
+"Lumignon n’a aucun lien avec les marques qu’il pilote. Il pilote vos guirlandes par le réseau local, sans compte.": [
+"Lumignon is not affiliated with the brands it controls. It controls your lights over the local network, without an account.",
+"Lumignon steht in keiner Verbindung zu den Marken, die es steuert. Es steuert die Lichter über das lokale Netzwerk, ohne Konto.",
+"Lumignon no tiene relación con las marcas que controla. Controla tus luces por la red local, sin cuenta."
+],
+"Nécessaire pour les horaires et pour animer les lampes en direct.": [
+"Needed for schedules and to animate lamps live.",
+"Nötig für Zeitpläne und um Lampen live zu animieren.",
+"Necesario para los horarios y para animar las lámparas en directo."
+],
+"Ce modèle est cité dans la documentation de l’API locale de la marque, officielle ou libre. Nous ne l’avons pas eu entre les mains.": [
+"This model is listed in the documentation of the brand’s local API, official or open. We have not had one in our hands.",
+"Dieses Modell steht in der offiziellen oder freien Dokumentation der lokalen API der Marke. Wir hatten es nicht in der Hand.",
+"Este modelo aparece en la documentación de la API local de la marca, oficial o libre. No lo hemos tenido en nuestras manos."
+],
+"Commandes locales non documentées par la marque, mais décrites par le projet libre pywizlight. Nous n’avons pas eu cette lampe entre les mains.": [
+"Local commands not documented by the brand, but described by the open project pywizlight. We have not had this lamp in our hands.",
+"Lokale Befehle, die die Marke nicht dokumentiert, das freie Projekt pywizlight aber beschreibt. Wir hatten diese Lampe nicht in der Hand.",
+"Comandos locales no documentados por la marca, pero descritos por el proyecto libre pywizlight. No hemos tenido esta lámpara en nuestras manos."
+],
+"Piloté par un projet libre, sans documentation de la marque. À vérifier sur votre lampe.": [
+"Controlled by an open project, without documentation from the brand. Check it on your lamp.",
+"Von einem freien Projekt gesteuert, ohne Dokumentation der Marke. Bitte an der eigenen Lampe prüfen.",
+"Controlado por un proyecto libre, sin documentación de la marca. Compruébalo en tu lámpara."
+],
+"Les caractéristiques Twinkly et Govee viennent des fiches des boutiques, celles des autres marques de la documentation de leur API. Les accessoires et les appareils sans lumière sont laissés de côté. Un modèle absent peut quand même marcher : lancez une recherche.": [
+"Twinkly and Govee specifications come from the shops, those of the other brands from their API documentation. Accessories and devices without lights are left out. A missing model may still work: run a search.",
+"Die Daten zu Twinkly und Govee stammen aus den Shops, die der anderen Marken aus der Dokumentation ihrer API. Zubehör und Geräte ohne Licht fehlen. Ein fehlendes Modell kann trotzdem funktionieren: einfach suchen lassen.",
+"Las características de Twinkly y Govee vienen de las tiendas, las de las demás marcas de la documentación de su API. Se dejan fuera los accesorios y aparatos sin luz. Un modelo ausente puede funcionar igualmente: inicia una búsqueda."
+],
+"Documentation": [
+"Documentation",
+"Dokumentation",
+"Documentación"
+],
+"{0} produits de sept marques, relevés en décembre 2026. Choisissez-en un pour voir ses caractéristiques et les effets qui lui vont.": [
+"{0} products from seven brands, collected in December 2026. Pick one to see its specifications and the effects that suit it.",
+"{0} Produkte von sieben Marken, Stand Dezember 2026. Eines auswählen, um seine Daten und die passenden Effekte zu sehen.",
+"{0} productos de siete marcas, recopilados en diciembre de 2026. Elige uno para ver sus características y los efectos que le van bien."
+],
+"Aucune lampe LIFX ne répond à cette adresse.": [
+"No LIFX light answers at this address.",
+"Unter dieser Adresse antwortet keine LIFX-Lampe.",
+"Ninguna lámpara LIFX responde en esta dirección."
+],
+"La lampe ne répond pas.": [
+"The lamp is not responding.",
+"Die Lampe antwortet nicht.",
+"La lámpara no responde."
+],
+"La lampe a refusé la commande.": [
+"The lamp refused the command.",
+"Die Lampe hat den Befehl abgelehnt.",
+"La lámpara rechazó la orden."
+],
+"Cette lampe ne fait que du blanc : Lumignon ne peut pas l'animer.": [
+"This lamp only does white: Lumignon cannot animate it.",
+"Diese Lampe kann nur Weiß: Lumignon kann sie nicht animieren.",
+"Esta lámpara solo da luz blanca: Lumignon no puede animarla."
+],
+"Aucun contrôleur WLED ne répond à cette adresse.": [
+"No WLED controller answers at this address.",
+"Unter dieser Adresse antwortet kein WLED-Controller.",
+"Ningún controlador WLED responde en esta dirección."
+],
+"Ce Nanoleaf ne reconnaît plus Lumignon. Retirez-le de la liste, puis associez-le de nouveau.": [
+"This Nanoleaf no longer recognises Lumignon. Remove it from the list, then pair it again.",
+"Dieses Nanoleaf erkennt Lumignon nicht mehr. Bitte aus der Liste entfernen und erneut koppeln.",
+"Este Nanoleaf ya no reconoce a Lumignon. Quítalo de la lista y vuelve a vincularlo."
+],
+"Aucun Nanoleaf ne répond à cette adresse. Les ampoules et rubans Essentials ne sont pas pilotables.": [
+"No Nanoleaf answers at this address. Essentials bulbs and strips cannot be controlled.",
+"Unter dieser Adresse antwortet kein Nanoleaf. Lampen und Streifen der Reihe Essentials sind nicht steuerbar.",
+"Ningún Nanoleaf responde en esta dirección. Las bombillas y tiras Essentials no se pueden controlar."
+],
+"Maintenez le bouton marche du contrôleur Nanoleaf 5 à 7 secondes, jusqu'à ce que ses voyants clignotent, puis réessayez dans les 30 secondes.": [
+"Hold the Nanoleaf controller’s power button for 5 to 7 seconds, until its lights flash, then try again within 30 seconds.",
+"Einschalttaste des Nanoleaf-Controllers 5 bis 7 Sekunden halten, bis seine Anzeigen blinken, dann innerhalb von 30 Sekunden erneut versuchen.",
+"Mantén pulsado el botón de encendido del controlador Nanoleaf de 5 a 7 segundos, hasta que parpadeen sus luces, y vuelve a intentarlo antes de 30 segundos."
+],
+"Aucune lampe WiZ ne répond à cette adresse. Dans l'appli WiZ, autorisez la communication locale.": [
+"No WiZ lamp answers at this address. In the WiZ app, allow local communication.",
+"Unter dieser Adresse antwortet keine WiZ-Lampe. In der WiZ-App die lokale Kommunikation erlauben.",
+"Ninguna lámpara WiZ responde en esta dirección. En la app WiZ, permite la comunicación local."
+],
+"Aucune réponse. Dans l'appli Yeelight, activez « Contrôle LAN » dans les réglages de la lampe, puis réessayez.": [
+"No answer. In the Yeelight app, turn on “LAN Control” in the lamp’s settings, then try again.",
+"Keine Antwort. In der Yeelight-App „LAN-Steuerung“ in den Einstellungen der Lampe einschalten und erneut versuchen.",
+"Sin respuesta. En la app Yeelight, activa «Control LAN» en los ajustes de la lámpara y vuelve a intentarlo."
+],
+"La lampe Yeelight ne répond pas. Vérifiez que « Contrôle LAN » est activé dans l'appli Yeelight.": [
+"The Yeelight lamp is not responding. Check that “LAN Control” is on in the Yeelight app.",
+"Die Yeelight-Lampe antwortet nicht. Bitte prüfen, ob „LAN-Steuerung“ in der Yeelight-App eingeschaltet ist.",
+"La lámpara Yeelight no responde. Comprueba que «Control LAN» está activado en la app Yeelight."
+],
+"Contrôleurs": [
+"Controllers",
+"Controller",
+"Controladores"
+],
+"Contrôleur WLED": [
+"WLED controller",
+"WLED-Controller",
+"Controlador WLED"
+],
+"Path et Spot": [
+"Path and Spot",
+"Path und Spot",
+"Path y Spot"
+],
+"Ampoules Color": [
+"Color bulbs",
+"Color-Lampen",
+"Bombillas Color"
+],
+"Ampoules couleur": [
+"Colour bulbs",
+"Farbige Lampen",
+"Bombillas de color"
+],
+"Rubans couleur": [
+"Colour strips",
+"Farbige Lichtstreifen",
+"Tiras de color"
+],
+"Ampoules et rubans couleur": [
+"Colour bulbs and strips",
+"Farbige Lampen und Streifen",
+"Bombillas y tiras de color"
+],
+"D’après la documentation de l’API locale. Une valeur absente n’y est pas indiquée.": [
+"From the local API documentation. A missing value is not given there.",
+"Aus der Dokumentation der lokalen API. Fehlende Werte sind dort nicht angegeben.",
+"Según la documentación de la API local. Un valor ausente no figura en ella."
 ]
 }

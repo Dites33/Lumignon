@@ -222,6 +222,7 @@ type forme struct {
 	enr    bool
 	C, R   int
 	coords []coord // positions brutes, pour l'aperçu
+	kx, ky float64 // largeur et hauteur connues, le plus petit côté valant 1 ; 0 : déduites de la grille
 }
 
 func nouvelleForme(genre string, coords []coord, source string, inverser, miroir bool) forme {
@@ -456,7 +457,9 @@ func animationReglee(e *effet, f forme, texte string, fps int, vit float64) *ani
 	a.nb = int(math.Max(1, math.Round(a.dur*float64(fps)/vit)))
 	a.st = &state{dt: vit / float64(fps), rideau: e.Genre == "rideau", C: f.C, R: f.R, texte: texte, kx: 1.25, ky: 1}
 	if a.st.rideau {
-		a.st.kx, a.st.ky = proportions(f.C, f.R)
+		if a.st.kx, a.st.ky = f.kx, f.ky; f.kx == 0 {
+			a.st.kx, a.st.ky = proportions(f.C, f.R)
+		}
 	}
 	if e.prechauffe {
 		for k := 0; k < a.nb; k++ {

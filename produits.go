@@ -21,21 +21,22 @@ type produit struct {
 
 // États, du plus sûr au moins sûr.
 const (
-	essaye      = "essaye"     // une vraie guirlande de ce modèle a servi à la mise au point
-	documente   = "documente"  // le modèle figure dans la documentation de l'API locale
-	communaute  = "communaute" // absent de la liste officielle, mais piloté par un projet libre
-	probable    = "probable"   // même API que les autres produits de la marque, modèle non cité
-	limite      = "limite"     // se pilote, mais Lumignon ne sait pas régler ses blancs
-	nonPilote   = "non"        // aucune commande locale connue
-	fRideaux    = "Rideaux, filets et matrices"
-	fSapins     = "Sapins et décors"
-	fCordons    = "Guirlandes"
-	fGuinguette = "Ampoules et guinguettes"
-	fRubans     = "Rubans et néons"
-	fExterieur  = "Façade et jardin"
-	fPanneaux   = "Panneaux muraux"
-	fLampes     = "Lampes et barres"
-	fPlafond    = "Plafonniers et projecteurs"
+	essaye       = "essaye"     // une vraie guirlande de ce modèle a servi à la mise au point
+	documente    = "documente"  // le modèle figure dans la documentation de l'API locale, officielle ou libre
+	communaute   = "communaute" // absent de la liste officielle, mais piloté par un projet libre
+	probable     = "probable"   // même API que les autres produits de la marque, modèle non cité
+	limite       = "limite"     // se pilote, mais Lumignon ne sait pas régler ses blancs
+	nonPilote    = "non"        // aucune commande locale connue
+	fRideaux     = "Rideaux, filets et matrices"
+	fSapins      = "Sapins et décors"
+	fCordons     = "Guirlandes"
+	fGuinguette  = "Ampoules et guinguettes"
+	fRubans      = "Rubans et néons"
+	fExterieur   = "Façade et jardin"
+	fPanneaux    = "Panneaux muraux"
+	fLampes      = "Lampes et barres"
+	fPlafond     = "Plafonniers et projecteurs"
+	fControleurs = "Contrôleurs"
 )
 
 func m(s ...string) []string { return s }
@@ -165,6 +166,37 @@ var produits = []produit{
 	{"govee", fPlafond, "guirlande", "Star Light Projector", m("H6093"), "", "", "", "12 W", "rgb", documente, "govee-star-light-projector", 0},
 	{"govee", fPlafond, "guirlande", "Star Light Projector, Ocean Wave", m("H6094"), "", "", "", "", "rgb", documente, "govee-star-light-projector-ocean-wave", 0},
 	{"govee", fPlafond, "guirlande", "Star Light Projector, Nebula", m("H6095"), "", "", "", "7 W", "rgb", documente, "govee-star-light-projector-nebula", 0},
+
+	// WLED, LIFX, Nanoleaf, Yeelight et WiZ : relevés dans la documentation de leur API locale ou dans les projets libres
+	// qui la décrivent, pas en boutique.
+	{"wled", fControleurs, "guirlande", "Contrôleur WLED", m("FOSS", "DIY light"), "", "", "", "", "", documente, "", 0},
+	{"lifx", fRubans, "guirlande", "Lightstrip (LIFX Z)", m("LIFX Z", "LIFX Everyday Lightstrip"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fRubans, "guirlande", "Neon", m("LIFX Neon"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fLampes, "guirlande", "Beam", m("LIFX Beam"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fGuinguette, "guirlande", "String Light", m("LIFX String"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fExterieur, "guirlande", "Permanent Outdoor", m("LIFX Permanent Outdoor", "LIFX Everyday Permanent Outdoor"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fExterieur, "guirlande", "Path et Spot", m("LIFX Path", "LIFX Spot"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fPanneaux, "rideau", "Tile", m("LIFX Tile"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fPlafond, "rideau", "Ceiling", m("LIFX Ceiling"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fLampes, "guirlande", "Luna", m("LIFX Luna"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fLampes, "guirlande", "Tube", m("LIFX Tube"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fLampes, "guirlande", "Mirror", m("LIFX Mirror"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fLampes, "guirlande", "Ultra Trio Floor Lamp", m("LIFX Ultra Trio"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fGuinguette, "guirlande", "Candle Color", m("LIFX Candle"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fGuinguette, "guirlande", "Ampoules Color", m("LIFX Color", "LIFX Colour", "LIFX A19", "LIFX A21", "LIFX BR30", "LIFX GU10", "LIFX PAR38", "LIFX Mini Colo", "LIFX Everyday A19", "LIFX SuperColor", "LIFX Ultra Colo", "LIFX+", "LIFX (", "LIFX Nightvision", "LIFX Clean", "Original"), "", "", "", "", "rgbw", documente, "", 0},
+	{"lifx", fPlafond, "guirlande", "Downlight", m("LIFX Downlight", "LIFX DL"), "", "", "", "", "rgbw", documente, "", 0},
+	{"nanoleaf", fPanneaux, "guirlande", "Light Panels", m("NL22"), "", "", "", "", "rgbw", documente, "", 0},
+	{"nanoleaf", fPanneaux, "guirlande", "Canvas", m("NL29"), "", "", "", "", "rgbw", documente, "", 0},
+	{"nanoleaf", fPanneaux, "guirlande", "Shapes Hexagons", m("NL42"), "", "", "", "", "rgbw", documente, "", 0},
+	{"nanoleaf", fPanneaux, "guirlande", "Shapes Triangles", m("NL47"), "", "", "", "", "rgbw", documente, "", 0},
+	{"nanoleaf", fPanneaux, "guirlande", "Shapes Mini Triangles", m("NL48"), "", "", "", "", "rgbw", documente, "", 0},
+	{"nanoleaf", fPanneaux, "guirlande", "Elements Hexagons", m("NL52"), "", "", "", "", "rgbw", documente, "", 0},
+	{"nanoleaf", fPanneaux, "guirlande", "Lines", m("NL59"), "", "", "", "", "rgbw", documente, "", 0},
+	{"nanoleaf", fGuinguette, "guirlande", "Essentials Smart Bulb", m("NL45"), "", "", "", "", "rgbw", nonPilote, "", 0},
+	{"nanoleaf", fRubans, "guirlande", "Essentials Lightstrip", m("NL55"), "", "", "", "", "rgbw", nonPilote, "", 0},
+	{"yeelight", fGuinguette, "guirlande", "Ampoules couleur", m("color"), "", "", "", "", "rgbw", documente, "", 0},
+	{"yeelight", fRubans, "guirlande", "Rubans couleur", m("strip"), "", "", "", "", "rgbw", documente, "", 0},
+	{"wiz", fGuinguette, "guirlande", "Ampoules et rubans couleur", m("ESP01_SHRGB", "ESP03_SHRGB", "ESP25_MHORGB"), "", "", "", "", "rgbw", communaute, "", 0},
 }
 
 func init() {
