@@ -47,7 +47,7 @@ type etatApp struct {
 	Illisible   bool           `json:"illisible"` // réglages impossibles à lire : rien n'est enregistré
 	Recherche   bool           `json:"recherche"`
 	ErreurGovee string         `json:"erreurGovee"`
-	Associer    []string       `json:"associer"` // adresses des Nanoleaf trouvés, pas encore associés
+	Associer    []aAssocier    `json:"associer"` // Nanoleaf et Dirigera trouvés, pas encore associés
 	RetardSon   int            `json:"retardSon"`
 	Langue      string         `json:"langue"` // langue affichée
 }
@@ -75,7 +75,7 @@ func etatComplet() etatApp {
 	soleilMu.Lock()
 	es := soleilErreur
 	soleilMu.Unlock()
-	tel, ess, assoc := etatTelephone(), essaiEnCours(), nanoleafAAssocier()
+	tel, ess, assoc := etatTelephone(), essaiEnCours(), resteAAssocier()
 	mu.Lock()
 	defer mu.Unlock()
 	e := etatApp{Telephone: tel, Essai: ess, Appareils: []vueAppareil{}, Playlists: append([]Playlist{}, cfg.Playlists...), Regles: append([]Regle{}, cfg.Regles...), Creations: append([]Creation{}, cfg.Creations...),

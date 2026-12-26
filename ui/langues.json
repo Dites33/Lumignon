@@ -3569,11 +3569,6 @@
 "In der WiZ-App die lokale Kommunikation eingeschaltet lassen. Nur farbige Lampen werden unterstützt.",
 "En la app WiZ, deja activada la comunicación local. Solo se admiten lámparas de color."
 ],
-"Nanoleaf à associer": [
-"Nanoleaf to pair",
-"Nanoleaf koppeln",
-"Nanoleaf por vincular"
-],
 "Autoriser le pilotage local": [
 "Allow local control",
 "Lokale Steuerung erlauben",
@@ -3613,11 +3608,6 @@
 "Documentation",
 "Dokumentation",
 "Documentación"
-],
-"{0} produits de sept marques, relevés en décembre 2026. Choisissez-en un pour voir ses caractéristiques et les effets qui lui vont.": [
-"{0} products from seven brands, collected in December 2026. Pick one to see its specifications and the effects that suit it.",
-"{0} Produkte von sieben Marken, Stand Dezember 2026. Eines auswählen, um seine Daten und die passenden Effekte zu sehen.",
-"{0} productos de siete marcas, recopilados en diciembre de 2026. Elige uno para ver sus características y los efectos que le van bien."
 ],
 "Aucune lampe LIFX ne répond à cette adresse.": [
 "No LIFX light answers at this address.",
@@ -3713,5 +3703,110 @@
 "From the local API documentation. A missing value is not given there.",
 "Aus der Dokumentation der lokalen API. Fehlende Werte sind dort nicht angegeben.",
 "Según la documentación de la API local. Un valor ausente no figura en ella."
+],
+"À associer": [
+"To pair",
+"Zu koppeln",
+"Por vincular"
+],
+"Il faut le boîtier Dirigera. Cliquez sur Associer, puis appuyez une fois sur le bouton placé sous le boîtier, dans la minute. Toutes ses lampes sont ajoutées.": [
+"You need the Dirigera hub. Click Pair, then press the button under the hub once, within a minute. All its lamps are added.",
+"Der Dirigera-Hub ist nötig. Auf Koppeln klicken, dann innerhalb einer Minute einmal die Taste unter dem Hub drücken. Alle seine Lampen werden hinzugefügt.",
+"Se necesita el hub Dirigera. Haz clic en Vincular y pulsa una vez el botón situado debajo del hub, antes de un minuto. Se añaden todas sus lámparas."
+],
+"Appuyez maintenant sur le bouton placé sous la Dirigera…": [
+"Now press the button under the Dirigera…",
+"Jetzt die Taste unter dem Dirigera drücken…",
+"Pulsa ahora el botón situado debajo de la Dirigera…"
+],
+"Cette lampe ne fait que du blanc. Un effet y devient un blanc fixe, plus chaud ou plus froid selon ses couleurs, si la lampe sait le régler. La luminosité, les horaires et les fondus fonctionnent.": [
+"This lamp only does white. An effect becomes a steady white, warmer or cooler depending on its colours, if the lamp can adjust it. Brightness, schedules and fades work.",
+"Diese Lampe kann nur Weiß. Ein Effekt wird zu einem ruhigen Weiß, je nach Farben wärmer oder kühler, falls die Lampe das einstellen kann. Helligkeit, Zeitpläne und sanfte Übergänge funktionieren.",
+"Esta lámpara solo da luz blanca. Un efecto se convierte en un blanco fijo, más cálido o más frío según sus colores, si la lámpara puede ajustarlo. El brillo, los horarios y los fundidos funcionan."
+],
+"Cette lampe suit les couleurs de l’effet lentement, en fondu, car la Dirigera relaie chaque ordre par radio. Pour animer la pièce, Lumignon doit rester ouvert.": [
+"This lamp follows the effect’s colours slowly, with fades, because the Dirigera relays each command by radio. To animate the room, Lumignon must stay open.",
+"Diese Lampe folgt den Farben des Effekts langsam und mit Übergängen, denn der Dirigera gibt jeden Befehl per Funk weiter. Um den Raum zu animieren, muss Lumignon geöffnet bleiben.",
+"Esta lámpara sigue los colores del efecto lentamente, con fundidos, porque la Dirigera transmite cada orden por radio. Para animar la habitación, Lumignon debe seguir abierto."
+],
+"Il faut le boîtier Dirigera. Cette lampe ne fait que du blanc : un effet y devient un blanc fixe, plus chaud ou plus froid si elle sait le régler.": [
+"You need the Dirigera hub. This lamp only does white: an effect becomes a steady white, warmer or cooler if the lamp can adjust it.",
+"Der Dirigera-Hub ist nötig. Diese Lampe kann nur Weiß: Ein Effekt wird zu einem ruhigen Weiß, wärmer oder kühler, falls sie das einstellen kann.",
+"Se necesita el hub Dirigera. Esta lámpara solo da luz blanca: un efecto se convierte en un blanco fijo, más cálido o más frío si puede ajustarlo."
+],
+"Il faut le boîtier Dirigera. IKEA ne documente pas son pilotage, décrit par des projets libres. La lampe suit les couleurs lentement, en fondu.": [
+"You need the Dirigera hub. IKEA does not document how to control it, but open projects describe it. The lamp follows the colours slowly, with fades.",
+"Der Dirigera-Hub ist nötig. IKEA dokumentiert seine Steuerung nicht, freie Projekte beschreiben sie. Die Lampe folgt den Farben langsam, mit Übergängen.",
+"Se necesita el hub Dirigera. IKEA no documenta su control, descrito por proyectos libres. La lámpara sigue los colores lentamente, con fundidos."
+],
+"Blanc": [
+"White",
+"Weiß",
+"Blanco"
+],
+"{0} produits de huit marques, relevés en décembre 2026. Choisissez-en un pour voir ses caractéristiques et les effets qui lui vont.": [
+"{0} products from eight brands, collected in December 2026. Pick one to see its specifications and the effects that suit it.",
+"{0} Produkte von acht Marken, Stand Dezember 2026. Eines auswählen, um seine Daten und die passenden Effekte zu sehen.",
+"{0} productos de ocho marcas, recopilados en diciembre de 2026. Elige uno para ver sus características y los efectos que le van bien."
+],
+"Les lampes IKEA changent trop lentement pour suivre la musique.": [
+"IKEA lamps change too slowly to follow music.",
+"IKEA-Lampen wechseln zu langsam, um der Musik zu folgen.",
+"Las lámparas IKEA cambian demasiado despacio para seguir la música."
+],
+"La Dirigera ne reconnaît plus Lumignon. Associez-la de nouveau avec le bouton « + ».": [
+"The Dirigera no longer recognises Lumignon. Pair it again with the “+” button.",
+"Der Dirigera erkennt Lumignon nicht mehr. Bitte mit der Schaltfläche „+“ erneut koppeln.",
+"La Dirigera ya no reconoce a Lumignon. Vuelve a vincularla con el botón «+»."
+],
+"Une association est déjà en cours. Appuyez sur le bouton de la Dirigera.": [
+"Pairing is already in progress. Press the button on the Dirigera.",
+"Die Kopplung läuft bereits. Bitte die Taste am Dirigera drücken.",
+"Ya hay una vinculación en curso. Pulsa el botón de la Dirigera."
+],
+"Aucune Dirigera ne répond à cette adresse.": [
+"No Dirigera answers at this address.",
+"Unter dieser Adresse antwortet kein Dirigera.",
+"Ninguna Dirigera responde en esta dirección."
+],
+"Le bouton de la Dirigera n'a pas été vu. Cliquez de nouveau sur Associer, puis appuyez une fois sur le bouton du boîtier dans la minute.": [
+"The Dirigera button press was not detected. Click Pair again, then press the hub’s button once within a minute.",
+"Der Tastendruck am Dirigera wurde nicht erkannt. Erneut auf Koppeln klicken und innerhalb einer Minute einmal die Taste am Hub drücken.",
+"No se detectó el botón de la Dirigera. Haz clic de nuevo en Vincular y pulsa una vez el botón del hub antes de un minuto."
+],
+"La Dirigera est associée, mais elle ne connaît aucune lampe. Ajoutez-les d'abord dans l'appli IKEA Home smart.": [
+"The Dirigera is paired, but it has no lamps. Add them first in the IKEA Home smart app.",
+"Der Dirigera ist gekoppelt, kennt aber keine Lampe. Bitte zuerst in der App IKEA Home smart hinzufügen.",
+"La Dirigera está vinculada, pero no tiene ninguna lámpara. Añádelas primero en la app IKEA Home smart."
+],
+"Ruban ORMANÄS": [
+"ORMANÄS strip",
+"Lichtstreifen ORMANÄS",
+"Tira ORMANÄS"
+],
+"Panneau JETSTRÖM 30 × 30": [
+"JETSTRÖM 30 × 30 panel",
+"Panel JETSTRÖM 30 × 30",
+"Panel JETSTRÖM 30 × 30"
+],
+"Panneaux blancs": [
+"White panels",
+"Weiße Panels",
+"Paneles blancos"
+],
+"Ampoules blanches": [
+"White bulbs",
+"Weiße Lampen",
+"Bombillas blancas"
+],
+"Plafonniers blancs": [
+"White ceiling lamps",
+"Weiße Deckenlampen",
+"Plafones blancos"
+],
+"Transformateurs LED": [
+"LED drivers",
+"LED-Treiber",
+"Transformadores LED"
 ]
 }

@@ -35,7 +35,9 @@ type Appareil struct {
 	Films           map[string]string `json:"films"` // signature de l'effet -> identifiant dans la guirlande
 	Dernier         Contenu           `json:"dernier"`
 
-	Cle string `json:"cle,omitempty"` // Nanoleaf : jeton reçu à l'association, jamais renvoyé par l'API
+	Cle string `json:"cle,omitempty"` // Nanoleaf, IKEA : jeton reçu à l'association, jamais renvoyé par l'API
+
+	Blanc bool `json:"blanc,omitempty"` // IKEA : lampe sans couleurs
 
 	LumiereARendre int `json:"lumiereARendre,omitempty"` // un fondu a baissé la lumière : valeur normale à remettre
 
@@ -52,7 +54,7 @@ type Appareil struct {
 	op sync.Mutex // une opération à la fois
 	tw *twinkly
 	gv *govee
-	di *directe // WLED, LIFX, Nanoleaf, Yeelight, WiZ
+	di *directe // WLED, LIFX, Nanoleaf, Yeelight, WiZ, IKEA
 }
 
 // Contenu : ce qu'une guirlande joue.
@@ -87,7 +89,7 @@ type vueAppareil struct {
 func vue(a *Appareil) vueAppareil {
 	c := &Appareil{ID: a.ID, Marque: a.Marque, IP: a.IP, NomUsine: a.NomUsine, Nom: a.Nom, Modele: a.Modele, Genre: a.Genre,
 		LEDs: a.LEDs, Inverser: a.Inverser, Miroir: a.Miroir, Texte: a.Texte, Segments: a.Segments, Teinte: a.Teinte,
-		Vitesse: a.Vitesse, Saturation: a.Saturation, FaireDePlace: a.FaireDePlace, Lumiere: a.Lumiere, Dernier: a.Dernier}
+		Vitesse: a.Vitesse, Saturation: a.Saturation, FaireDePlace: a.FaireDePlace, Lumiere: a.Lumiere, Dernier: a.Dernier, Blanc: a.Blanc}
 	if c.Nom == "" {
 		c.Nom = a.NomUsine
 	}
@@ -517,13 +519,14 @@ func decouvrir() {
 	var wg sync.WaitGroup
 	var m sync.Mutex
 	ajoute := func(l []*Appareil) { m.Lock(); trouves = append(trouves, l...); m.Unlock() }
-	wg.Add(6)
+	wg.Add(7)
 	go func() { defer wg.Done(); ajoute(chercherTwinkly(reseaux)) }()
 	go func() { defer wg.Done(); ajoute(chercherGovee(connues["govee"], reseaux, 2500*time.Millisecond)) }()
 	go func() { defer wg.Done(); ajoute(chercherLifx(connues["lifx"], reseaux)) }()
 	go func() { defer wg.Done(); ajoute(chercherWiz(connues["wiz"], reseaux)) }()
 	go func() { defer wg.Done(); ajoute(chercherYeelight(connues["yeelight"], reseaux)) }()
 	go func() { defer wg.Done(); ajoute(chercherNanoleaf(reseaux)) }()
+	go func() { defer wg.Done(); ajoute(chercherIkea(connues["ikea"], reseaux)) }()
 	wg.Wait()
 	for _, t := range trouves {
 		inscrire(t)
@@ -536,7 +539,7 @@ func inscrire(t *Appareil) *Appareil {
 	mu.Lock()
 	defer mu.Unlock()
 	if a := appareilParID(t.ID); a != nil {
-		a.IP, a.NomUsine, a.Modele, a.LEDs = t.IP, t.NomUsine, t.Modele, t.LEDs
+		a.IP, a.NomUsine, a.Modele, a.LEDs, a.Blanc = t.IP, t.NomUsine, t.Modele, t.LEDs, t.Blanc
 		if t.Cle != "" {
 			a.Cle = t.Cle
 		}
@@ -583,6 +586,20 @@ func ajouterManuel(marque, ip string) (*Appareil, error) {
 	ip = strings.TrimSpace(ip)
 	if !adresseLocale(ip) {
 		return nil, errors.New("Saisissez une adresse du réseau local, par exemple 192.168.1.20.")
+	}
+	if marque == "ikea" { // un boîtier, plusieurs lampes
+		l, err := associerIkea(ip)
+		if err != nil {
+			return nil, err
+		}
+		var wg sync.WaitGroup
+		for i, t := range l {
+			l[i] = inscrire(t)
+			wg.Add(1)
+			go func() { defer wg.Done(); l[i].rejoindre() }()
+		}
+		wg.Wait()
+		return l[0], nil
 	}
 	var t *Appareil
 	if fabriques[marque] != nil {

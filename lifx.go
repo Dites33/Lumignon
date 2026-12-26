@@ -293,6 +293,12 @@ func (x *lifx) fixe(c [3]byte, kelvin int) error {
 }
 
 // hsbk : teinte, saturation, luminosité et blanc, sur 16 bits chacun.
+// teinteVivacite : teinte et saturation, de 0 à 1.
+func teinteVivacite(q px) (h, s float64) {
+	b := hsbk(q, 1)
+	return float64(uint16(b[0])|uint16(b[1])<<8) / 65535, float64(uint16(b[2])|uint16(b[3])<<8) / 65535
+}
+
 func hsbk(q px, lum float64) (b [8]byte) {
 	c, v := teinteEclat(q)
 	r, g, bl := float64(c[0]), float64(c[1]), float64(c[2])

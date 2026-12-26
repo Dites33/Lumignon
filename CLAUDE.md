@@ -52,6 +52,7 @@ Application Windows (Go + WebView2, interface sans dépendance). L'interface et 
 - Base commune `directe` (`marques.go`) : une marque écrit l'interface `lampe` et s'inscrit dans `fabriques`. `errFlux` veut dire « cette couleur passe par le flux ». Tout est essayé sur les fausses lampes de `marques_test.go`, rien sur de vraies.
 - WLED : DDP sur UDP 4048, il reprend son effet quand le flux s'arrête. LIFX : UDP 56700. Nanoleaf : HTTP 16021, puis extControl v2 sur UDP 60222. Yeelight : TCP 55443 ; en mode musique, c'est la lampe qui se connecte au PC, sinon repli lent. WiZ : UDP 38899.
 - Le jeton Nanoleaf (`Cle`) ne ressort jamais de l'API locale. Les Essentials (Thread ou Bluetooth) ne se pilotent pas.
+- IKEA (`ikea.go`) : un boîtier Dirigera, plusieurs lampes, donc plusieurs `Appareil` avec la même clé (`jeton|empreinte du certificat`). Le jeton ne part que vers un certificat déjà vu ou signé par IKEA. Radio lente : une couleur toutes les 2 s par lampe, 250 ms entre deux ordres d'animation, pas de musique. `Blanc` : lampe sans couleurs, blanc fixe pendant un effet. Christophe a une Dirigera et des lampes de tous types.
 - `lifx_modeles.go` vient de `products.json` de LIFX/products : le régénérer pour de nouveaux modèles.
 - À confirmer sur de vraies lampes : couleurs de chaque marque, luminosité Nanoleaf pendant le flux, sens des tuiles LIFX, rallumage d'une Yeelight ou d'une WiZ éteinte ailleurs.
 

@@ -36,8 +36,10 @@ func TestDemo(t *testing.T) {
 	fauxWiz(t, "ESP01_SHRGB1C_31")
 	fauxYeelight(t, false)
 	fauxNanoleaf(t, &bouton)
-	nanoleafs = []string{"192.168.1.40"}
-	for _, m := range []string{"wled", "lifx", "wiz", "yeelight", "nanoleaf"} {
+	fauxIkea(t).bouton.Store(true)
+	poserAAssocier("nanoleaf", []string{"192.168.1.40"})
+	poserAAssocier("ikea", []string{"192.168.1.41"})
+	for _, m := range []string{"wled", "lifx", "wiz", "yeelight", "nanoleaf", "ikea"} {
 		x := "127.0.0.1"
 		if m == "wled" {
 			x = ip

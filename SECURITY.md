@@ -12,4 +12,4 @@ This is a hobby project: there is no guaranteed response time and no reward. If 
 
 **Supported version**: only the [latest release](https://github.com/Dites33/Lumignon/releases/latest) gets fixes.
 
-**Already known**: none of the supported brands encrypts the local network traffic Lumignon uses, the phone page uses HTTP, and the `.exe` is not signed. See the [README](README.md#security).
+**Already known**: apart from the IKEA Dirigera, the supported lights do not encrypt the local network traffic Lumignon uses, the phone page uses HTTP, and the `.exe` is not signed. See the [README](README.md#security).
